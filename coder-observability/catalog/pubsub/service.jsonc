@@ -1,0 +1,92 @@
+{
+  "name": "pubsub",
+  "title": "Pubsub (embedded NATS / Postgres)",
+  "shortName": "Pubsub",
+  "uid": "slo-pubsub",
+  // Two backends behind one interface. NATS is embedded in coderd and ON by default
+  // (opt out with --experiments no_nats_pubsub). It silently falls back to Postgres
+  // LISTEN/NOTIFY when a replica has no cluster host. Replica sync always uses Postgres.
+  "tier": "dependency",
+  "description": "Carries provisioner job-posted events, workspace events, pgcoord tailnet coordination and chat events between coderd replicas. All metrics are coder_pubsub_* with a `backend` label (nats|postgres); Coder exposes no NATS server-internal metrics.",
+
+  "dependsOn": ["postgres"],
+  "usedBy": ["coderd"],
+
+  "loggers": ["nats_pubsub", "nats_ca_cache", "cluster_tls", "pubsub", "pswatch", "pgcoord"],
+  "existingDashboards": [],
+  "runbook": null,
+
+  "slis": [
+    {
+      "id": "publish-errors",
+      "category": "errors",
+      "title": "Publish success ratio (by backend)",
+      "bad": "sum by (backend) (rate(coder_pubsub_publishes_total{@coderd@, success=\"false\"}[$__rate_interval]))",
+      "total": "sum by (backend) (rate(coder_pubsub_publishes_total{@coderd@}[$__rate_interval]))"
+    },
+    {
+      "id": "send-apdex",
+      "category": "apdex",
+      "title": "Send duration apdex",
+      "histogram": "coder_pubsub_send_duration_seconds",
+      "selector": "@coderd@",
+      "t": 0.128, "tolerating": 0.512,
+      "note": "Buckets are 0.0005*2^n, so T=0.128s with tolerating 0.512s are real bounds."
+    },
+    {
+      "id": "colossal",
+      "category": "saturation",
+      "title": "Share of messages over the colossal size threshold",
+      "used": "sum(rate(coder_pubsub_messages_total{@coderd@, size=\"colossal\"}[$__rate_interval]))",
+      "limit": "sum(rate(coder_pubsub_messages_total{@coderd@}[$__rate_interval]))",
+      "note": "Postgres NOTIFY payloads are capped near 8KB. Colossal messages risk being dropped."
+    },
+    {
+      "id": "connected",
+      "category": "extra",
+      "title": "Backend connected (1 = all connections up)",
+      "query": "min by (backend) (coder_pubsub_connected{@coderd@})",
+      "threshold": 1
+    },
+    {
+      "id": "disconnects",
+      "category": "extra",
+      "title": "Disconnections per 5m",
+      "query": "sum by (backend) (increase(coder_pubsub_disconnections_total{@coderd@}[5m]))"
+    },
+    {
+      "id": "backend-in-use",
+      "category": "extra",
+      "title": "Which backend is active (series present = in use)",
+      "query": "count by (backend) (coder_pubsub_connected{@coderd@})",
+      "note": "If only postgres appears, NATS silently fell back. Check logs for 'no cluster host'."
+    },
+    {
+      "id": "subscribers",
+      "category": "extra",
+      "title": "Subscribers and distinct events",
+      "query": "sum by (backend) (coder_pubsub_current_subscribers{@coderd@})"
+    },
+    {
+      "id": "receive-latency",
+      "category": "extra",
+      "title": "Receive latency (end-to-end, legacy gauge)",
+      "query": "max by (backend) (coder_pubsub_receive_latency_seconds{@coderd@})"
+    }
+  ],
+
+  "help": {
+    "what": "Can replicas tell each other things, and how fast? Everything that must reach another replica (job posted, workspace updated, tailnet peer changed) goes through here.",
+    "failures": [
+      "backend=nats missing, backend=postgres only: NATS fell back. No cluster host, or HA not licensed.",
+      "Disconnections rising: replica-to-replica routes (port 6222) blocked by NetworkPolicy or firewall, or the nats_ca key rotated.",
+      "Dropped messages in logs: a slow consumer. Usually a blocked subscriber, not NATS itself.",
+      "'pubsub Watchdog timed out' then coderd restarts: heartbeat lost for 5 minutes. coderd exits on purpose."
+    ],
+    "next": [
+      "Postgres, if the backend is postgres or replica sync is failing.",
+      "Provisioning, since stuck jobs often start as a missed job-posted event.",
+      "Tailnet, since pgcoord coordinates through here."
+    ]
+  }
+}

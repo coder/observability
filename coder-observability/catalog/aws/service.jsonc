@@ -1,0 +1,66 @@
+{
+  "name": "aws",
+  "title": "AWS (load balancers, network, volumes)",
+  "shortName": "AWS",
+  "uid": "slo-aws",
+  // CloudWatch metrics come from yet-another-cloudwatch-exporter (`cloudwatch-exporter.enabled`):
+  // AWS/ApplicationELB, AWS/NetworkELB, AWS/NATGateway and AWS/EBS, named aws_<service>_<metric>_<stat>.
+  "tier": "platform",
+  "description": "Infrastructure outside the cluster that Coder depends on: load balancers in front of coderd and proxies, NAT egress, volumes.",
+
+  "notApplicable": { "apdex": "CloudWatch publishes percentile statistics, not a distribution, so apdex cannot be computed. ALB p95 response time is a plain panel." },
+
+  "dependsOn": [],
+  "usedBy": ["rds", "kubernetes", "provisioning"],
+
+  "loggers": [],
+  "existingDashboards": [],
+  "runbook": null,
+
+  "slis": [
+    {
+      "id": "alb-5xx",
+      "category": "errors",
+      "title": "ALB non-5xx ratio (target-originated)",
+      "bad": "sum(rate(aws_applicationelb_httpcode_target_5xx_count_sum[$__rate_interval]))",
+      "total": "sum(rate(aws_applicationelb_request_count_sum[$__rate_interval]))"
+    },
+    {
+      "id": "alb-latency",
+      "category": "extra",
+      "title": "ALB target response time p95 (seconds)",
+      "query": "max(aws_applicationelb_target_response_time_p95)"
+    },
+    {
+      "id": "nat-ports",
+      "category": "saturation",
+      "title": "NAT gateway port allocation errors ratio",
+      "used": "sum(rate(aws_natgateway_error_port_allocation_sum[$__rate_interval]))",
+      "limit": "sum(rate(aws_natgateway_connection_attempt_count_sum[$__rate_interval]))",
+      "note": "Port exhaustion is a classic cause of sporadic outbound failures from terraform and workspaces."
+    },
+    {
+      "id": "nlb-unhealthy",
+      "category": "extra",
+      "title": "NLB unhealthy hosts",
+      "query": "max(aws_networkelb_un_healthy_host_count_average)",
+      "threshold": 0
+    },
+    {
+      "id": "ebs-queue",
+      "category": "extra",
+      "title": "EBS volume queue length",
+      "query": "max(aws_ebs_volume_queue_length_average)"
+    }
+  ],
+
+  "help": {
+    "what": "Are the AWS pieces around the cluster healthy: load balancers, NAT egress, storage.",
+    "failures": [
+      "ALB 5xx with healthy coderd: ALB-to-target problem (idle timeouts, target deregistration).",
+      "NAT port allocation errors: outbound connections fail intermittently; add NAT gateways or reduce connection churn.",
+      "NLB unhealthy hosts: DERP/SSH path degraded behind that LB."
+    ],
+    "next": ["Kubernetes for node-level view.", "RDS for the database instance."]
+  }
+}

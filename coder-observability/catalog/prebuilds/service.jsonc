@@ -1,0 +1,70 @@
+{
+  "name": "prebuilds",
+  "title": "Prebuilds",
+  "shortName": "Prebuilds",
+  "uid": "slo-prebuilds",
+  // Reconciler in coderd creates/deletes/claims pre-created workspaces by going
+  // through the normal build and provisioner path. Premium feature.
+  "tier": "dependency",
+  "description": "Keeps a pool of ready workspaces so claims are fast. A failing pool turns every claim into a slow normal build.",
+
+  "dependsOn": ["coderd", "provisioning"],
+  "usedBy": [],
+
+  "loggers": ["prebuilds", "prebuilds_metrics_collector"],
+  "existingDashboards": [
+    { "title": "Coder Prebuilds", "url": "/d/cej6jysyme22oa" }
+  ],
+  "runbook": null,
+
+  "slis": [
+    {
+      "id": "create-errors",
+      "category": "errors",
+      "title": "Prebuild create success ratio",
+      "bad": "sum(rate(coderd_prebuilt_workspaces_failed_total{@coderd@}[$__rate_interval]))",
+      "total": "sum(rate(coderd_prebuilt_workspaces_created_total{@coderd@}[$__rate_interval]))"
+    },
+    {
+      "id": "claim-apdex",
+      "category": "apdex",
+      "title": "Claim duration apdex",
+      "histogram": "coderd_prebuilt_workspace_claim_duration_seconds",
+      "selector": "@coderd@",
+      "t": 5,
+      "note": "A fast claim is the whole point of prebuilds. Verify buckets at 5 and 20."
+    },
+    {
+      "id": "pool-eligible",
+      "category": "saturation",
+      "title": "Pool depletion: 1 - eligible / desired",
+      "used": "1 - (sum(coderd_prebuilt_workspaces_eligible{@coderd@}) / sum(coderd_prebuilt_workspaces_desired{@coderd@}))",
+      "limit": "vector(1)",
+      "note": "Rises when the pool is drained by claims faster than the reconciler refills it."
+    },
+    {
+      "id": "hard-limited",
+      "category": "extra",
+      "title": "Presets that hit the failure cap",
+      "query": "sum(coderd_prebuilt_workspaces_preset_hard_limited{@coderd@}) or vector(0)",
+      "threshold": 0
+    },
+    {
+      "id": "paused",
+      "category": "extra",
+      "title": "Reconciliation paused",
+      "query": "max(coderd_prebuilt_workspaces_reconciliation_paused{@coderd@})",
+      "threshold": 0
+    }
+  ],
+
+  "help": {
+    "what": "Is the pool at its desired size, and do claims return quickly?",
+    "failures": [
+      "Depletion high, create failures high: builds are failing. Go to Provisioning.",
+      "Depletion high, no failures: claim rate exceeds refill rate; raise desired count.",
+      "Hard-limited presets: the preset keeps failing validation or builds; the reconciler stopped retrying."
+    ],
+    "next": ["Provisioning for build failures.", "Prebuilds dashboard for per-preset detail."]
+  }
+}

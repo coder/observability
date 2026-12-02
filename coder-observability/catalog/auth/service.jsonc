@@ -1,0 +1,70 @@
+{
+  "name": "auth",
+  "title": "Auth: OIDC and external auth",
+  "shortName": "Auth",
+  "uid": "slo-auth",
+  // OIDC login and external auth (Git providers). External auth requests are
+  // instrumented via promoauth; OIDC login itself is visible only as API requests
+  // and logs. SCIM is inbound-only and has no metrics, so it is omitted.
+  "tier": "dependency",
+  "description": "Third-party identity and Git providers that coderd calls on behalf of users.",
+
+  "dependsOn": [],
+  "usedBy": ["coderd"],
+
+  "loggers": ["externalauth", "idp-sync", "oidc_convert_keycache"],
+  "existingDashboards": [],
+  "runbook": null,
+
+  "slis": [
+    {
+      "id": "ext-errors",
+      "category": "errors",
+      "title": "External auth request success ratio",
+      "bad": "sum(rate(coderd_oauth2_external_requests_total{@coderd@, status_code=~\"5..\"}[$__rate_interval]))",
+      "total": "sum(rate(coderd_oauth2_external_requests_total{@coderd@}[$__rate_interval]))"
+    },
+    {
+      "id": "ext-client-errors",
+      "category": "extra",
+      "title": "External auth 4xx responses by code",
+      "legend": "{{status_code}}",
+      "query": "sum by (status_code) (rate(coderd_oauth2_external_requests_total{@coderd@, status_code=~\"4..\"}[$__rate_interval]))",
+      "note": "Not an SLO breach: 401/403 are expired or revoked user tokens, 404 a missing repo. A flood of them points at a provider config change or a bad token rollout; look here first."
+    },
+    {
+      "id": "login-apdex",
+      "category": "apdex",
+      "title": "Login callback latency apdex",
+      "histogram": "coderd_api_request_latencies_seconds",
+      "selector": "@coderd@, path=~\".*/callback\"",
+      "t": 1, "tolerating": 5,
+      "note": "Includes the IdP round trip. Verify the path label for OIDC and OAuth callbacks on a live scrape."
+    },
+    {
+      "id": "rate-limit",
+      "category": "saturation",
+      "title": "Provider API rate limit used",
+      "used": "max by (name) (coderd_oauth2_external_requests_rate_limit_used{@coderd@})",
+      "limit": "max by (name) (coderd_oauth2_external_requests_rate_limit{@coderd@})",
+      "note": "Per provider. Providers that do not report limits will have no series."
+    },
+    {
+      "id": "rate-limited",
+      "category": "extra",
+      "title": "Requests rejected for rate limiting",
+      "query": "sum by (name) (rate(coderd_oauth2_external_requests_rate_limited_total{@coderd@}[$__rate_interval]))"
+    }
+  ],
+
+  "help": {
+    "what": "Are users able to log in and are Git/OAuth providers answering?",
+    "failures": [
+      "Errors from one provider only: that provider is down or our token is revoked.",
+      "Rate limit used near 100%: bursty git operations (template imports, many workspace starts).",
+      "Login failures with no external errors: OIDC config or IdP clock skew; read logs.",
+      "Existing sessions keep working during IdP outages. Only new logins fail."
+    ],
+    "next": ["coderd request errors for the login path.", "Logs below filtered to level=error."]
+  }
+}

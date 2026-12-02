@@ -1,0 +1,81 @@
+{
+  "name": "agents",
+  "title": "Workspace agents",
+  "shortName": "Agents",
+  "uid": "slo-agents",
+  // Agents dial coderd over dRPC/yamux/WebSocket. Per-workspace label sets make these
+  // metrics cardinality-heavy at scale; always aggregate in SLI queries.
+  "tier": "dependency",
+  "description": "The process inside each workspace. Reports lifecycle, stats, metadata and logs to coderd; serves SSH, apps and terminal over tailnet.",
+
+  "dependsOn": ["coderd", "tailnet", "kubernetes"],
+  "usedBy": [],
+
+  "loggers": ["yamux", "batchstats", "workspacestats", "metadata_batcher", "workspace_usage_tracker", "activity_bump"],
+  "existingDashboards": [
+    { "title": "Coder Workspaces", "url": "/d/workspaces" },
+    { "title": "Coder Workspace Detail", "url": "/d/workspace-detail" }
+  ],
+  "runbook": null,
+
+  "slis": [
+    {
+      "id": "connected",
+      "category": "errors",
+      "title": "Agents connected ratio",
+      "bad": "sum(coderd_agents_connections{@coderd@, status!=\"connected\", lifecycle_state!~\"off|shutting_down|shutdown_timeout|shutdown_error\"})",
+      "total": "sum(coderd_agents_connections{@coderd@, lifecycle_state!~\"off|shutting_down|shutdown_timeout|shutdown_error\"})",
+      "note": "Includes agents of stopped workspaces if they still report. Verify against coderd_agents_up semantics before using as an SLO."
+    },
+    {
+      "id": "first-connect-apdex",
+      "category": "apdex",
+      "title": "First-connection time apdex",
+      "histogram": "coderd_agents_first_connection_seconds",
+      "selector": "@coderd@",
+      "t": 30,
+      "note": "How long after a build a workspace becomes reachable. Buckets at 30 and 120 exist."
+    },
+    {
+      "id": "metadata-batch",
+      "category": "saturation",
+      "title": "Metadata batch fill (average entries per flush / 500 max)",
+      "used": "sum(rate(coderd_agentapi_metadata_batch_size_sum{@coderd@}[$__rate_interval])) / sum(rate(coderd_agentapi_metadata_batch_size_count{@coderd@}[$__rate_interval]))",
+      "limit": "500"
+    },
+    {
+      "id": "script-failures",
+      "category": "extra",
+      "title": "Failed startup/shutdown scripts",
+      "query": "sum(rate(agent_scripts_executed_total{@coderd@, success=\"false\"}[$__rate_interval]))",
+      "note": "Needs --prometheus-collect-agent-stats."
+    },
+    {
+      "id": "dropped-keys",
+      "category": "extra",
+      "title": "Metadata keys dropped per 5m",
+      "query": "sum(increase(coderd_agentapi_metadata_dropped_keys_total{@coderd@}[5m]))"
+    },
+    {
+      "id": "startup-script",
+      "category": "extra",
+      "title": "Startup script duration p95 (needs agent stats)",
+      "query": "quantile(0.95, coderd_agentstats_startup_script_seconds{@coderd@})"
+    }
+  ],
+
+  "help": {
+    "what": "Are workspaces reachable, how soon after a build, and is agent reporting keeping up?",
+    "failures": [
+      "Disconnected share rising across many workspaces: tailnet/DERP or coderd, not the workspaces.",
+      "Disconnected only in one cluster or template: that cluster's network or the image.",
+      "First connection slow: image pull, startup script, or provisioner finishing late.",
+      "Dropped metadata keys: batcher saturated, too many metadata items or too small flush interval."
+    ],
+    "next": [
+      "Tailnet for connectivity.",
+      "Provisioning if first connection is slow only after builds.",
+      "Workspace Detail dashboard for one workspace."
+    ]
+  }
+}

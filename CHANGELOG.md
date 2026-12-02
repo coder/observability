@@ -2,8 +2,10 @@
 
 ## Unreleased
 
+- New "Coder SLO" Grafana folder with generated SLO/SLI dashboards (an overview, a service catalog and one per service) built from `coder-observability/catalog/` by `make gen/slo`. Panels whose source is not scraped yet show synthetic data marked `[MOCK]`, using a new built-in `testdata` datasource. New optional `cloudwatch-exporter` subchart (yet-another-cloudwatch-exporter, off by default) supplies the CloudWatch metrics behind the RDS and AWS dashboards; give its service account an IRSA role annotation or an EKS Pod Identity association with CloudWatch read access.
 - Loki logs gain a `component` label (`coderd`, `provisioner`, `workspace`) derived from `global.coder.coderdSelector`, `provisionerdSelector` and `workspacesSelector`. Coder log parsing (`level`, `logger`, multi-line joins) now applies to the pods those selectors match instead of every pod named `coder*`; if your pods don't match the selectors, set them.
 - New optional `cloudwatch-exporter` subchart (yet-another-cloudwatch-exporter, off by default) brings CloudWatch metrics for RDS, load balancers (ALB, NLB), NAT gateways and EBS volumes into Prometheus as `aws_<service>_<metric>_<statistic>` series. Give its service account an IRSA role annotation, or associate the `cloudwatch-exporter` service account with an IAM role through EKS Pod Identity; the role needs `cloudwatch:GetMetricData`, `GetMetricStatistics`, `ListMetrics` and `tag:GetResources`.
+- Kubernetes events are shipped to Loki with `source="kubernetes-events"` (`alloy.kubernetesEvents`), with RBAC to read them.
 - BREAKING: replaces the `grafana-agent` subchart with Grafana Alloy (`alloy` chart 1.13.1). Rename any `grafana-agent:` values overrides to `alloy:`.
 - Pod `job` label changes from `<ns>/grafana-agent/grafana-agent` to `<ns>/alloy/alloy`; update queries and alerts that match the old label.
 - Alloy listens on port 12345 instead of 80.

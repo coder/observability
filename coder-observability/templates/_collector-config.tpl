@@ -226,6 +226,25 @@ loki.process "pod_logs" {
   forward_to = [loki.write.loki.receiver]
 }
 {{- end }}
+{{- if and .Values.loki.enabled (default dict $agent.kubernetesEvents).enabled }}
+
+// Kubernetes events (OOMKilled, FailedScheduling, evictions, probe failures) for the Kubernetes SLO dashboard.
+// Clustering makes the Alloy replicas share the watch instead of each shipping every event.
+loki.source.kubernetes_events "events" {
+  log_format = "logfmt"
+  forward_to = [loki.process.events.receiver]
+  clustering {
+    enabled = true
+  }
+}
+
+loki.process "events" {
+  stage.static_labels {
+    values = { source = "kubernetes-events" }
+  }
+  forward_to = [loki.write.loki.receiver]
+}
+{{- end }}
 {{ if $agent.extraBlocks -}}
 {{ $agent.extraBlocks }}
 {{- end }}

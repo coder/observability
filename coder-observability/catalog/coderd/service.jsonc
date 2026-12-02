@@ -1,0 +1,82 @@
+{
+  "name": "coderd",
+  "title": "Coder Control Plane (coderd)",
+  "shortName": "Coderd",
+  "uid": "slo-coderd",
+  // The hub: every other service is either a dependency of coderd or reached through it.
+  "tier": "hub",
+  "description": "API, web UI, workspace app proxy, and the background loops (job reaper, autobuild, dbpurge, notifications, prebuilds, key rotation). Stateless; replicas coordinate only through Postgres and pubsub.",
+
+  "dependsOn": ["postgres", "pubsub", "auth", "kubernetes"],
+  "usedBy": ["provisioning", "wsproxy", "tailnet", "agents", "notifications", "prebuilds", "ai", "licensing"],
+
+  // Names are matched as substrings of the Loki `logger` label. Most coderd
+  // subsystems are nested under "coderd."; a few use the root logger.
+  "loggers": ["coderd"],
+  "existingDashboards": [
+    { "title": "Coder Control Plane", "url": "/d/coderd" },
+    { "title": "Coder Status", "url": "/d/coder-status" }
+  ],
+  "runbook": "coderd",
+
+  "slis": [
+    {
+      "id": "api-errors",
+      "category": "errors",
+      "title": "API success ratio (non-5xx)",
+      "bad": "sum(rate(coderd_api_requests_processed_total{@coderd@, code=~\"5..\"}[$__rate_interval]))",
+      "total": "sum(rate(coderd_api_requests_processed_total{@coderd@}[$__rate_interval]))"
+    },
+    {
+      "id": "api-apdex",
+      "category": "apdex",
+      "title": "API latency apdex",
+      "histogram": "coderd_api_request_latencies_seconds",
+      "selector": "@coderd@",
+      "t": 0.5, "tolerating": 1,
+      "note": "T=0.5s, tolerating 1s: Coder's request buckets are 0.001..0.1, 0.5, 1, 5, 10, 30, so 4T=2s does not exist. Long-lived websocket paths are tracked separately (coderd_api_websocket_durations_seconds)."
+    },
+    {
+      "id": "cpu",
+      "category": "saturation",
+      "title": "CPU used / limit",
+      "used": "sum(rate(container_cpu_usage_seconds_total{@coderd@, container=\"coder\"}[$__rate_interval]))",
+      "limit": "sum(kube_pod_container_resource_limits{@coderd@, container=\"coder\", resource=\"cpu\"})",
+      "note": "Same expression shape as the existing coderd CPU alert."
+    },
+    {
+      "id": "memory",
+      "category": "saturation",
+      "title": "Memory working set / limit",
+      "used": "sum(container_memory_working_set_bytes{@coderd@, container=\"coder\"})",
+      "limit": "sum(kube_pod_container_resource_limits{@coderd@, container=\"coder\", resource=\"memory\"})"
+    },
+    {
+      "id": "concurrent-requests",
+      "category": "extra",
+      "title": "Concurrent API requests by path (top 10)",
+      "query": "topk(10, sum by (path) (coderd_api_concurrent_requests{@coderd@}))"
+    },
+    {
+      "id": "version-skew",
+      "category": "extra",
+      "title": "Running versions (more than one outside a rollout is a problem)",
+      "query": "count by (version) (coderd_build_info{@coderd@})"
+    }
+  ],
+
+  "help": {
+    "what": "Is the API answering correctly (errors) and quickly (apdex), and are the pods running out of room (saturation)?",
+    "failures": [
+      "5xx climbing while latency is flat: a dependency is failing hard. Check the dependency tiles above.",
+      "Latency climbing with CPU flat: waiting on Postgres or pubsub, not on coderd itself.",
+      "CPU or memory near limit: too few replicas, or one hot path (see concurrent requests by path).",
+      "Restarts after 'pubsub Watchdog timed out': pubsub is broken; coderd exits on purpose."
+    ],
+    "next": [
+      "Postgres is the first suspect for slow or failing requests.",
+      "Pubsub for 'works on one replica, not another' symptoms.",
+      "Logs below, filtered to level=error."
+    ]
+  }
+}

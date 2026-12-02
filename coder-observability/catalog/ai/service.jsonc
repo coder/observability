@@ -1,0 +1,77 @@
+{
+  "name": "ai",
+  "title": "AI Gateway and Coder Agents",
+  "shortName": "AI Gateway",
+  "uid": "slo-ai",
+  // AI Gateway (formerly aibridge) runs embedded in coderd or standalone
+  // (`coder ai-gateway start`, own metrics endpoint). Upstream: LLM providers, MCP.
+  // Metrics only exist when the feature is enabled. Use coder_ai_gateway_*; the
+  // coder_aibridged_* aliases are scheduled for removal.
+  "tier": "dependency",
+  "description": "Proxies agent LLM traffic with cost control and key pools, and runs Coder Agents chat loops. Depends on third-party LLM providers.",
+
+  "dependsOn": ["coderd"],
+  "usedBy": [],
+
+  "loggers": ["aibridged", "aibridgeproxyd", "ai-gateway", "aigateway-serve", "chatd"],
+  "existingDashboards": [],
+  "runbook": null,
+
+  "slis": [
+    {
+      "id": "circuit-breaker",
+      "category": "errors",
+      "title": "Requests not rejected by circuit breaker",
+      "bad": "sum(rate(coder_ai_gateway_circuit_breaker_rejects_total[$__rate_interval]))",
+      "total": "sum(rate(coder_ai_gateway_interceptions_total[$__rate_interval]))",
+      "note": "Proxy for upstream health. A direct upstream 5xx ratio needs a status label this metric may not have; verify."
+    },
+    {
+      "id": "interception-apdex",
+      "category": "apdex",
+      "title": "Interception duration apdex",
+      "histogram": "coder_ai_gateway_interceptions_duration_seconds",
+      "selector": "",
+      "t": 15, "tolerating": 60,
+      "note": "Buckets are 0.5, 2, 5, 15, 30, 60, 120s. LLM responses are slow by nature; T=15s, tolerating 60s."
+    },
+    {
+      "id": "key-pool",
+      "category": "saturation",
+      "title": "Key pool exhaustions per 5m",
+      "used": "sum(increase(coder_ai_gateway_key_pool_exhaustions_total[5m]))",
+      "limit": "vector(1)",
+      "note": "Not a ratio. Any non-zero value means we ran out of provider keys."
+    },
+    {
+      "id": "inflight",
+      "category": "extra",
+      "title": "In-flight interceptions",
+      "query": "sum by (provider) (coder_ai_gateway_interceptions_inflight)"
+    },
+    {
+      "id": "chat-ttft",
+      "category": "extra",
+      "title": "Coder Agents time-to-first-token p95",
+      "query": "histogram_quantile(0.95, sum by (le) (rate(coderd_chatd_ttft_seconds_bucket{@coderd@}[$__rate_interval])))"
+    },
+    {
+      "id": "reload-gap",
+      "category": "extra",
+      "title": "Provider config reload lag (seconds)",
+      "query": "max(coder_ai_gateway_providers_last_reload_timestamp_seconds - coder_ai_gateway_providers_last_reload_success_timestamp_seconds)",
+      "note": "Positive and growing means the reload loop is failing."
+    }
+  ],
+
+  "help": {
+    "what": "Are LLM requests flowing through the gateway quickly, and are upstream providers healthy?",
+    "failures": [
+      "Circuit breaker rejects: a provider is failing; traffic is being shed on purpose.",
+      "Key pool exhausted: all API keys for a provider are rate limited or revoked.",
+      "Reload lag growing: provider config changes are not being applied.",
+      "No data at all: feature is off, or the standalone gateway is not scraped."
+    ],
+    "next": ["Pubsub, since provider changes are pushed over it.", "Logs below for upstream errors."]
+  }
+}

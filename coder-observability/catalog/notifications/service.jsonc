@@ -1,0 +1,60 @@
+{
+  "name": "notifications",
+  "title": "Notifications",
+  "shortName": "Notifications",
+  "uid": "slo-notifications",
+  // Postgres-backed queue; dispatch over SMTP, webhook, or in-app inbox.
+  "tier": "dependency",
+  "description": "Enqueuer writes rows, the manager dispatches them to SMTP/webhook/inbox.",
+
+  "dependsOn": ["coderd"],
+  "usedBy": [],
+
+  "notApplicable": { "saturation": "No published capacity limit for the dispatcher; backlog is shown as an extra panel." },
+
+  "loggers": ["notifications", "dispatcher.smtp", "webhook"],
+  "existingDashboards": [],
+  "runbook": null,
+
+  "slis": [
+    {
+      "id": "dispatch-errors",
+      "category": "errors",
+      "title": "Dispatch success ratio",
+      "bad": "sum(rate(coderd_notifications_dispatch_attempts_total{@coderd@, result!=\"success\"}[$__rate_interval]))",
+      "total": "sum(rate(coderd_notifications_dispatch_attempts_total{@coderd@}[$__rate_interval]))",
+      "note": "Series only appear after the first dispatch. Verify result label values."
+    },
+    {
+      "id": "queued-apdex",
+      "category": "apdex",
+      "title": "Time queued before dispatch apdex",
+      "histogram": "coderd_notifications_queued_seconds",
+      "selector": "@coderd@",
+      "t": 15, "tolerating": 60,
+      "note": "T=15s, tolerating 60s: the buckets are ...10, 15, 30, 60, so 4T=40 would not exist."
+    },
+    {
+      "id": "pending",
+      "category": "extra",
+      "title": "Pending updates (backlog)",
+      "query": "sum(coderd_notifications_pending_updates{@coderd@})"
+    },
+    {
+      "id": "inflight",
+      "category": "extra",
+      "title": "In-flight dispatches by method",
+      "query": "sum by (method) (coderd_notifications_inflight_dispatches{@coderd@})"
+    }
+  ],
+
+  "help": {
+    "what": "Are notifications leaving the queue promptly and being accepted by their destination?",
+    "failures": [
+      "Failures on method=smtp: mail relay down or credentials changed.",
+      "Failures on method=webhook: receiver down or returning non-2xx.",
+      "Backlog growing with healthy dispatch: manager is behind, or the queue query is slow."
+    ],
+    "next": ["Postgres for the queue.", "Logs below for dispatcher errors."]
+  }
+}

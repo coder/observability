@@ -1,0 +1,84 @@
+{
+  "name": "wsproxy",
+  "title": "Workspace proxies",
+  "shortName": "Proxies",
+  "uid": "slo-wsproxy",
+  // Health as coderd sees it is live (coderd_proxyhealth_*). The proxies' own metrics
+  // are mocked: they are deployed in other clusters and not scraped yet. Wire-up: run
+  // `coder wsproxy server --prometheus-enable` and scrape each proxy with a cluster/
+  // region external label.
+  // Proxies are network-heavy (apps, terminal, SSH, DERP), so node bandwidth is a
+  // first-class saturation signal.
+  "tier": "dependency",
+  "description": "Regional entry points for workspace apps, web terminal, SSH and DERP. Register with coderd; health-checked by coderd.",
+
+  "dependsOn": ["coderd", "kubernetes"],
+  "usedBy": [],
+
+  "loggers": ["net.workspace-proxy", "workspaceapps", "proxy_token_provider", "proxyhealth"],
+  "existingDashboards": [],
+  "runbook": null,
+
+  "slis": [
+    {
+      "id": "health",
+      "category": "errors",
+      "title": "Proxies passing coderd health check",
+      "bad": "count(coderd_proxyhealth_health_check_results{@coderd@} != 1) or vector(0)",
+      "total": "count(coderd_proxyhealth_health_check_results{@coderd@})",
+      "note": "Live. 1 is healthy; -1 unhealthy, -2 unreachable, -3 unknown, 0 unregistered. Anything other than 1 is bad."
+    },
+    {
+      "id": "latency-apdex",
+      "category": "apdex",
+      "mock": true,
+      "title": "Proxy request latency apdex",
+      "histogram": "coderd_api_request_latencies_seconds",
+      "selector": "job=~\".*wsproxy.*\"",
+      "t": 0.5, "tolerating": 1,
+      "note": "Proxy exposes the coderd_api_* middleware metrics on its own endpoint. Selector assumes a job label containing wsproxy."
+    },
+    {
+      "id": "bandwidth",
+      "category": "saturation",
+      "mock": true,
+      "title": "Node network throughput / link speed",
+      "used": "max by (node) (rate(node_network_transmit_bytes_total{device!~\"lo|veth.*|cali.*\"}[$__rate_interval]) + rate(node_network_receive_bytes_total{device!~\"lo|veth.*|cali.*\"}[$__rate_interval]))",
+      "limit": "max by (node) (node_network_speed_bytes{device!~\"lo|veth.*|cali.*\"})",
+      "note": "Cloud instances often under-report link speed, or enforce a lower baseline than the NIC. Prefer the instance type's documented bandwidth where known."
+    },
+    {
+      "id": "cpu",
+      "category": "saturation",
+      "mock": true,
+      "title": "Proxy CPU used / limit",
+      "used": "sum by (pod) (rate(container_cpu_usage_seconds_total{pod=~\".*wsproxy.*\"}[$__rate_interval]))",
+      "limit": "sum by (pod) (kube_pod_container_resource_limits{pod=~\".*wsproxy.*\", resource=\"cpu\"})"
+    },
+    {
+      "id": "derp-conns",
+      "category": "extra",
+      "mock": true,
+      "title": "Proxy DERP connections",
+      "query": "sum by (pod) (coder_derp_server_connections{pod=~\".*wsproxy.*\"})"
+    },
+    {
+      "id": "websockets",
+      "category": "extra",
+      "mock": true,
+      "title": "Concurrent websockets through proxy",
+      "query": "sum by (pod) (coderd_api_concurrent_websockets{pod=~\".*wsproxy.*\"})"
+    }
+  ],
+
+  "help": {
+    "what": "Are the regional proxies registered and healthy, and do they have network and CPU headroom for the traffic they carry?",
+    "failures": [
+      "Health check failing: proxy lost registration or cannot be reached from coderd.",
+      "Bandwidth near the node limit: terminal/app throughput is being throttled; scale out or move to a bigger instance.",
+      "Apps broken, API fine: proxy cannot reach agents, or wildcard DNS/TLS is wrong.",
+      "Registered but never selected: latency check from users to that region is bad."
+    ],
+    "next": ["Tailnet for DERP health.", "Kubernetes for the proxy's node and pod state."]
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "name": "licensing",
+  "title": "Licensing and entitlements",
+  "shortName": "Licensing",
+  "uid": "slo-licensing",
+  // An expired or over-limit license disables HA, wsproxy, SCIM, AI Gateway and
+  // prebuilds. Small dashboard, but the failure is silent and wide.
+  "tier": "dependency",
+  "description": "License validity and user-limit headroom.",
+
+  "dependsOn": ["coderd"],
+  "usedBy": [],
+
+  "notApplicable": { "apdex": "License state has no latency." },
+
+  "loggers": ["quota_committer"],
+  "existingDashboards": [],
+  "runbook": null,
+
+  "slis": [
+    {
+      "id": "license-errors",
+      "category": "errors",
+      "title": "License healthy (no errors)",
+      "bad": "sum(clamp_max(coderd_license_errors{@coderd@}, 1))",
+      "total": "count(coderd_license_errors{@coderd@})",
+      "note": "Share of coderd replicas reporting a license error. No data on builds without a license, which is correct."
+    },
+    {
+      "id": "user-limit",
+      "category": "saturation",
+      "title": "Active users / licensed users",
+      "used": "sum(coderd_license_active_users{@coderd@})",
+      "limit": "sum(coderd_license_limit_users{@coderd@})",
+      "note": "Same ratio as the existing license alert."
+    },
+    {
+      "id": "warnings",
+      "category": "extra",
+      "title": "License warnings",
+      "query": "sum(coderd_license_warnings{@coderd@})",
+      "threshold": 0
+    }
+  ],
+
+  "help": {
+    "what": "Is the license valid and are we within the user limit?",
+    "failures": [
+      "Errors non-zero: license expired or invalid; premium features degrade.",
+      "Active users near the limit: next users may be blocked."
+    ],
+    "next": ["coderd for feature-specific failures that follow."]
+  }
+}

@@ -1,0 +1,76 @@
+// Defaults shared by every service in the catalog. Each service.jsonc may
+// override any of these per service or per SLI.
+//
+// SCHEMA (service.jsonc), consumed by scripts/gen-slo-dashboards (P1):
+//   name, title, uid            identity; uid is always "slo-<name>"
+//   tier                        "hub" | "dependency" | "platform" (drives overview grouping)
+//   dependsOn[] / usedBy[]      service names; drive links and the dependency-health tiles
+//   loggers[]                   Loki `logger` label values (substring match) for the logs panel
+//   notApplicable{}             category -> reason, for errors|apdex|saturation that make no sense
+//   existingDashboards[]        deep-dive dashboards that already exist; linked from the help panel
+//   slis[]                      id, category (errors|apdex|saturation|extra), title, query,
+//                               and optionally target/threshold/mock/note (see below)
+//   help                        what / failures[] / next[] rendered in the right-hand text panel
+//
+// SLI shapes (no recording rules yet, so the generator emits inline PromQL):
+//   errors     { bad, total }            -> 1 - rate(bad)/rate(total); compared to `target`
+//   apdex      { histogram, selector, t }-> (le=t + le=4t)/2 / count;   compared to `target`
+//   saturation { used, limit }           -> used/limit; lines at `saturation.warn` / `.crit`
+//   extra      { query }                 -> as written; threshold line only if `threshold` set
+//   bad/total/used/limit/query are complete PromQL expressions written by the author
+//   (including sum()/rate()); the generator only combines them as shown above.
+//   Any SLI may set: target, mock, note (shown in the panel description).
+//   @name@  placeholders resolved by the generator from `selectors` below
+//   $__rate_interval is left for Grafana to expand
+//   apdex needs the histogram to have buckets at t and 4t; each such SLI carries a
+//   `note` to verify bucket boundaries against a live /metrics scrape.
+{
+  "slo": {
+    // Placeholder. We do not observe these services well yet, so 99.5% is a
+    // starting point to be tuned once we have a baseline, not a commitment.
+    "target": 0.995
+  },
+
+  "saturation": {
+    // Fraction of a limit at which we draw the warn / crit threshold lines.
+    "warn": 0.7,
+    "crit": 0.85
+  },
+
+  "apdex": {
+    // Default satisfied threshold T in seconds; tolerating is 4T.
+    // Override per SLI where the service is inherently slower (e.g. provisioning).
+    "t": 0.5
+  },
+
+  // Datasource UIDs match templates/dashboards/* (hardcoded there as well).
+  "datasources": {
+    "prometheus": { "type": "prometheus", "uid": "prometheus" },
+    "loki": { "type": "loki", "uid": "loki" },
+    // Built into Grafana. Used for panels where `mock: true`.
+    "testdata": { "type": "grafana-testdata-datasource", "uid": "testdata" }
+  },
+
+  // Label selectors. In the generated Helm templates these map to the existing
+  // helpers/values (global.coder.coderdSelector etc.), so the generated
+  // dashboards follow whatever deployment layout the chart is configured for.
+  "selectors": {
+    "coderd": "{{ include \"coderd-selector\" . }}",
+    "provisionerd": "{{ include \"provisionerd-selector\" . }}",
+    "workspaces": "{{ include \"workspaces-selector\" . }}",
+    // postgres_exporter and the alerts in _prometheus-alerts.tpl scope by release namespace.
+    "postgres": "namespace=`{{ .Release.Namespace }}`"
+  },
+
+  "links": {
+    // Dashboard-level link tag, so every SLO dashboard shows the same strip.
+    "tag": "slo",
+    "overviewUid": "slo-overview"
+  },
+
+  "mock": {
+    // Mocked panels use the testdata datasource, get this title prefix, and
+    // keep their real PromQL in the panel description for later wire-up.
+    "titlePrefix": "[MOCK] "
+  }
+}

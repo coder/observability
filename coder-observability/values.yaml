@@ -246,6 +246,10 @@ alloy:
       - apiGroups: [""]
         resources: ["nodes/metrics"]
         verbs: ["get"]
+      # alloy.kubernetesEvents
+      - apiGroups: [""]
+        resources: ["events"]
+        verbs: ["get", "list", "watch"]
 
   withOTLPReceiver: false
 
@@ -332,6 +336,11 @@ alloy:
     # }
   podMetricsRelabelRules: ""
   podLogsRelabelRules: ""
+  # alloy.kubernetesEvents -- ship Kubernetes events (OOMKilled, FailedScheduling, evictions) to Loki
+  # with the label source="kubernetes-events". Needs loki.enabled.
+  kubernetesEvents:
+    # alloy.kubernetesEvents.enabled -- enable the events source
+    enabled: true
   # alloy.kubeletVolumeStats -- scrape kubelet_volume_stats_* (PVC capacity and usage) from each kubelet's /metrics
   kubeletVolumeStats:
     # alloy.kubeletVolumeStats.enabled -- enable the kubelet volume stats scrape
@@ -388,6 +397,20 @@ grafana:
           editable: false
           options:
             path: /var/lib/grafana/dashboards/coder
+    # Named so it sorts before sidecar.yaml: if the sidecar provider fails (/tmp/dashboards
+    # missing), Grafana stops provisioning the providers that sort after it.
+    coder-slo.yaml:
+      apiVersion: 1
+      providers:
+        - name: slo
+          orgId: 1
+          folder: 'Coder SLO'
+          type: file
+          updateIntervalSeconds: 5
+          disableDeletion: false
+          editable: false
+          options:
+            path: /var/lib/grafana/dashboards/slo
     sidecar.yaml:
       apiVersion: 1
       providers:
@@ -464,6 +487,14 @@ grafana:
           # add 5s on global timeout to distinguish between Grafana timeout & datasource timeout
           timeout: '{{ add $.Values.global.dashboards.queryTimeout 5 }}'
           uid: postgres
+        # Built into Grafana. Only the SLO dashboards use it, for [MOCK] panels whose
+        # real source is not scraped yet (see coder-observability/catalog).
+        - name: testdata
+          type: grafana-testdata-datasource
+          access: proxy
+          isDefault: false
+          editable: false
+          uid: testdata
   admin:
     existingSecret: ""
   env:
@@ -529,6 +560,12 @@ grafana:
     - name: coder-dashboard-agent-boundaries
       mountPath: /var/lib/grafana/dashboards/coder/6
       configMap: coder-dashboard-agent-boundaries
+      readOnly: false
+      optional: true
+    # generated from coder-observability/catalog by `make gen/slo`; one ConfigMap holds every SLO dashboard
+    - name: coder-dashboard-slo
+      mountPath: /var/lib/grafana/dashboards/slo
+      configMap: coder-dashboard-slo
       readOnly: false
       optional: true
 

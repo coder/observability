@@ -339,6 +339,8 @@ values which are defined [here](https://github.com/grafana/helm-charts/tree/main
 | alloy.kubeletVolumeStats.enabled | bool | `true` | enable the kubelet volume stats scrape |
 | alloy.kubeletVolumeStats.scrape_interval | string | `"60s"` | how often to scrape each kubelet |
 | alloy.kubeletVolumeStats.scrape_timeout | string | `"30s"` | how long a request will be allowed to wait before being canceled |
+| alloy.kubernetesEvents | object | `{"enabled":true}` | ship Kubernetes events (OOMKilled, FailedScheduling, evictions) to Loki with the label source="kubernetes-events". Needs loki.enabled. |
+| alloy.kubernetesEvents.enabled | bool | `true` | enable the events source |
 | alloy.podLogsRelabelRules | string | `""` |  |
 | alloy.podMetricsRelabelRules | string | `""` |  |
 | alloy.rbac.clusterRules[0].apiGroups[0] | string | `""` |  |
@@ -349,6 +351,11 @@ values which are defined [here](https://github.com/grafana/helm-charts/tree/main
 | alloy.rbac.clusterRules[1].apiGroups[0] | string | `""` |  |
 | alloy.rbac.clusterRules[1].resources[0] | string | `"nodes/metrics"` |  |
 | alloy.rbac.clusterRules[1].verbs[0] | string | `"get"` |  |
+| alloy.rbac.clusterRules[2].apiGroups[0] | string | `""` |  |
+| alloy.rbac.clusterRules[2].resources[0] | string | `"events"` |  |
+| alloy.rbac.clusterRules[2].verbs[0] | string | `"get"` |  |
+| alloy.rbac.clusterRules[2].verbs[1] | string | `"list"` |  |
+| alloy.rbac.clusterRules[2].verbs[2] | string | `"watch"` |  |
 | alloy.rbac.rules[0].apiGroups[0] | string | `""` |  |
 | alloy.rbac.rules[0].resources[0] | string | `"pods"` |  |
 | alloy.rbac.rules[0].verbs[0] | string | `"get"` |  |
@@ -396,6 +403,15 @@ values which are defined [here](https://github.com/grafana/helm-charts/tree/main
 | grafana."grafana.ini".users.allow_sign_up | bool | `false` |  |
 | grafana.admin.existingSecret | string | `""` |  |
 | grafana.annotations."prometheus.io/scrape" | string | `"true"` |  |
+| grafana.dashboardProviders."coder-slo.yaml".apiVersion | int | `1` |  |
+| grafana.dashboardProviders."coder-slo.yaml".providers[0].disableDeletion | bool | `false` |  |
+| grafana.dashboardProviders."coder-slo.yaml".providers[0].editable | bool | `false` |  |
+| grafana.dashboardProviders."coder-slo.yaml".providers[0].folder | string | `"Coder SLO"` |  |
+| grafana.dashboardProviders."coder-slo.yaml".providers[0].name | string | `"slo"` |  |
+| grafana.dashboardProviders."coder-slo.yaml".providers[0].options.path | string | `"/var/lib/grafana/dashboards/slo"` |  |
+| grafana.dashboardProviders."coder-slo.yaml".providers[0].orgId | int | `1` |  |
+| grafana.dashboardProviders."coder-slo.yaml".providers[0].type | string | `"file"` |  |
+| grafana.dashboardProviders."coder-slo.yaml".providers[0].updateIntervalSeconds | int | `5` |  |
 | grafana.dashboardProviders."coder.yaml".apiVersion | int | `1` |  |
 | grafana.dashboardProviders."coder.yaml".providers[0].disableDeletion | bool | `false` |  |
 | grafana.dashboardProviders."coder.yaml".providers[0].editable | bool | `false` |  |
@@ -472,6 +488,12 @@ values which are defined [here](https://github.com/grafana/helm-charts/tree/main
 | grafana.datasources."datasources.yaml".datasources[4].uid | string | `"postgres"` |  |
 | grafana.datasources."datasources.yaml".datasources[4].url | string | `"{{ .Values.global.postgres.hostname }}:{{ .Values.global.postgres.port }}"` |  |
 | grafana.datasources."datasources.yaml".datasources[4].user | string | `"{{ .Values.global.postgres.username }}"` |  |
+| grafana.datasources."datasources.yaml".datasources[5].access | string | `"proxy"` |  |
+| grafana.datasources."datasources.yaml".datasources[5].editable | bool | `false` |  |
+| grafana.datasources."datasources.yaml".datasources[5].isDefault | bool | `false` |  |
+| grafana.datasources."datasources.yaml".datasources[5].name | string | `"testdata"` |  |
+| grafana.datasources."datasources.yaml".datasources[5].type | string | `"grafana-testdata-datasource"` |  |
+| grafana.datasources."datasources.yaml".datasources[5].uid | string | `"testdata"` |  |
 | grafana.deploymentStrategy.type | string | `"Recreate"` |  |
 | grafana.enabled | bool | `true` |  |
 | grafana.env.GF_SECURITY_DISABLE_INITIAL_ADMIN_CREATION | bool | `true` |  |
@@ -510,6 +532,11 @@ values which are defined [here](https://github.com/grafana/helm-charts/tree/main
 | grafana.extraConfigmapMounts[6].name | string | `"coder-dashboard-agent-boundaries"` |  |
 | grafana.extraConfigmapMounts[6].optional | bool | `true` |  |
 | grafana.extraConfigmapMounts[6].readOnly | bool | `false` |  |
+| grafana.extraConfigmapMounts[7].configMap | string | `"coder-dashboard-slo"` |  |
+| grafana.extraConfigmapMounts[7].mountPath | string | `"/var/lib/grafana/dashboards/slo"` |  |
+| grafana.extraConfigmapMounts[7].name | string | `"coder-dashboard-slo"` |  |
+| grafana.extraConfigmapMounts[7].optional | bool | `true` |  |
+| grafana.extraConfigmapMounts[7].readOnly | bool | `false` |  |
 | grafana.fullnameOverride | string | `"grafana"` |  |
 | grafana.persistence.enabled | bool | `true` |  |
 | grafana.persistence.size | string | `"10Gi"` |  |

@@ -1,0 +1,88 @@
+{
+  "name": "tailnet",
+  "title": "Tailnet, coordinator and DERP",
+  "shortName": "Tailnet",
+  "uid": "slo-tailnet",
+  // Agent/client connectivity. With the HA license the coordinator is pgcoord
+  // (state in Postgres, events over pubsub). Otherwise it is in-memory per replica.
+  "tier": "dependency",
+  "description": "WireGuard coordination, coderd's own ServerTailnet used to proxy apps/terminal/SSH, and the embedded DERP relay with replica mesh.",
+
+  "dependsOn": ["coderd"],
+  "usedBy": ["agents"],
+
+  "loggers": ["servertailnet", "tailnetclient", "pgcoord", "coord", "derp", "derpmesh", "net.tailnet", "net.wgengine"],
+  "existingDashboards": [
+    { "title": "DERP", "url": "/d/derp" }
+  ],
+  "runbook": null,
+
+  "slis": [
+    {
+      "id": "derp-drops",
+      "category": "errors",
+      "title": "DERP packets delivered ratio",
+      "bad": "sum(rate(coder_derp_server_packets_dropped_total{@coderd@}[$__rate_interval]))",
+      "total": "sum(rate(coder_derp_server_packets_received_total{@coderd@}[$__rate_interval]))",
+      "note": "Break down by reason in the extra panel. Some drops (unknown peer) are normal churn."
+    },
+    {
+      "id": "agent-latency-apdex",
+      "category": "apdex",
+      "mock": true,
+      "title": "Agent connection latency apdex",
+      "histogram": "coderd_agents_connection_latencies_seconds",
+      "selector": "@coderd@",
+      "t": 0.1,
+      "note": "coderd_agents_connection_latencies_seconds is a GAUGE, not a histogram. Needs a different SLI shape (share of agents under T). Mocked until we decide."
+    },
+    {
+      "id": "derp-clients",
+      "category": "saturation",
+      "title": "DERP connections per replica (vs. what a pod can hold)",
+      "used": "max(coder_derp_server_connections{@coderd@})",
+      "limit": "vector(10000)",
+      "note": "Limit is a guess; replace with a measured per-pod ceiling."
+    },
+    {
+      "id": "drop-reasons",
+      "category": "extra",
+      "title": "DERP drops by reason",
+      "query": "sum by (reason) (rate(coder_derp_server_packets_dropped_reason_total{@coderd@}[$__rate_interval]))"
+    },
+    {
+      "id": "derp-vs-direct",
+      "category": "extra",
+      "title": "Peers reached via DERP vs direct",
+      "query": "sum by (connection_type) (coderd_agentstats_currently_reachable_peers{@coderd@})",
+      "note": "Needs --prometheus-collect-agent-stats. Empty means off. A shift towards derp means UDP is being blocked."
+    },
+    {
+      "id": "servertailnet",
+      "category": "extra",
+      "title": "ServerTailnet open connections",
+      "query": "sum by (network) (coder_servertailnet_open_connections{@coderd@})"
+    },
+    {
+      "id": "mesh-remote-clients",
+      "category": "extra",
+      "title": "DERP remote vs local clients (mesh health)",
+      "query": "sum(coder_derp_server_clients_remote{@coderd@}) / sum(coder_derp_server_clients{@coderd@})"
+    }
+  ],
+
+  "help": {
+    "what": "Can agents and clients reach each other, directly or through DERP, and is coordination keeping up?",
+    "failures": [
+      "Share of peers via DERP climbing: direct UDP blocked (firewall, corporate network).",
+      "Drops by reason 'unknown dest': peers churning faster than the mesh converges.",
+      "Remote clients zero on a multi-replica deploy: DERP mesh not formed, check relay URL and replica rows.",
+      "Terminal / apps slow but API fine: ServerTailnet or the proxy path, not coderd request handling."
+    ],
+    "next": [
+      "Pubsub and Postgres, since pgcoord updates travel through both.",
+      "Workspace proxies, which run their own DERP.",
+      "Agents for per-workspace connection state."
+    ]
+  }
+}

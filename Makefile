@@ -10,7 +10,7 @@ SHELL := bash
 all: lint
 .PHONY: all
 
-lint: build lint/helm lint/rules readme
+lint: test/slo build lint/helm lint/rules readme
 	./scripts/check-unstaged.sh
 .PHONY: lint
 
@@ -21,7 +21,18 @@ lint/helm/coder-observability:
 	helm lint --strict --set coder.image.tag=v$(shell ./scripts/version.sh) coder-observability/
 .PHONY: lint/helm/coder-observability
 
-build:
+# Generate the SLO dashboards from coder-observability/catalog.
+gen/slo:
+	go -C scripts/gen-slo-dashboards run . \
+		-catalog $(CURDIR)/coder-observability/catalog \
+		-out $(CURDIR)/coder-observability/templates/dashboards/slo
+.PHONY: gen/slo
+
+test/slo:
+	go -C scripts/gen-slo-dashboards test ./...
+.PHONY: test/slo
+
+build: gen/slo
 	./scripts/compile.sh
 .PHONY: build
 

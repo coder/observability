@@ -21,3 +21,6 @@
 .idea/
 *.tmproj
 .vscode/
+
+# Service catalog is source for generated SLO dashboards; not needed in the packaged chart
+catalog/

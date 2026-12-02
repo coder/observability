@@ -1,0 +1,174 @@
+{
+  "name": "kubernetes",
+  "title": "Kubernetes (pods and nodes)",
+  "shortName": "Kubernetes",
+  "uid": "slo-kubernetes",
+  // kube-state-metrics, node-exporter and cAdvisor are deployed by this chart, so
+  // the cluster it runs in is live. Other clusters show up when their series reach this
+  // Prometheus with a `cluster` label (global.telemetry.metrics.externalLabels).
+  "tier": "platform",
+  "description": "Where coderd, provisioners, proxies and workspaces actually run.",
+
+  "dependsOn": ["aws"],
+  "usedBy": ["coderd", "provisioning", "wsproxy", "agents"],
+
+  // Generator renders these as a greyed "n/a: <reason>" row instead of a chart.
+  "notApplicable": { "apdex": "Pod and node health has no request latency." },
+
+  // Kubernetes events (OOMKilled, FailedScheduling, evictions, probe failures) shipped by Alloy's
+  // loki.source.kubernetes_events. They are not Coder-formatted, so they use selectors instead of loggers.
+  "loggers": [],
+  "logSelector": "{source=\"kubernetes-events\"}",
+  "logErrorSelector": "{source=\"kubernetes-events\"} |= \"type=Warning\"",
+  "existingDashboards": [
+    { "title": "Node Exporter Full", "url": "/d/rYdddlPWk" }
+  ],
+  "runbook": null,
+
+  "slis": [
+    {
+      "id": "pods-ready",
+      "category": "errors",
+      "title": "Coder pods ready",
+      "bad": "sum(kube_pod_status_ready{@coderd@, condition=\"false\"})",
+      "total": "sum(kube_pod_status_ready{@coderd@})",
+      "note": "Live for the chart's own cluster."
+    },
+    // Saturation is per node, not cluster-wide: an average hides the one hot node that is about to
+    // evict pods or fail scheduling. node_exporter series carry a `node` label (set by Alloy), so they
+    // join with kube-state-metrics on `node`.
+    {
+      "id": "node-cpu",
+      "category": "saturation",
+      "title": "Node CPU used",
+      "used": "1 - avg by (node) (rate(node_cpu_seconds_total{mode=\"idle\"}[$__rate_interval]))",
+      "limit": "1",
+      "legend": "{{node}}"
+    },
+    {
+      "id": "node-memory",
+      "category": "saturation",
+      "title": "Node memory used",
+      "used": "1 - (max by (node) (node_memory_MemAvailable_bytes) / max by (node) (node_memory_MemTotal_bytes))",
+      "limit": "1",
+      "legend": "{{node}}"
+    },
+    {
+      "id": "node-disk",
+      "category": "saturation",
+      "title": "Node disk used (fullest filesystem)",
+      "used": "max by (node) (1 - node_filesystem_avail_bytes{fstype=~\"ext4|xfs|btrfs\", mountpoint=~\"/|/var|/var/lib/kubelet\"} / node_filesystem_size_bytes{fstype=~\"ext4|xfs|btrfs\", mountpoint=~\"/|/var|/var/lib/kubelet\"})",
+      "limit": "1",
+      "legend": "{{node}}",
+      "note": "Kubelet evicts pods at about 85-90% (imagefs/nodefs pressure)."
+    },
+    {
+      "id": "node-pods",
+      "category": "saturation",
+      "title": "Pods per node vs max pods",
+      "used": "count by (node) (kube_pod_info * on (namespace, pod) group_left () (kube_pod_status_phase{phase=~\"Pending|Running\"} == 1))",
+      "limit": "sum by (node) (kube_node_status_allocatable{resource=\"pods\"})",
+      "legend": "{{node}}",
+      "note": "The kubelet's max-pods limit (often 110, lower with the AWS VPC CNI): full nodes leave pods Pending even with CPU and memory free."
+    },
+    {
+      "id": "node-cpu-requests",
+      "category": "saturation",
+      "title": "Node CPU requested vs allocatable",
+      "used": "sum by (node) (kube_pod_container_resource_requests{resource=\"cpu\"})",
+      "limit": "sum by (node) (kube_node_status_allocatable{resource=\"cpu\"})",
+      "legend": "{{node}}",
+      "note": "What the scheduler sees. High here with low CPU used means over-requesting; the node is full for scheduling even though it is idle."
+    },
+    {
+      "id": "node-memory-requests",
+      "category": "saturation",
+      "title": "Node memory requested vs allocatable",
+      "used": "sum by (node) (kube_pod_container_resource_requests{resource=\"memory\"})",
+      "limit": "sum by (node) (kube_node_status_allocatable{resource=\"memory\"})",
+      "legend": "{{node}}"
+    },
+    {
+      "id": "quota",
+      "category": "saturation",
+      "title": "Namespace quota used",
+      "used": "max by (namespace, resource) (kube_resourcequota{type=\"used\"})",
+      "limit": "max by (namespace, resource) (kube_resourcequota{type=\"hard\"})",
+      "legend": "{{namespace}} {{resource}}",
+      "note": "Only namespaces with a ResourceQuota appear. A workspace namespace at its quota fails builds with 'exceeded quota'."
+    },
+    {
+      "id": "node-not-ready",
+      "category": "extra",
+      "title": "Nodes not Ready or under pressure",
+      "query": "sum by (node, condition) (kube_node_status_condition{status=\"true\", condition=~\"MemoryPressure|DiskPressure|PIDPressure\"}) or sum by (node, condition) (kube_node_status_condition{status=\"false\", condition=\"Ready\"})",
+      "note": "A line at 1 is a problem: the node is NotReady or reports pressure. Empty is healthy.",
+      "legend": "{{node}} {{condition}}"
+    },
+    {
+      "id": "pods-by-type",
+      "category": "extra",
+      "title": "Pods by type",
+      // Split by the chart's existing selectors (pod name / namespace), so no KSM label
+      // allowlist is needed. Workspaces are whatever lands in the workspaces namespace.
+      "query": "label_replace(sum(kube_pod_info{@coderd@}), \"type\", \"coderd\", \"\", \"\") or label_replace(sum(kube_pod_info{@provisionerd@}), \"type\", \"provisioner\", \"\", \"\") or label_replace(sum(kube_pod_info{@workspaces@}), \"type\", \"workspace\", \"\", \"\")",
+      "legend": "{{type}}",
+      "note": "coderd = Coder service pods; provisioner = external provisioner pods; workspace = pods in the workspaces namespace."
+    },
+    {
+      "id": "workspace-pod-ratio",
+      "category": "extra",
+      "title": "Workspace pods per started workspace",
+      // coderd reports every replica's view of the same DB rows, hence max over pods.
+      // Prebuilt workspaces are workspaces too, so they are counted on both sides.
+      "query": "sum(kube_pod_info{@workspaces@}) / max(sum by (pod) (coderd_workspace_latest_build_status{@coderd@, status=\"succeeded\", workspace_transition=\"start\"}))",
+      "threshold": 1,
+      "note": "Above 1 means more pods than started workspaces: orphaned pods (Coder can leak a pod when a stop or delete build does not remove it). Below 1 means workspaces whose pod is gone or still starting."
+    },
+    {
+      "id": "workspace-pod-surplus",
+      "category": "extra",
+      "title": "Workspace pods minus started workspaces",
+      "query": "sum(kube_pod_info{@workspaces@}) - max(sum by (pod) (coderd_workspace_latest_build_status{@coderd@, status=\"succeeded\", workspace_transition=\"start\"}))",
+      "threshold": 0,
+      "note": "A persistent positive value is the orphaned pod count. Brief spikes are normal during start and stop transitions."
+    },
+    {
+      "id": "restarts",
+      "category": "extra",
+      "title": "Container restarts per hour (top 10)",
+      "query": "topk(10, sum by (pod) (increase(kube_pod_container_status_restarts_total{@coderd@}[1h])))"
+    },
+    {
+      "id": "oom",
+      "category": "extra",
+      "title": "OOM-killed containers",
+      "query": "sum by (pod) (kube_pod_container_status_last_terminated_reason{@coderd@, reason=\"OOMKilled\"} * on (namespace, pod, container) group_left () (changes(kube_pod_container_status_restarts_total{@coderd@}[$__range]) > 0))",
+      "note": "Only containers that restarted inside the dashboard time range, so widen or narrow the range to change how far back OOMs count. The reason label alone sticks until the pod is replaced."
+    },
+    {
+      "id": "throttle",
+      "category": "extra",
+      "title": "CPU throttling ratio",
+      "query": "sum(rate(container_cpu_cfs_throttled_periods_total{@coderd@}[$__rate_interval])) / sum(rate(container_cpu_cfs_periods_total{@coderd@}[$__rate_interval]))"
+    },
+    {
+      "id": "workspace-cluster-pods",
+      "category": "extra",
+      "title": "Workspace pods not ready (workspace clusters)",
+      "query": "sum by (cluster) (kube_pod_status_ready{cluster!=\"\", condition=\"false\", @workspaces@})",
+      "note": "Needs a cluster label on every series: set global.telemetry.metrics.externalLabels.cluster (one per cluster if several report here)."
+    }
+  ],
+
+  "help": {
+    "what": "Are the pods running Coder healthy, and do the nodes have headroom?",
+    "failures": [
+      "Restarts or OOMKilled on coderd: limits too low, or a memory leak.",
+      "Throttling high with CPU under the limit on average: bursty load against a tight CPU limit.",
+      "Nodes near full: pods will go Pending and builds will fail to schedule.",
+      "Workspace pods exceed started workspaces and stay there: orphaned pods. List the pods in the workspaces namespace and compare with the workspaces list; delete the leaked pods and file the build that leaked them."
+    ],
+    "next": ["AWS for node group / autoscaling limits.", "Provisioning if workspace pods fail to start."]
+  }
+}
