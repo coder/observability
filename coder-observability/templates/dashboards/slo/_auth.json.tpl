@@ -312,8 +312,8 @@
               "mode": "dashed"
             }
           },
-          "softMax": 1,
-          "softMin": 0,
+          "max": 1,
+          "min": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [

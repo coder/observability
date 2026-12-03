@@ -9,7 +9,7 @@
   "tier": "platform",
   "description": "Where coderd, provisioners, proxies and workspaces actually run.",
 
-  "dependsOn": ["aws"],
+  "dependsOn": [],
   "usedBy": ["coderd", "provisioning", "wsproxy", "agents"],
 
   // Generator renders these as a greyed "n/a: <reason>" row instead of a chart.
@@ -29,10 +29,17 @@
     {
       "id": "pods-ready",
       "category": "errors",
-      "title": "Coder pods ready",
-      "bad": "sum(kube_pod_status_ready{@coderd@, condition=\"false\"})",
-      "total": "sum(kube_pod_status_ready{@coderd@})",
-      "note": "Live for the chart's own cluster."
+      "title": "Pods ready (whole cluster)",
+      "bad": "sum(kube_pod_status_ready{condition=\"false\"} * on (namespace, pod) group_left () (kube_pod_status_phase{phase=~\"Pending|Running\"} == 1))",
+      "total": "count(kube_pod_status_phase{phase=~\"Pending|Running\"} == 1)",
+      "note": "Cluster-wide so it has data whether or not Coder runs here yet. Finished pods (Succeeded/Failed) are excluded because they always report not-ready. A pod stuck Pending counts as bad."
+    },
+    {
+      "id": "coder-pods-ready",
+      "category": "extra",
+      "title": "Coder pods not ready",
+      "query": "sum(kube_pod_status_ready{@coderd@, condition=\"false\"})",
+      "note": "The same check narrowed to the Coder control plane."
     },
     // Saturation is per node, not cluster-wide: an average hides the one hot node that is about to
     // evict pods or fail scheduling. node_exporter series carry a `node` label (set by Alloy), so they
@@ -158,6 +165,14 @@
       "title": "Workspace pods not ready (workspace clusters)",
       "query": "sum by (cluster) (kube_pod_status_ready{cluster!=\"\", condition=\"false\", @workspaces@})",
       "note": "Needs a cluster label on every series: set global.telemetry.metrics.externalLabels.cluster (one per cluster if several report here)."
+    },
+    // CloudWatch via the cloudwatch-exporter; empty when the exporter is off.
+    {
+      "id": "ebs-queue",
+      "category": "extra",
+      "title": "EBS volume queue length",
+      "query": "max(aws_ebs_volume_queue_length_average)",
+      "note": "Persistent volumes (Postgres, Loki, Prometheus, workspace disks) waiting on I/O. Sustained values above the volume's IOPS headroom mean slow disks."
     }
   ],
 
@@ -169,6 +184,6 @@
       "Nodes near full: pods will go Pending and builds will fail to schedule.",
       "Workspace pods exceed started workspaces and stay there: orphaned pods. List the pods in the workspaces namespace and compare with the workspaces list; delete the leaked pods and file the build that leaked them."
     ],
-    "next": ["AWS for node group / autoscaling limits.", "Provisioning if workspace pods fail to start."]
+    "next": ["Provisioning if workspace pods fail to start."]
   }
 }

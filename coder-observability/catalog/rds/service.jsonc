@@ -11,10 +11,13 @@
 
   "notApplicable": { "apdex": "CloudWatch publishes latency averages, not a distribution, so apdex cannot be computed. Read and write latency are plain panels." },
 
-  "dependsOn": ["aws"],
+  "dependsOn": [],
   "usedBy": ["postgres"],
 
+  // Shipped by the `cloudwatchLogs` collector from the instance's CloudWatch log exports (see values.yaml).
   "loggers": [],
+  "logSelector": "{source=\"rds\"}",
+  "logErrorSelector": "{source=\"rds\"} |~ \"ERROR|FATAL|PANIC\"",
   "existingDashboards": [],
   "runbook": null,
 
@@ -22,10 +25,10 @@
     {
       "id": "conn-errors",
       "category": "errors",
-      "title": "Database reachable (postgres exporter)",
-      "bad": "count(pg_up == 0)",
-      "total": "count(pg_up)",
-      "note": "CloudWatch has no connection-failure metric for Postgres, so reachability comes from the postgres exporter. Failover and reboot show up as a dip in connections and as RDS events."
+      "title": "Database instances reporting",
+      "bad": "clamp_min(count(aws_rds_info) - count(aws_rds_database_connections_average{dimension_DBInstanceIdentifier!=\"\"}), 0)",
+      "total": "count(aws_rds_info)",
+      "note": "CloudWatch has no reachability or connection-failure metric for RDS. This is the closest proxy: tagged instances that stopped publishing DatabaseConnections. A failover or reboot that keeps publishing will not show here; coderd's own view is the Postgres dashboard (transaction failures)."
     },
     {
       "id": "read-latency",
@@ -94,6 +97,6 @@
       "Storage nearing full: Postgres goes read-only when full.",
       "Connections near max with coderd healthy: too many replicas times pool size."
     ],
-    "next": ["Postgres for what is running on it.", "AWS for account-level limits."]
+    "next": ["Postgres for what is running on it."]
   }
 }

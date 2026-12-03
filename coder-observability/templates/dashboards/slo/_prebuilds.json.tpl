@@ -156,7 +156,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "min(1 - ((sum(rate(coderd_api_requests_processed_total{ {{ include "coderd-selector" . }}, code=~\"5..\"}[$__rate_interval]))) or (sum(rate(coderd_api_requests_processed_total{ {{ include "coderd-selector" . }} }[$__rate_interval]))) * 0) / (sum(rate(coderd_api_requests_processed_total{ {{ include "coderd-selector" . }} }[$__rate_interval]))))",
+          "expr": "min(1 - ((sum(rate(coderd_api_requests_processed_total{ {{ include "coderd-selector" . }}, code=~\"5..\"}[$__range]))) or (sum(rate(coderd_api_requests_processed_total{ {{ include "coderd-selector" . }} }[$__range]))) * 0) / (sum(rate(coderd_api_requests_processed_total{ {{ include "coderd-selector" . }} }[$__range]))))",
           "instant": true,
           "range": false,
           "refId": "A"
@@ -238,7 +238,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "min(1 - ((sum(rate(coderd_workspace_builds_total{status=\"failed\"}[$__rate_interval]))) or (sum(rate(coderd_workspace_builds_total[$__rate_interval]))) * 0) / (sum(rate(coderd_workspace_builds_total[$__rate_interval]))))",
+          "expr": "min(1 - ((sum((((coderd_workspace_builds_total{status=\"failed\"} - coderd_workspace_builds_total{status=\"failed\"} offset $__range) >= 0) or coderd_workspace_builds_total{status=\"failed\"}))) or (sum((((coderd_workspace_builds_total - coderd_workspace_builds_total offset $__range) >= 0) or coderd_workspace_builds_total))) * 0) / (sum((((coderd_workspace_builds_total - coderd_workspace_builds_total offset $__range) >= 0) or coderd_workspace_builds_total))))",
           "instant": true,
           "range": false,
           "refId": "A"
@@ -424,8 +424,8 @@
               "mode": "dashed"
             }
           },
-          "softMax": 1,
-          "softMin": 0,
+          "max": 1,
+          "min": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [

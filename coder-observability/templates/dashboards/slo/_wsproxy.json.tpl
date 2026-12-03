@@ -156,7 +156,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "min(1 - ((sum(rate(coderd_api_requests_processed_total{ {{ include "coderd-selector" . }}, code=~\"5..\"}[$__rate_interval]))) or (sum(rate(coderd_api_requests_processed_total{ {{ include "coderd-selector" . }} }[$__rate_interval]))) * 0) / (sum(rate(coderd_api_requests_processed_total{ {{ include "coderd-selector" . }} }[$__rate_interval]))))",
+          "expr": "min(1 - ((sum(rate(coderd_api_requests_processed_total{ {{ include "coderd-selector" . }}, code=~\"5..\"}[$__range]))) or (sum(rate(coderd_api_requests_processed_total{ {{ include "coderd-selector" . }} }[$__range]))) * 0) / (sum(rate(coderd_api_requests_processed_total{ {{ include "coderd-selector" . }} }[$__range]))))",
           "instant": true,
           "range": false,
           "refId": "A"
@@ -170,7 +170,7 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "Kubernetes (pods and nodes). Success ratio: Coder pods ready. Red when below the SLO target of 99.5%. Click to open.",
+      "description": "Kubernetes (pods and nodes). Success ratio: Pods ready (whole cluster). Red when below the SLO target of 99.5%. Click to open.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -238,7 +238,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "min(1 - ((sum(kube_pod_status_ready{ {{ include "coderd-selector" . }}, condition=\"false\"})) or (sum(kube_pod_status_ready{ {{ include "coderd-selector" . }} })) * 0) / (sum(kube_pod_status_ready{ {{ include "coderd-selector" . }} })))",
+          "expr": "min(1 - ((sum(kube_pod_status_ready{condition=\"false\"} * on (namespace, pod) group_left () (kube_pod_status_phase{phase=~\"Pending|Running\"} == 1))) or (count(kube_pod_status_phase{phase=~\"Pending|Running\"} == 1)) * 0) / (count(kube_pod_status_phase{phase=~\"Pending|Running\"} == 1)))",
           "instant": true,
           "range": false,
           "refId": "A"
@@ -428,8 +428,8 @@
               "mode": "dashed"
             }
           },
-          "softMax": 1,
-          "softMin": 0,
+          "max": 1,
+          "min": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -508,8 +508,8 @@
               "mode": "dashed"
             }
           },
-          "softMax": 1,
-          "softMin": 0,
+          "max": 1,
+          "min": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [

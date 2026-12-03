@@ -14,7 +14,6 @@ data:
   slo-agents.json: |- {{- include "slo-agents-dashboard.json" . | trim | nindent 4 }}
   slo-ai.json: |- {{- include "slo-ai-dashboard.json" . | trim | nindent 4 }}
   slo-auth.json: |- {{- include "slo-auth-dashboard.json" . | trim | nindent 4 }}
-  slo-aws.json: |- {{- include "slo-aws-dashboard.json" . | trim | nindent 4 }}
   slo-coderd.json: |- {{- include "slo-coderd-dashboard.json" . | trim | nindent 4 }}
   slo-kubernetes.json: |- {{- include "slo-kubernetes-dashboard.json" . | trim | nindent 4 }}
   slo-licensing.json: |- {{- include "slo-licensing-dashboard.json" . | trim | nindent 4 }}

@@ -156,7 +156,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "min((1 - ((sum(rate(coderd_db_tx_executions_count{ {{ include "coderd-selector" . }}, success=\"false\"}[$__rate_interval]))) or (sum(rate(coderd_db_tx_executions_count{ {{ include "coderd-selector" . }} }[$__rate_interval]))) * 0) / (sum(rate(coderd_db_tx_executions_count{ {{ include "coderd-selector" . }} }[$__rate_interval])))) and on() ((sum(rate(coderd_db_tx_executions_count{ {{ include "coderd-selector" . }} }[$__rate_interval]))) > 0.2))",
+          "expr": "min((1 - ((sum(rate(coderd_db_tx_executions_count{ {{ include "coderd-selector" . }}, success=\"false\"}[$__range]))) or (sum(rate(coderd_db_tx_executions_count{ {{ include "coderd-selector" . }} }[$__range]))) * 0) / (sum(rate(coderd_db_tx_executions_count{ {{ include "coderd-selector" . }} }[$__range])))) and on() ((sum(rate(coderd_db_tx_executions_count{ {{ include "coderd-selector" . }} }[$__range]))) > 0.05))",
           "instant": true,
           "range": false,
           "refId": "A"
@@ -342,8 +342,8 @@
               "mode": "dashed"
             }
           },
-          "softMax": 1,
-          "softMin": 0,
+          "max": 1,
+          "min": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [

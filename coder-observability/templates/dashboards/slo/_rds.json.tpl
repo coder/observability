@@ -44,6 +44,13 @@
       ],
       "title": "All SLO dashboards",
       "type": "dashboards"
+    },
+    {
+      "icon": "doc",
+      "targetBlank": true,
+      "title": "Logs in Explore",
+      "type": "link",
+      "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Bsource%3D%5C%22rds%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D"
     }
   ],
   "panels": [
@@ -73,101 +80,6 @@
       },
       "id": 2,
       "panels": [],
-      "title": "Dependency health: click a tile to open that service",
-      "type": "row"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "description": "AWS (load balancers, network, volumes). Success ratio: ALB non-5xx ratio (target-originated). Red when below the SLO target of 99.5%. Click to open.",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "links": [
-            {
-              "title": "Open AWS (load balancers, network, volumes)",
-              "url": "/d/slo-aws?${__url_time_range}"
-            }
-          ],
-          "mappings": [
-            {
-              "options": {
-                "match": "null+nan",
-                "result": {
-                  "color": "transparent",
-                  "text": "n/a"
-                }
-              },
-              "type": "special"
-            }
-          ],
-          "noValue": "n/a",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "semi-dark-red",
-                "value": null
-              },
-              {
-                "color": "semi-dark-green",
-                "value": 0.995
-              }
-            ]
-          },
-          "unit": "percentunit"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 3,
-        "w": 4,
-        "x": 0,
-        "y": 3
-      },
-      "id": 3,
-      "options": {
-        "colorMode": "background",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "value"
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "min(1 - ((sum(rate(aws_applicationelb_httpcode_target_5xx_count_sum[$__rate_interval]))) or (sum(rate(aws_applicationelb_request_count_sum[$__rate_interval]))) * 0) / (sum(rate(aws_applicationelb_request_count_sum[$__rate_interval]))))",
-          "instant": true,
-          "range": false,
-          "refId": "A"
-        }
-      ],
-      "title": "AWS",
-      "type": "stat"
-    },
-    {
-      "collapsed": false,
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 6
-      },
-      "id": 4,
-      "panels": [],
       "title": "Service level indicators",
       "type": "row"
     },
@@ -176,7 +88,7 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "SLO target 99.5%. CloudWatch has no connection-failure metric for Postgres, so reachability comes from the postgres exporter. Failover and reboot show up as a dip in connections and as RDS events.",
+      "description": "SLO target 99.5%. CloudWatch has no reachability or connection-failure metric for RDS. This is the closest proxy: tagged instances that stopped publishing DatabaseConnections. A failover or reboot that keeps publishing will not show here; coderd's own view is the Postgres dashboard (transaction failures).",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -214,9 +126,9 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 7
+        "y": 3
       },
-      "id": 5,
+      "id": 3,
       "options": {
         "legend": {
           "displayMode": "list",
@@ -234,13 +146,13 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "1 - ((count(pg_up == 0)) or (count(pg_up)) * 0) / (count(pg_up))",
+          "expr": "1 - ((clamp_min(count(aws_rds_info) - count(aws_rds_database_connections_average{dimension_DBInstanceIdentifier!=\"\"}), 0)) or (count(aws_rds_info)) * 0) / (count(aws_rds_info))",
           "legendFormat": "__auto",
           "range": true,
           "refId": "A"
         }
       ],
-      "title": "Database reachable (postgres exporter)",
+      "title": "Database instances reporting",
       "type": "timeseries"
     },
     {
@@ -279,9 +191,9 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 7
+        "y": 3
       },
-      "id": 6,
+      "id": 4,
       "options": {
         "legend": {
           "displayMode": "list",
@@ -344,9 +256,9 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 15
+        "y": 11
       },
-      "id": 7,
+      "id": 5,
       "options": {
         "legend": {
           "displayMode": "list",
@@ -393,8 +305,8 @@
               "mode": "dashed"
             }
           },
-          "softMax": 1,
-          "softMin": 0,
+          "max": 1,
+          "min": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -420,9 +332,9 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 15
+        "y": 11
       },
-      "id": 8,
+      "id": 6,
       "options": {
         "legend": {
           "displayMode": "list",
@@ -469,8 +381,8 @@
               "mode": "dashed"
             }
           },
-          "softMax": 1,
-          "softMin": 0,
+          "max": 1,
+          "min": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -496,9 +408,9 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 23
+        "y": 19
       },
-      "id": 9,
+      "id": 7,
       "options": {
         "legend": {
           "displayMode": "list",
@@ -561,9 +473,9 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 23
+        "y": 19
       },
-      "id": 10,
+      "id": 8,
       "options": {
         "legend": {
           "displayMode": "list",
@@ -626,9 +538,9 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 31
+        "y": 27
       },
-      "id": 11,
+      "id": 9,
       "options": {
         "legend": {
           "displayMode": "list",
@@ -691,9 +603,9 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 31
+        "y": 27
       },
-      "id": 12,
+      "id": 10,
       "options": {
         "legend": {
           "displayMode": "list",
@@ -756,9 +668,9 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 39
+        "y": 35
       },
-      "id": 13,
+      "id": 11,
       "options": {
         "legend": {
           "displayMode": "list",
@@ -821,9 +733,9 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 39
+        "y": 35
       },
-      "id": 14,
+      "id": 12,
       "options": {
         "legend": {
           "displayMode": "list",
@@ -855,11 +767,11 @@
         "h": 40,
         "w": 8,
         "x": 16,
-        "y": 7
+        "y": 3
       },
-      "id": 15,
+      "id": 13,
       "options": {
-        "content": "### Next step\n- Postgres for what is running on it.\n- AWS for account-level limits.\n\n**Depends on:** [AWS (load balancers, network, volumes)](/d/slo-aws?${__url_time_range})\n\n**Affects:** [PostgreSQL](/d/slo-postgres?${__url_time_range})\n\n### What failure looks like\n- CPU high with queries normal: instance too small. Scale up.\n- Disk queue depth rising: IOPS limit hit; burst balance exhausted on gp2.\n- Storage nearing full: Postgres goes read-only when full.\n- Connections near max with coderd healthy: too many replicas times pool size.\n\n### What you are looking at\nThe instance underneath Postgres: CPU, memory, storage, IOPS and failover. Explains why Postgres is slow when queries look fine.\n\nIs the database host healthy and has headroom: CPU, memory, storage, IOPS.\n\nSLO target **99.5%**.\n\n- **apdex**: n/a. CloudWatch publishes latency averages, not a distribution, so apdex cannot be computed. Read and write latency are plain panels.\n",
+        "content": "### Next step\n- Postgres for what is running on it.\n\n**Affects:** [PostgreSQL](/d/slo-postgres?${__url_time_range})\n\n**Logs:** [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Bsource%3D%5C%22rds%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors only](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Bsource%3D%5C%22rds%5C%22%7D+%7C~+%5C%22ERROR%7CFATAL%7CPANIC%5C%22%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n\n### What failure looks like\n- CPU high with queries normal: instance too small. Scale up.\n- Disk queue depth rising: IOPS limit hit; burst balance exhausted on gp2.\n- Storage nearing full: Postgres goes read-only when full.\n- Connections near max with coderd healthy: too many replicas times pool size.\n\n### What you are looking at\nThe instance underneath Postgres: CPU, memory, storage, IOPS and failover. Explains why Postgres is slow when queries look fine.\n\nIs the database host healthy and has headroom: CPU, memory, storage, IOPS.\n\nSLO target **99.5%**.\n\n- **apdex**: n/a. CloudWatch publishes latency averages, not a distribution, so apdex cannot be computed. Read and write latency are plain panels.\n",
         "mode": "markdown"
       },
       "title": "Guide",
@@ -871,27 +783,44 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 47
+        "y": 43
       },
-      "id": 16,
+      "id": 14,
       "panels": [],
       "title": "Logs",
       "type": "row"
     },
     {
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
       "gridPos": {
-        "h": 3,
+        "h": 10,
         "w": 24,
         "x": 0,
-        "y": 48
+        "y": 44
       },
-      "id": 17,
+      "id": 15,
       "options": {
-        "content": "No logs ship to Loki for this service yet. See docs/log-ingestion.md for how to bring them in, or use the provider's console.",
-        "mode": "markdown"
+        "enableLogDetails": true,
+        "showTime": false,
+        "sortOrder": "Descending",
+        "wrapLogMessage": true
       },
-      "title": "Logs",
-      "type": "text"
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "{source=\"rds\"} |~ \"(?i)$search\"",
+          "queryType": "range",
+          "refId": "A"
+        }
+      ],
+      "title": "Logs: Amazon RDS (Postgres host)",
+      "type": "logs"
     }
   ],
   "refresh": "{{- include "dashboard-refresh" . -}}",
@@ -901,7 +830,18 @@
     "platform"
   ],
   "templating": {
-    "list": null
+    "list": [
+      {
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "label": "Search logs",
+        "name": "search",
+        "query": "",
+        "type": "textbox"
+      }
+    ]
   },
   "time": {
     "from": "now-{{- include "dashboard-range" . -}}",

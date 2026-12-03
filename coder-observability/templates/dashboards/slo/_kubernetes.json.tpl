@@ -80,101 +80,6 @@
       },
       "id": 2,
       "panels": [],
-      "title": "Dependency health: click a tile to open that service",
-      "type": "row"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "description": "AWS (load balancers, network, volumes). Success ratio: ALB non-5xx ratio (target-originated). Red when below the SLO target of 99.5%. Click to open.",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "links": [
-            {
-              "title": "Open AWS (load balancers, network, volumes)",
-              "url": "/d/slo-aws?${__url_time_range}"
-            }
-          ],
-          "mappings": [
-            {
-              "options": {
-                "match": "null+nan",
-                "result": {
-                  "color": "transparent",
-                  "text": "n/a"
-                }
-              },
-              "type": "special"
-            }
-          ],
-          "noValue": "n/a",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "semi-dark-red",
-                "value": null
-              },
-              {
-                "color": "semi-dark-green",
-                "value": 0.995
-              }
-            ]
-          },
-          "unit": "percentunit"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 3,
-        "w": 4,
-        "x": 0,
-        "y": 3
-      },
-      "id": 3,
-      "options": {
-        "colorMode": "background",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "value"
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "min(1 - ((sum(rate(aws_applicationelb_httpcode_target_5xx_count_sum[$__rate_interval]))) or (sum(rate(aws_applicationelb_request_count_sum[$__rate_interval]))) * 0) / (sum(rate(aws_applicationelb_request_count_sum[$__rate_interval]))))",
-          "instant": true,
-          "range": false,
-          "refId": "A"
-        }
-      ],
-      "title": "AWS",
-      "type": "stat"
-    },
-    {
-      "collapsed": false,
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 6
-      },
-      "id": 4,
-      "panels": [],
       "title": "Service level indicators",
       "type": "row"
     },
@@ -183,7 +88,7 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "SLO target 99.5%. Live for the chart's own cluster.",
+      "description": "SLO target 99.5%. Cluster-wide so it has data whether or not Coder runs here yet. Finished pods (Succeeded/Failed) are excluded because they always report not-ready. A pod stuck Pending counts as bad.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -221,9 +126,9 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 7
+        "y": 3
       },
-      "id": 5,
+      "id": 3,
       "options": {
         "legend": {
           "displayMode": "list",
@@ -241,13 +146,78 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "1 - ((sum(kube_pod_status_ready{ {{ include "coderd-selector" . }}, condition=\"false\"})) or (sum(kube_pod_status_ready{ {{ include "coderd-selector" . }} })) * 0) / (sum(kube_pod_status_ready{ {{ include "coderd-selector" . }} }))",
+          "expr": "1 - ((sum(kube_pod_status_ready{condition=\"false\"} * on (namespace, pod) group_left () (kube_pod_status_phase{phase=~\"Pending|Running\"} == 1))) or (count(kube_pod_status_phase{phase=~\"Pending|Running\"} == 1)) * 0) / (count(kube_pod_status_phase{phase=~\"Pending|Running\"} == 1))",
           "legendFormat": "__auto",
           "range": true,
           "refId": "A"
         }
       ],
-      "title": "Coder pods ready",
+      "title": "Pods ready (whole cluster)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "The same check narrowed to the Coder control plane.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 8,
+            "lineWidth": 2,
+            "showPoints": "never",
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 3
+      },
+      "id": 4,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(kube_pod_status_ready{ {{ include "coderd-selector" . }}, condition=\"false\"})",
+          "legendFormat": "__auto",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Coder pods not ready",
       "type": "timeseries"
     },
     {
@@ -270,8 +240,8 @@
               "mode": "dashed"
             }
           },
-          "softMax": 1,
-          "softMin": 0,
+          "max": 1,
+          "min": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -296,10 +266,10 @@
       "gridPos": {
         "h": 8,
         "w": 8,
-        "x": 8,
-        "y": 7
+        "x": 0,
+        "y": 11
       },
-      "id": 6,
+      "id": 5,
       "options": {
         "legend": {
           "displayMode": "list",
@@ -346,8 +316,8 @@
               "mode": "dashed"
             }
           },
-          "softMax": 1,
-          "softMin": 0,
+          "max": 1,
+          "min": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -372,10 +342,10 @@
       "gridPos": {
         "h": 8,
         "w": 8,
-        "x": 0,
-        "y": 15
+        "x": 8,
+        "y": 11
       },
-      "id": 7,
+      "id": 6,
       "options": {
         "legend": {
           "displayMode": "list",
@@ -422,8 +392,8 @@
               "mode": "dashed"
             }
           },
-          "softMax": 1,
-          "softMin": 0,
+          "max": 1,
+          "min": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -448,10 +418,10 @@
       "gridPos": {
         "h": 8,
         "w": 8,
-        "x": 8,
-        "y": 15
+        "x": 0,
+        "y": 19
       },
-      "id": 8,
+      "id": 7,
       "options": {
         "legend": {
           "displayMode": "list",
@@ -498,8 +468,8 @@
               "mode": "dashed"
             }
           },
-          "softMax": 1,
-          "softMin": 0,
+          "max": 1,
+          "min": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -524,10 +494,10 @@
       "gridPos": {
         "h": 8,
         "w": 8,
-        "x": 0,
-        "y": 23
+        "x": 8,
+        "y": 19
       },
-      "id": 9,
+      "id": 8,
       "options": {
         "legend": {
           "displayMode": "list",
@@ -574,8 +544,8 @@
               "mode": "dashed"
             }
           },
-          "softMax": 1,
-          "softMin": 0,
+          "max": 1,
+          "min": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -600,10 +570,10 @@
       "gridPos": {
         "h": 8,
         "w": 8,
-        "x": 8,
-        "y": 23
+        "x": 0,
+        "y": 27
       },
-      "id": 10,
+      "id": 9,
       "options": {
         "legend": {
           "displayMode": "list",
@@ -650,8 +620,8 @@
               "mode": "dashed"
             }
           },
-          "softMax": 1,
-          "softMin": 0,
+          "max": 1,
+          "min": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -676,10 +646,10 @@
       "gridPos": {
         "h": 8,
         "w": 8,
-        "x": 0,
-        "y": 31
+        "x": 8,
+        "y": 27
       },
-      "id": 11,
+      "id": 10,
       "options": {
         "legend": {
           "displayMode": "list",
@@ -726,8 +696,8 @@
               "mode": "dashed"
             }
           },
-          "softMax": 1,
-          "softMin": 0,
+          "max": 1,
+          "min": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -752,10 +722,10 @@
       "gridPos": {
         "h": 8,
         "w": 8,
-        "x": 8,
-        "y": 31
+        "x": 0,
+        "y": 35
       },
-      "id": 12,
+      "id": 11,
       "options": {
         "legend": {
           "displayMode": "list",
@@ -817,10 +787,10 @@
       "gridPos": {
         "h": 8,
         "w": 8,
-        "x": 0,
-        "y": 39
+        "x": 8,
+        "y": 35
       },
-      "id": 13,
+      "id": 12,
       "options": {
         "legend": {
           "displayMode": "list",
@@ -882,10 +852,10 @@
       "gridPos": {
         "h": 8,
         "w": 8,
-        "x": 8,
-        "y": 39
+        "x": 0,
+        "y": 43
       },
-      "id": 14,
+      "id": 13,
       "options": {
         "legend": {
           "displayMode": "list",
@@ -951,10 +921,10 @@
       "gridPos": {
         "h": 8,
         "w": 8,
-        "x": 0,
-        "y": 47
+        "x": 8,
+        "y": 43
       },
-      "id": 15,
+      "id": 14,
       "options": {
         "legend": {
           "displayMode": "list",
@@ -1020,10 +990,10 @@
       "gridPos": {
         "h": 8,
         "w": 8,
-        "x": 8,
-        "y": 47
+        "x": 0,
+        "y": 51
       },
-      "id": 16,
+      "id": 15,
       "options": {
         "legend": {
           "displayMode": "list",
@@ -1085,10 +1055,10 @@
       "gridPos": {
         "h": 8,
         "w": 8,
-        "x": 0,
-        "y": 55
+        "x": 8,
+        "y": 51
       },
-      "id": 17,
+      "id": 16,
       "options": {
         "legend": {
           "displayMode": "list",
@@ -1150,10 +1120,10 @@
       "gridPos": {
         "h": 8,
         "w": 8,
-        "x": 8,
-        "y": 55
+        "x": 0,
+        "y": 59
       },
-      "id": 18,
+      "id": 17,
       "options": {
         "legend": {
           "displayMode": "list",
@@ -1215,10 +1185,10 @@
       "gridPos": {
         "h": 8,
         "w": 8,
-        "x": 0,
-        "y": 63
+        "x": 8,
+        "y": 59
       },
-      "id": 19,
+      "id": 18,
       "options": {
         "legend": {
           "displayMode": "list",
@@ -1280,10 +1250,10 @@
       "gridPos": {
         "h": 8,
         "w": 8,
-        "x": 8,
-        "y": 63
+        "x": 0,
+        "y": 67
       },
-      "id": 20,
+      "id": 19,
       "options": {
         "legend": {
           "displayMode": "list",
@@ -1311,15 +1281,80 @@
       "type": "timeseries"
     },
     {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Persistent volumes (Postgres, Loki, Prometheus, workspace disks) waiting on I/O. Sustained values above the volume's IOPS headroom mean slow disks.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 8,
+            "lineWidth": 2,
+            "showPoints": "never",
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
       "gridPos": {
-        "h": 64,
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 67
+      },
+      "id": 20,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max(aws_ebs_volume_queue_length_average)",
+          "legendFormat": "__auto",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "EBS volume queue length",
+      "type": "timeseries"
+    },
+    {
+      "gridPos": {
+        "h": 72,
         "w": 8,
         "x": 16,
-        "y": 7
+        "y": 3
       },
       "id": 21,
       "options": {
-        "content": "### Next step\n- AWS for node group / autoscaling limits.\n- Provisioning if workspace pods fail to start.\n\n**Depends on:** [AWS (load balancers, network, volumes)](/d/slo-aws?${__url_time_range})\n\n**Affects:** [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range}), [Provisioning (provisionerd + terraform)](/d/slo-provisioning?${__url_time_range}), [Workspace proxies](/d/slo-wsproxy?${__url_time_range}), [Workspace agents](/d/slo-agents?${__url_time_range})\n\n**Logs:** [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Bsource%3D%5C%22kubernetes-events%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors only](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Bsource%3D%5C%22kubernetes-events%5C%22%7D+%7C%3D+%5C%22type%3DWarning%5C%22%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n\n**Deep dives:** [Node Exporter Full](/d/rYdddlPWk?${__url_time_range})\n\n### What failure looks like\n- Restarts or OOMKilled on coderd: limits too low, or a memory leak.\n- Throttling high with CPU under the limit on average: bursty load against a tight CPU limit.\n- Nodes near full: pods will go Pending and builds will fail to schedule.\n- Workspace pods exceed started workspaces and stay there: orphaned pods. List the pods in the workspaces namespace and compare with the workspaces list; delete the leaked pods and file the build that leaked them.\n\n### What you are looking at\nWhere coderd, provisioners, proxies and workspaces actually run.\n\nAre the pods running Coder healthy, and do the nodes have headroom?\n\nSLO target **99.5%**.\n\n- **apdex**: n/a. Pod and node health has no request latency.\n",
+        "content": "### Next step\n- Provisioning if workspace pods fail to start.\n\n**Affects:** [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range}), [Provisioning (provisionerd + terraform)](/d/slo-provisioning?${__url_time_range}), [Workspace proxies](/d/slo-wsproxy?${__url_time_range}), [Workspace agents](/d/slo-agents?${__url_time_range})\n\n**Logs:** [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Bsource%3D%5C%22kubernetes-events%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors only](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Bsource%3D%5C%22kubernetes-events%5C%22%7D+%7C%3D+%5C%22type%3DWarning%5C%22%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n\n**Deep dives:** [Node Exporter Full](/d/rYdddlPWk?${__url_time_range})\n\n### What failure looks like\n- Restarts or OOMKilled on coderd: limits too low, or a memory leak.\n- Throttling high with CPU under the limit on average: bursty load against a tight CPU limit.\n- Nodes near full: pods will go Pending and builds will fail to schedule.\n- Workspace pods exceed started workspaces and stay there: orphaned pods. List the pods in the workspaces namespace and compare with the workspaces list; delete the leaked pods and file the build that leaked them.\n\n### What you are looking at\nWhere coderd, provisioners, proxies and workspaces actually run.\n\nAre the pods running Coder healthy, and do the nodes have headroom?\n\nSLO target **99.5%**.\n\n- **apdex**: n/a. Pod and node health has no request latency.\n",
         "mode": "markdown"
       },
       "title": "Guide",
@@ -1331,7 +1366,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 71
+        "y": 75
       },
       "id": 22,
       "panels": [],
@@ -1347,7 +1382,7 @@
         "h": 10,
         "w": 24,
         "x": 0,
-        "y": 72
+        "y": 76
       },
       "id": 23,
       "options": {

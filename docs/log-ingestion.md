@@ -91,8 +91,7 @@ Alternative: [lambda-promtail](https://grafana.com/docs/loki/latest/send-data/la
 subscribed to the log groups, no Firehose or public endpoint needed. ALB/NLB access logs and VPC flow
 logs go to S3; lambda-promtail can read those too.
 
-Once RDS or AWS logs arrive, set `loggers` (or `logSelector`) in `catalog/rds/service.jsonc` or
-`catalog/aws/service.jsonc` and run `make gen/slo`; their dashboards gain a logs panel and Explore links.
+Once RDS logs arrive, set `loggers` (or `logSelector`) in `catalog/rds/service.jsonc` and run `make gen/slo`; their dashboards gain a logs panel and Explore links.
 
 ## Filtering logs on a dashboard
 

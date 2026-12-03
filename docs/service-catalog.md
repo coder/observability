@@ -42,7 +42,6 @@ coderd ─┬─ postgres ──── rds ──── aws
 | wsproxy | `slo-wsproxy` | health live, rest **mock** | `net.workspace-proxy`, `proxyhealth` |
 | rds | `slo-rds` | **mock** | none |
 | kubernetes | `slo-kubernetes` | this cluster live, others **mock** | none |
-| aws | `slo-aws` | **mock** | none |
 
 Left out on purpose: telemetry (outbound, non-fatal), dbcrypt (offline operation, no runtime metrics), SCIM (inbound only, no metrics). Redis does not exist in Coder.
 

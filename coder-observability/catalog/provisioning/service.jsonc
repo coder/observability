@@ -9,7 +9,7 @@
   "tier": "dependency",
   "description": "Turns a workspace build request into infrastructure. Job queue lives in Postgres, wake-ups come through pubsub, work is done by terraform on a provisioner host.",
 
-  "dependsOn": ["coderd", "kubernetes", "aws"],
+  "dependsOn": ["coderd", "kubernetes"],
   "usedBy": ["prebuilds"],
 
   "loggers": ["provisionerd", "inmem-provisionerd", "ext-provisionerd", "terraform", "executor", "acquirer"],
@@ -24,9 +24,9 @@
       "id": "build-errors",
       "category": "errors",
       "title": "Workspace build success ratio",
-      "bad": "sum(rate(coderd_workspace_builds_total{status=\"failed\"}[$__rate_interval]))",
-      "total": "sum(rate(coderd_workspace_builds_total[$__rate_interval]))",
-      "note": "No selector on purpose: built-in provisioners report from coderd, external ones from their own pods. Failures are mostly user template errors. Consider excluding by template once we know which are noisy."
+      "bad": "sum((((coderd_workspace_builds_total{status=\"failed\"} - coderd_workspace_builds_total{status=\"failed\"} offset $__interval) >= 0) or coderd_workspace_builds_total{status=\"failed\"}))",
+      "total": "sum((((coderd_workspace_builds_total - coderd_workspace_builds_total offset $__interval) >= 0) or coderd_workspace_builds_total))",
+      "note": "Coder creates one series per workspace build, starting at 1, so rate() and increase() read 0; this compares with one interval ago instead. No selector on purpose: built-in provisioners report from coderd, external ones from their own pods. Failures are mostly user template errors. Consider excluding by template once we know which are noisy."
     },
     {
       "id": "queue-wait-apdex",
@@ -41,21 +41,21 @@
       "id": "daemon-busy",
       "category": "saturation",
       "title": "Jobs in flight / provisioner daemons",
-      "used": "sum(coderd_provisionerd_jobs_current{@provisionerd@})",
-      "limit": "sum(coderd_provisionerd_num_daemons{@provisionerd@})",
+      "used": "sum(coderd_provisionerd_jobs_current)",
+      "limit": "sum(coderd_provisionerd_num_daemons)",
       "note": "Assumes one concurrent job per daemon."
     },
     {
       "id": "daemons",
       "category": "extra",
       "title": "Provisioner daemons connected",
-      "query": "sum(coderd_provisionerd_num_daemons{@provisionerd@})"
+      "query": "sum(coderd_provisionerd_num_daemons)"
     },
     {
       "id": "job-timings",
       "category": "extra",
       "title": "Job duration p95 by status",
-      "query": "histogram_quantile(0.95, sum by (le, status) (rate(coderd_provisionerd_job_timings_seconds_bucket{@provisionerd@}[$__rate_interval])))"
+      "query": "histogram_quantile(0.95, sum by (le, status) (rate(coderd_provisionerd_job_timings_seconds_bucket[$__rate_interval])))"
     },
     // Workspaces are created by provisioners, not monitored one by one: a large fleet makes
     // per-workspace series wasteful. These panels aggregate by what a person can act on.
@@ -66,14 +66,14 @@
       "category": "extra",
       "title": "Builds by outcome",
       "legend": "{{status}}",
-      "query": "sum by (status) (increase(coderd_workspace_builds_total[$__rate_interval]))"
+      "query": "sum by (status) ((((coderd_workspace_builds_total - coderd_workspace_builds_total offset $__interval) >= 0) or coderd_workspace_builds_total))"
     },
     {
       "id": "failed-by-transition",
       "category": "extra",
       "title": "Failed builds by action (start/stop/delete)",
       "legend": "{{workspace_transition}}",
-      "query": "sum by (workspace_transition) (increase(coderd_workspace_builds_total{status=\"failed\"}[$__rate_interval]))",
+      "query": "sum by (workspace_transition) ((((coderd_workspace_builds_total{status=\"failed\"} - coderd_workspace_builds_total{status=\"failed\"} offset $__interval) >= 0) or coderd_workspace_builds_total{status=\"failed\"}))",
       "note": "Failed deletes leave orphaned infrastructure; failed stops leave cost running."
     },
     {
@@ -81,7 +81,7 @@
       "category": "extra",
       "title": "Failed builds by template (top 10)",
       "legend": "{{template_name}}",
-      "query": "topk(10, sum by (template_name) (increase(coderd_workspace_builds_total{status=\"failed\"}[$__rate_interval])) > 0)",
+      "query": "topk(10, sum by (template_name) ((((coderd_workspace_builds_total{status=\"failed\"} - coderd_workspace_builds_total{status=\"failed\"} offset $__interval) >= 0) or coderd_workspace_builds_total{status=\"failed\"})) > 0)",
       "note": "One template failing means a template problem; every template failing means the platform."
     },
     {
@@ -89,7 +89,7 @@
       "category": "extra",
       "title": "Failed builds by owner (top 10)",
       "legend": "{{workspace_owner}}",
-      "query": "topk(10, sum by (workspace_owner) (increase(coderd_workspace_builds_total{status=\"failed\"}[$__rate_interval])) > 0)",
+      "query": "topk(10, sum by (workspace_owner) ((((coderd_workspace_builds_total{status=\"failed\"} - coderd_workspace_builds_total{status=\"failed\"} offset $__interval) >= 0) or coderd_workspace_builds_total{status=\"failed\"})) > 0)",
       "note": "Someone iterating on a template produces bursts of failures. Tell them; it is not a platform incident."
     },
     {
@@ -97,7 +97,7 @@
       "category": "extra",
       "title": "Failed jobs by provisioner type",
       "legend": "{{provisioner}}",
-      "query": "sum by (provisioner) (increase(coderd_provisionerd_job_timings_seconds_count{@provisionerd@, status=\"failed\"}[$__rate_interval]))"
+      "query": "sum by (provisioner) (increase(coderd_provisionerd_job_timings_seconds_count{status=\"failed\"}[$__rate_interval]))"
     },
     {
       "id": "workspace-pods-by-node",
@@ -114,6 +114,14 @@
       "title": "External provisioners reporting metrics",
       "query": "count(up{job=~\".*coder-provisioner.*\"} == 1)",
       "note": "Wire-up: run external provisioners with --prometheus-enable and annotate the pods with prometheus.io/scrape=true."
+    },
+    // CloudWatch via the cloudwatch-exporter; empty when the account has no NAT gateway.
+    {
+      "id": "nat-port-errors",
+      "category": "extra",
+      "title": "NAT gateway port allocation errors ratio",
+      "query": "sum(rate(aws_natgateway_error_port_allocation_sum[$__rate_interval])) / sum(rate(aws_natgateway_connection_attempt_count_sum[$__rate_interval]))",
+      "note": "Port exhaustion is a classic cause of sporadic outbound failures from terraform runs and workspaces (registry downloads, git clones)."
     }
   ],
 
@@ -126,7 +134,7 @@
       "Daemons drop to zero: external provisioner pods died or lost their key (see 'not authorized to dial coderd')."
     ],
     "next": [
-      "Kubernetes and AWS for target infrastructure errors from terraform.",
+      "Kubernetes for target infrastructure errors from terraform.",
       "Pubsub if jobs sit pending with idle daemons.",
       "Postgres if the queue query itself is slow."
     ]

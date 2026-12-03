@@ -88,7 +88,7 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "Amazon RDS (Postgres host). Success ratio: Database reachable (postgres exporter). Red when below the SLO target of 99.5%. Click to open.",
+      "description": "Amazon RDS (Postgres host). Success ratio: Database instances reporting. Red when below the SLO target of 99.5%. Click to open.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -156,7 +156,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "min(1 - ((count(pg_up == 0)) or (count(pg_up)) * 0) / (count(pg_up)))",
+          "expr": "min(1 - ((clamp_min(count(aws_rds_info) - count(aws_rds_database_connections_average{dimension_DBInstanceIdentifier!=\"\"}), 0)) or (count(aws_rds_info)) * 0) / (count(aws_rds_info)))",
           "instant": true,
           "range": false,
           "refId": "A"
@@ -241,7 +241,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "(1 - ((sum(rate(coderd_db_tx_executions_count{ {{ include "coderd-selector" . }}, success=\"false\"}[$__rate_interval]))) or (sum(rate(coderd_db_tx_executions_count{ {{ include "coderd-selector" . }} }[$__rate_interval]))) * 0) / (sum(rate(coderd_db_tx_executions_count{ {{ include "coderd-selector" . }} }[$__rate_interval])))) and on() ((sum(rate(coderd_db_tx_executions_count{ {{ include "coderd-selector" . }} }[$__rate_interval]))) > 0.2)",
+          "expr": "(1 - ((sum(rate(coderd_db_tx_executions_count{ {{ include "coderd-selector" . }}, success=\"false\"}[$__rate_interval]))) or (sum(rate(coderd_db_tx_executions_count{ {{ include "coderd-selector" . }} }[$__rate_interval]))) * 0) / (sum(rate(coderd_db_tx_executions_count{ {{ include "coderd-selector" . }} }[$__rate_interval])))) and on() ((sum(rate(coderd_db_tx_executions_count{ {{ include "coderd-selector" . }} }[$__rate_interval]))) > 0.05)",
           "legendFormat": "__auto",
           "range": true,
           "refId": "A"
@@ -342,8 +342,8 @@
               "mode": "dashed"
             }
           },
-          "softMax": 1,
-          "softMin": 0,
+          "max": 1,
+          "min": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [

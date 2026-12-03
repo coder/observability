@@ -1,0 +1,75 @@
+{{- $c := .Values.cloudwatchLogs }}
+{{- if and $c.enabled .Values.loki.enabled }}
+---
+kind: ConfigMap
+apiVersion: v1
+metadata:
+  name: {{ $c.alloy.configMap.name }}
+  namespace: {{ .Release.Namespace }}
+data:
+  {{ $c.alloy.configMap.key }}: |-
+    // Polls CloudWatch Logs; each log group's name becomes a label so RDS instances can be told apart.
+    otelcol.receiver.awscloudwatch "logs" {
+      region = {{ $c.region | quote }}
+      logs {
+        poll_interval = {{ $c.pollInterval | quote }}
+        groups {
+          autodiscover {
+            prefix = {{ $c.logGroupPrefix | quote }}
+          }
+        }
+      }
+      output {
+        logs = [otelcol.processor.transform.labels.input]
+      }
+    }
+
+    // otelcol.exporter.loki turns only the resource attributes listed in this hint into labels.
+    otelcol.processor.transform "labels" {
+      error_mode = "ignore"
+      log_statements {
+        context    = "resource"
+        statements = ["set(resource.attributes[\"loki.resource.labels\"], \"cloudwatch.log.group.name, aws.region\")"]
+      }
+      output {
+        logs = [otelcol.exporter.loki.logs.input]
+      }
+    }
+
+    otelcol.exporter.loki "logs" {
+      forward_to = [loki.process.cloudwatch.receiver]
+    }
+
+    // The exporter wraps each line in JSON. Store only the original message.
+    loki.process "cloudwatch" {
+      stage.json {
+        expressions = { body = "body" }
+      }
+      stage.output {
+        source = "body"
+      }
+      stage.static_labels {
+        values = { source = "rds" }
+      }
+      stage.label_drop {
+        values = ["exporter"]
+      }
+      forward_to = [loki.relabel.cloudwatch.receiver]
+    }
+
+    loki.relabel "cloudwatch" {
+      rule {
+        source_labels = ["cloudwatch_log_group_name"]
+        regex         = "/aws/rds/instance/([^/]+)/.*"
+        target_label  = "db_instance"
+        replacement   = "$1"
+      }
+      forward_to = [loki.write.loki.receiver]
+    }
+
+    loki.write "loki" {
+      endpoint {
+        url = "http://{{ include "loki.fullname" .Subcharts.loki }}-gateway.{{ .Release.Namespace }}.{{ .Values.global.zone }}/loki/api/v1/push"
+      }
+    }
+{{- end }}

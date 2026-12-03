@@ -471,7 +471,7 @@ func (g *Gen) sliPanel(l SLI, x, y, w, h int) (M, error) {
 	case "errors", "apdex":
 		defaults["unit"], defaults["softMin"], defaults["max"] = "percentunit", 0.99, 1
 	case "saturation":
-		defaults["unit"], defaults["softMin"], defaults["softMax"] = "percentunit", 0, 1
+		defaults["unit"], defaults["min"], defaults["max"] = "percentunit", 0, 1
 	}
 	return M{
 		"id": g.id(), "type": "timeseries", "title": strings.TrimSpace(title), "description": strings.TrimSpace(desc),
@@ -557,7 +557,7 @@ func (g *Gen) tile(s *Service, x, y, w, h, decimals int) (M, error) {
 		title = s.ShortName
 	}
 	desc := s.Title + ". Success ratio: " + l.Title + ". Red when below the SLO target of " + pct(g.target(l)) + ". Click to open."
-	target := M{"refId": "A", "datasource": g.ds(l.Mock), "expr": "min(" + expr + ")", "instant": true, "range": false}
+	target := M{"refId": "A", "datasource": g.ds(l.Mock), "expr": "min(" + strings.NewReplacer("$__interval", "$__range", "$__rate_interval", "$__range").Replace(expr) + ")", "instant": true, "range": false}
 	if l.Mock {
 		title = g.Catalog.Defaults.Mock.TitlePrefix + title
 		target = g.mockTarget(l)

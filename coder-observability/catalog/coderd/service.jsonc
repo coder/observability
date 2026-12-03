@@ -62,6 +62,30 @@
       "category": "extra",
       "title": "Running versions (more than one outside a rollout is a problem)",
       "query": "count by (version) (coderd_build_info{@coderd@})"
+    },
+    // The load balancer in front of coderd. Metrics come from CloudWatch via the cloudwatch-exporter, so these
+    // panels stay empty when no ALB/NLB exists. They cover every load balancer in the exporter's region; narrow
+    // them with a tag or `dimension_LoadBalancer` label if the account has others.
+    {
+      "id": "alb-5xx",
+      "category": "extra",
+      "title": "Load balancer: ALB target 5xx ratio",
+      "query": "sum(rate(aws_applicationelb_httpcode_target_5xx_count_sum[$__rate_interval])) / sum(rate(aws_applicationelb_request_count_sum[$__rate_interval]))",
+      "note": "5xx returned by coderd as seen by the ALB. If this is high while the API success ratio above is fine, the problem is between the ALB and the pods."
+    },
+    {
+      "id": "alb-latency",
+      "category": "extra",
+      "title": "Load balancer: ALB target response time p95 (seconds)",
+      "query": "max(aws_applicationelb_target_response_time_p95)"
+    },
+    {
+      "id": "nlb-unhealthy",
+      "category": "extra",
+      "title": "Load balancer: NLB unhealthy hosts",
+      "query": "max(aws_networkelb_un_healthy_host_count_average)",
+      "threshold": 0,
+      "note": "Targets the NLB has marked unhealthy. Anything above zero means fewer coderd pods are taking traffic."
     }
   ],
 

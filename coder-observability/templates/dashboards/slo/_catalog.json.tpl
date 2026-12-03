@@ -147,7 +147,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "min(1 - ((sum(rate(coderd_api_requests_processed_total{ {{ include "coderd-selector" . }}, code=~\"5..\"}[$__rate_interval]))) or (sum(rate(coderd_api_requests_processed_total{ {{ include "coderd-selector" . }} }[$__rate_interval]))) * 0) / (sum(rate(coderd_api_requests_processed_total{ {{ include "coderd-selector" . }} }[$__rate_interval]))))",
+          "expr": "min(1 - ((sum(rate(coderd_api_requests_processed_total{ {{ include "coderd-selector" . }}, code=~\"5..\"}[$__range]))) or (sum(rate(coderd_api_requests_processed_total{ {{ include "coderd-selector" . }} }[$__range]))) * 0) / (sum(rate(coderd_api_requests_processed_total{ {{ include "coderd-selector" . }} }[$__range]))))",
           "instant": true,
           "range": false,
           "refId": "A"
@@ -386,7 +386,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "min(1 - ((sum(rate(coder_ai_gateway_circuit_breaker_rejects_total[$__rate_interval]))) or (sum(rate(coder_ai_gateway_interceptions_total[$__rate_interval]))) * 0) / (sum(rate(coder_ai_gateway_interceptions_total[$__rate_interval]))))",
+          "expr": "min(1 - ((sum(rate(coder_ai_gateway_circuit_breaker_rejects_total[$__range]))) or (sum(rate(coder_ai_gateway_interceptions_total[$__range]))) * 0) / (sum(rate(coder_ai_gateway_interceptions_total[$__range]))))",
           "instant": true,
           "range": false,
           "refId": "A"
@@ -499,7 +499,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "min(1 - ((sum(rate(coderd_oauth2_external_requests_total{ {{ include "coderd-selector" . }}, status_code=~\"5..\"}[$__rate_interval]))) or (sum(rate(coderd_oauth2_external_requests_total{ {{ include "coderd-selector" . }} }[$__rate_interval]))) * 0) / (sum(rate(coderd_oauth2_external_requests_total{ {{ include "coderd-selector" . }} }[$__rate_interval]))))",
+          "expr": "min(1 - ((sum(rate(coderd_oauth2_external_requests_total{ {{ include "coderd-selector" . }}, status_code=~\"5..\"}[$__range]))) or (sum(rate(coderd_oauth2_external_requests_total{ {{ include "coderd-selector" . }} }[$__range]))) * 0) / (sum(rate(coderd_oauth2_external_requests_total{ {{ include "coderd-selector" . }} }[$__range]))))",
           "instant": true,
           "range": false,
           "refId": "A"
@@ -725,7 +725,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "min(1 - ((sum(rate(coderd_notifications_dispatch_attempts_total{ {{ include "coderd-selector" . }}, result!=\"success\"}[$__rate_interval]))) or (sum(rate(coderd_notifications_dispatch_attempts_total{ {{ include "coderd-selector" . }} }[$__rate_interval]))) * 0) / (sum(rate(coderd_notifications_dispatch_attempts_total{ {{ include "coderd-selector" . }} }[$__rate_interval]))))",
+          "expr": "min(1 - ((sum(rate(coderd_notifications_dispatch_attempts_total{ {{ include "coderd-selector" . }}, result!=\"success\"}[$__range]))) or (sum(rate(coderd_notifications_dispatch_attempts_total{ {{ include "coderd-selector" . }} }[$__range]))) * 0) / (sum(rate(coderd_notifications_dispatch_attempts_total{ {{ include "coderd-selector" . }} }[$__range]))))",
           "instant": true,
           "range": false,
           "refId": "A"
@@ -838,7 +838,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "min((1 - ((sum(rate(coderd_db_tx_executions_count{ {{ include "coderd-selector" . }}, success=\"false\"}[$__rate_interval]))) or (sum(rate(coderd_db_tx_executions_count{ {{ include "coderd-selector" . }} }[$__rate_interval]))) * 0) / (sum(rate(coderd_db_tx_executions_count{ {{ include "coderd-selector" . }} }[$__rate_interval])))) and on() ((sum(rate(coderd_db_tx_executions_count{ {{ include "coderd-selector" . }} }[$__rate_interval]))) > 0.2))",
+          "expr": "min((1 - ((sum(rate(coderd_db_tx_executions_count{ {{ include "coderd-selector" . }}, success=\"false\"}[$__range]))) or (sum(rate(coderd_db_tx_executions_count{ {{ include "coderd-selector" . }} }[$__range]))) * 0) / (sum(rate(coderd_db_tx_executions_count{ {{ include "coderd-selector" . }} }[$__range])))) and on() ((sum(rate(coderd_db_tx_executions_count{ {{ include "coderd-selector" . }} }[$__range]))) > 0.05))",
           "instant": true,
           "range": false,
           "refId": "A"
@@ -951,7 +951,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "min(1 - ((sum(rate(coderd_prebuilt_workspaces_failed_total{ {{ include "coderd-selector" . }} }[$__rate_interval]))) or (sum(rate(coderd_prebuilt_workspaces_created_total{ {{ include "coderd-selector" . }} }[$__rate_interval]))) * 0) / (sum(rate(coderd_prebuilt_workspaces_created_total{ {{ include "coderd-selector" . }} }[$__rate_interval]))))",
+          "expr": "min(1 - ((sum(rate(coderd_prebuilt_workspaces_failed_total{ {{ include "coderd-selector" . }} }[$__range]))) or (sum(rate(coderd_prebuilt_workspaces_created_total{ {{ include "coderd-selector" . }} }[$__range]))) * 0) / (sum(rate(coderd_prebuilt_workspaces_created_total{ {{ include "coderd-selector" . }} }[$__range]))))",
           "instant": true,
           "range": false,
           "refId": "A"
@@ -1064,7 +1064,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "min(1 - ((sum(rate(coderd_workspace_builds_total{status=\"failed\"}[$__rate_interval]))) or (sum(rate(coderd_workspace_builds_total[$__rate_interval]))) * 0) / (sum(rate(coderd_workspace_builds_total[$__rate_interval]))))",
+          "expr": "min(1 - ((sum((((coderd_workspace_builds_total{status=\"failed\"} - coderd_workspace_builds_total{status=\"failed\"} offset $__range) >= 0) or coderd_workspace_builds_total{status=\"failed\"}))) or (sum((((coderd_workspace_builds_total - coderd_workspace_builds_total offset $__range) >= 0) or coderd_workspace_builds_total))) * 0) / (sum((((coderd_workspace_builds_total - coderd_workspace_builds_total offset $__range) >= 0) or coderd_workspace_builds_total))))",
           "instant": true,
           "range": false,
           "refId": "A"
@@ -1083,7 +1083,7 @@
       },
       "id": 20,
       "options": {
-        "content": "**[Provisioning (provisionerd + terraform)](/d/slo-provisioning?${__url_time_range})**  \nTurns a workspace build request into infrastructure  \nDepends on: [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range}), [Kubernetes (pods and nodes)](/d/slo-kubernetes?${__url_time_range}), [AWS (load balancers, network, volumes)](/d/slo-aws?${__url_time_range})  \n[Logs](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28provisionerd%7Cinmem-provisionerd%7Cext-provisionerd%7Cterraform%7Cexecutor%7Cacquirer%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)",
+        "content": "**[Provisioning (provisionerd + terraform)](/d/slo-provisioning?${__url_time_range})**  \nTurns a workspace build request into infrastructure  \nDepends on: [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range}), [Kubernetes (pods and nodes)](/d/slo-kubernetes?${__url_time_range})  \n[Logs](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28provisionerd%7Cinmem-provisionerd%7Cext-provisionerd%7Cterraform%7Cexecutor%7Cacquirer%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)",
         "mode": "markdown"
       },
       "title": "",
@@ -1177,7 +1177,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "min(1 - ((sum by (backend) (rate(coder_pubsub_publishes_total{ {{ include "coderd-selector" . }}, success=\"false\"}[$__rate_interval]))) or (sum by (backend) (rate(coder_pubsub_publishes_total{ {{ include "coderd-selector" . }} }[$__rate_interval]))) * 0) / (sum by (backend) (rate(coder_pubsub_publishes_total{ {{ include "coderd-selector" . }} }[$__rate_interval]))))",
+          "expr": "min(1 - ((sum by (backend) (rate(coder_pubsub_publishes_total{ {{ include "coderd-selector" . }}, success=\"false\"}[$__range]))) or (sum by (backend) (rate(coder_pubsub_publishes_total{ {{ include "coderd-selector" . }} }[$__range]))) * 0) / (sum by (backend) (rate(coder_pubsub_publishes_total{ {{ include "coderd-selector" . }} }[$__range]))))",
           "instant": true,
           "range": false,
           "refId": "A"
@@ -1290,7 +1290,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "min(1 - ((sum(rate(coder_derp_server_packets_dropped_total{ {{ include "coderd-selector" . }} }[$__rate_interval]))) or (sum(rate(coder_derp_server_packets_received_total{ {{ include "coderd-selector" . }} }[$__rate_interval]))) * 0) / (sum(rate(coder_derp_server_packets_received_total{ {{ include "coderd-selector" . }} }[$__rate_interval]))))",
+          "expr": "min(1 - ((sum(rate(coder_derp_server_packets_dropped_total{ {{ include "coderd-selector" . }} }[$__range]))) or (sum(rate(coder_derp_server_packets_received_total{ {{ include "coderd-selector" . }} }[$__range]))) * 0) / (sum(rate(coder_derp_server_packets_received_total{ {{ include "coderd-selector" . }} }[$__range]))))",
           "instant": true,
           "range": false,
           "refId": "A"
@@ -1447,7 +1447,7 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "Status of AWS (load balancers, network, volumes): green meets the SLO target, red is below it, grey has no data.",
+      "description": "Status of Kubernetes (pods and nodes): green meets the SLO target, red is below it, grey has no data.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1456,8 +1456,8 @@
           "decimals": 0,
           "links": [
             {
-              "title": "Open AWS (load balancers, network, volumes)",
-              "url": "/d/slo-aws?${__url_time_range}"
+              "title": "Open Kubernetes (pods and nodes)",
+              "url": "/d/slo-kubernetes?${__url_time_range}"
             }
           ],
           "mappings": [
@@ -1529,7 +1529,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "min(1 - ((sum(rate(aws_applicationelb_httpcode_target_5xx_count_sum[$__rate_interval]))) or (sum(rate(aws_applicationelb_request_count_sum[$__rate_interval]))) * 0) / (sum(rate(aws_applicationelb_request_count_sum[$__rate_interval]))))",
+          "expr": "min(1 - ((sum(kube_pod_status_ready{condition=\"false\"} * on (namespace, pod) group_left () (kube_pod_status_phase{phase=~\"Pending|Running\"} == 1))) or (count(kube_pod_status_phase{phase=~\"Pending|Running\"} == 1)) * 0) / (count(kube_pod_status_phase{phase=~\"Pending|Running\"} == 1)))",
           "instant": true,
           "range": false,
           "refId": "A"
@@ -1548,7 +1548,7 @@
       },
       "id": 29,
       "options": {
-        "content": "**[AWS (load balancers, network, volumes)](/d/slo-aws?${__url_time_range})**  \nInfrastructure outside the cluster that Coder depends on: load balancers in front of coderd and proxies, NAT egress, volumes",
+        "content": "**[Kubernetes (pods and nodes)](/d/slo-kubernetes?${__url_time_range})**  \nWhere coderd, provisioners, proxies and workspaces actually run  \n[Logs](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Bsource%3D%5C%22kubernetes-events%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)",
         "mode": "markdown"
       },
       "title": "",
@@ -1560,7 +1560,7 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "Status of Kubernetes (pods and nodes): green meets the SLO target, red is below it, grey has no data.",
+      "description": "Status of Amazon RDS (Postgres host): green meets the SLO target, red is below it, grey has no data.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1569,8 +1569,8 @@
           "decimals": 0,
           "links": [
             {
-              "title": "Open Kubernetes (pods and nodes)",
-              "url": "/d/slo-kubernetes?${__url_time_range}"
+              "title": "Open Amazon RDS (Postgres host)",
+              "url": "/d/slo-rds?${__url_time_range}"
             }
           ],
           "mappings": [
@@ -1642,7 +1642,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "min(1 - ((sum(kube_pod_status_ready{ {{ include "coderd-selector" . }}, condition=\"false\"})) or (sum(kube_pod_status_ready{ {{ include "coderd-selector" . }} })) * 0) / (sum(kube_pod_status_ready{ {{ include "coderd-selector" . }} })))",
+          "expr": "min(1 - ((clamp_min(count(aws_rds_info) - count(aws_rds_database_connections_average{dimension_DBInstanceIdentifier!=\"\"}), 0)) or (count(aws_rds_info)) * 0) / (count(aws_rds_info)))",
           "instant": true,
           "range": false,
           "refId": "A"
@@ -1661,120 +1661,7 @@
       },
       "id": 31,
       "options": {
-        "content": "**[Kubernetes (pods and nodes)](/d/slo-kubernetes?${__url_time_range})**  \nWhere coderd, provisioners, proxies and workspaces actually run  \nDepends on: [AWS (load balancers, network, volumes)](/d/slo-aws?${__url_time_range})  \n[Logs](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Bsource%3D%5C%22kubernetes-events%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)",
-        "mode": "markdown"
-      },
-      "title": "",
-      "transparent": true,
-      "type": "text"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "description": "Status of Amazon RDS (Postgres host): green meets the SLO target, red is below it, grey has no data.",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "decimals": 0,
-          "links": [
-            {
-              "title": "Open Amazon RDS (Postgres host)",
-              "url": "/d/slo-rds?${__url_time_range}"
-            }
-          ],
-          "mappings": [
-            {
-              "options": {
-                "match": "null+nan",
-                "result": {
-                  "color": "transparent",
-                  "text": "○"
-                }
-              },
-              "type": "special"
-            },
-            {
-              "options": {
-                "from": -1000000000,
-                "result": {
-                  "text": "●"
-                },
-                "to": 1000000000
-              },
-              "type": "range"
-            }
-          ],
-          "noValue": "○",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "semi-dark-red",
-                "value": null
-              },
-              {
-                "color": "semi-dark-green",
-                "value": 0.995
-              }
-            ]
-          },
-          "unit": "percentunit"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 5,
-        "w": 2,
-        "x": 0,
-        "y": 43
-      },
-      "id": 32,
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "value",
-        "textSize": {
-          "valueSize": 40
-        }
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "min(1 - ((count(pg_up == 0)) or (count(pg_up)) * 0) / (count(pg_up)))",
-          "instant": true,
-          "range": false,
-          "refId": "A"
-        }
-      ],
-      "title": "",
-      "transparent": true,
-      "type": "stat"
-    },
-    {
-      "gridPos": {
-        "h": 5,
-        "w": 10,
-        "x": 2,
-        "y": 43
-      },
-      "id": 33,
-      "options": {
-        "content": "**[Amazon RDS (Postgres host)](/d/slo-rds?${__url_time_range})**  \nThe instance underneath Postgres: CPU, memory, storage, IOPS and failover  \nDepends on: [AWS (load balancers, network, volumes)](/d/slo-aws?${__url_time_range})",
+        "content": "**[Amazon RDS (Postgres host)](/d/slo-rds?${__url_time_range})**  \nThe instance underneath Postgres: CPU, memory, storage, IOPS and failover  \n[Logs](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Bsource%3D%5C%22rds%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)",
         "mode": "markdown"
       },
       "title": "",

@@ -24,9 +24,9 @@
       "title": "Transaction success ratio",
       "bad": "sum(rate(coderd_db_tx_executions_count{@coderd@, success=\"false\"}[$__rate_interval]))",
       "total": "sum(rate(coderd_db_tx_executions_count{@coderd@}[$__rate_interval]))",
-      // Below ~12 transactions/min the ratio is a handful of events, not a signal; show n/a instead of a false red.
+      // Below ~3 transactions/min the ratio is a handful of events, not a signal; show n/a instead of a false red.
       // The idle failure rate itself (about 40% on a quiet Coder) is still unexplained and needs a real signal.
-      "minRate": 0.2,
+      "minRate": 0.05,
       "note": "Verify the success label values on a live scrape. Serialization retries are tracked separately below."
     },
     {

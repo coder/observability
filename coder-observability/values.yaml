@@ -761,6 +761,47 @@ cloudwatch-exporter:
           metrics:
             - {name: VolumeQueueLength, statistics: [Average]}
 
+# cloudwatchLogs -- a second, single-replica Alloy that polls CloudWatch Logs and ships them to Loki with
+# `source="rds"`, `db_instance` and `cloudwatch_log_group_name` labels. Off by default. It is separate from `alloy`
+# because that one runs on every node and would ship each log once per node.
+# The RDS instance must export its logs to CloudWatch (`postgresql`, `upgrade`); this does not turn that on.
+# AWS access works like `cloudwatch-exporter` (IRSA annotation, or Pod Identity for the `cloudwatch-logs-collector`
+# service account). The role needs logs:DescribeLogGroups, logs:DescribeLogStreams and logs:FilterLogEvents.
+# It uses `otelcol.receiver.awscloudwatch`, which is experimental in Alloy, hence `alloy.stabilityLevel`.
+cloudwatchLogs:
+  enabled: false
+  fullnameOverride: cloudwatch-logs-collector
+  # Read by the chart's own config template, not by the subchart.
+  region: us-east-1
+  logGroupPrefix: /aws/rds/instance
+  pollInterval: 1m
+  alloy:
+    stabilityLevel: experimental
+    enableReporting: false
+    configMap:
+      name: cloudwatch-logs-config
+      key: config.river
+      create: false
+    resources:
+      requests:
+        cpu: 50m
+        memory: 128Mi
+  controller:
+    type: deployment
+    replicas: 1
+    podAnnotations:
+      prometheus.io/scrape: "true"
+      prometheus.io/port: "12345"
+  serviceAccount:
+    create: true
+    name: cloudwatch-logs-collector
+    annotations: {}
+  # It never talks to the Kubernetes API.
+  rbac:
+    create: false
+  crds:
+    create: false
+
 pyroscope:
   enabled: false
   alloy:
