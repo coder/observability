@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- New optional `cloudwatchLogs` collector (a single-replica Alloy, off by default) polls CloudWatch Logs for RDS instances and ships them to Loki with `source="rds"` and `db_instance` labels. The instance must export its logs to CloudWatch; the receiver is experimental in Alloy. See `docs/log-ingestion.md`.
 - Loki logs gain a `component` label (`coderd`, `provisioner`, `workspace`) derived from `global.coder.coderdSelector`, `provisionerdSelector` and `workspacesSelector`. Coder log parsing (`level`, `logger`, multi-line joins) now applies to the pods those selectors match instead of every pod named `coder*`; if your pods don't match the selectors, set them.
 - New optional `cloudwatch-exporter` subchart (yet-another-cloudwatch-exporter, off by default) brings CloudWatch metrics for RDS, load balancers (ALB, NLB), NAT gateways and EBS volumes into Prometheus as `aws_<service>_<metric>_<statistic>` series. Give its service account an IRSA role annotation, or associate the `cloudwatch-exporter` service account with an IAM role through EKS Pod Identity; the role needs `cloudwatch:GetMetricData`, `GetMetricStatistics`, `ListMetrics` and `tag:GetResources`.
 - BREAKING: replaces the `grafana-agent` subchart with Grafana Alloy (`alloy` chart 1.13.1). Rename any `grafana-agent:` values overrides to `alloy:`.
