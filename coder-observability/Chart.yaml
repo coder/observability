@@ -37,7 +37,7 @@ dependencies:
     condition: alloy.enabled
     repository: https://grafana.github.io/helm-charts
     version: '~1.13.1'
-  # A second, single-replica Alloy that polls CloudWatch Logs (RDS), so it cannot be the per-node collector above.
+  # Second Alloy: a singleton that polls CloudWatch Logs. The one above runs on every node.
   - name: alloy
     alias: cloudwatchLogs
     condition: cloudwatchLogs.enabled
