@@ -265,7 +265,7 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "SLO target 99.5%. Live. 1 is healthy; -1 unhealthy, -2 unreachable, -3 unknown, 0 unregistered. Anything other than 1 is bad.",
+      "description": "SLO target 99.5%. Live. 1 is healthy; -1 unhealthy, -2 unreachable, -3 unknown, 0 unregistered. Anything other than 1 is bad. Each coderd replica reports every proxy, so this counts proxies (worst state across replicas), not series.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -356,8 +356,8 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "1 - ((count(coderd_proxyhealth_health_check_results{ {{ include "coderd-selector" . }} } != 1) or vector(0)) or (count(coderd_proxyhealth_health_check_results{ {{ include "coderd-selector" . }} })) * 0) / (count(coderd_proxyhealth_health_check_results{ {{ include "coderd-selector" . }} }))",
-          "legendFormat": "actual",
+          "expr": "1 - ((count(min by (proxy_id) (coderd_proxyhealth_health_check_results{ {{ include "coderd-selector" . }} }) != 1) or vector(0)) or (count(min by (proxy_id) (coderd_proxyhealth_health_check_results{ {{ include "coderd-selector" . }} }))) * 0) / (count(min by (proxy_id) (coderd_proxyhealth_health_check_results{ {{ include "coderd-selector" . }} })))",
+          "legendFormat": "__auto",
           "range": true,
           "refId": "A"
         },
@@ -377,10 +377,10 @@
     },
     {
       "datasource": {
-        "type": "grafana-testdata-datasource",
-        "uid": "testdata"
+        "type": "prometheus",
+        "uid": "prometheus"
       },
-      "description": "SLO target 99.5%. Proxy exposes the coderd_api_* middleware metrics on its own endpoint. Selector assumes a job label containing wsproxy.\n\nMOCK: synthetic data until the source is wired up. Real query:\n(sum(rate(coderd_api_request_latencies_seconds_bucket{job=~\".*wsproxy.*\", le=~\"0.5\"}[$__rate_interval])) + sum(rate(coderd_api_request_latencies_seconds_bucket{job=~\".*wsproxy.*\", le=~\"1|1.0\"}[$__rate_interval]))) / 2 / sum(rate(coderd_api_request_latencies_seconds_count{job=~\".*wsproxy.*\"}[$__rate_interval]))",
+      "description": "SLO target 99.5%. How fast coderd's own health check gets an answer from a proxy. It measures the path between coderd and the proxies, not what users see; the proxies' own request latency needs their metrics scraped. Buckets exist at 0.5 and 1 second.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -392,7 +392,7 @@
             "lineWidth": 2,
             "showPoints": "never",
             "thresholdsStyle": {
-              "mode": "dashed"
+              "mode": "off"
             }
           },
           "max": 1,
@@ -412,7 +412,37 @@
           },
           "unit": "percentunit"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "threshold"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [
+                    10,
+                    10
+                  ],
+                  "fill": "dash"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          }
+        ]
       },
       "gridPos": {
         "h": 8,
@@ -437,22 +467,27 @@
       },
       "targets": [
         {
-          "alias": "actual",
           "datasource": {
-            "type": "grafana-testdata-datasource",
-            "uid": "testdata"
+            "type": "prometheus",
+            "uid": "prometheus"
           },
-          "max": 1,
-          "min": 0.99,
-          "noise": 0.0005,
-          "refId": "A",
-          "scenarioId": "random_walk",
-          "seriesCount": 1,
-          "spread": 0.001,
-          "startValue": 0.998
+          "expr": "(sum(rate(coderd_proxyhealth_health_check_duration_seconds_bucket{ {{ include "coderd-selector" . }}, le=~\"0.5\"}[$__rate_interval])) + sum(rate(coderd_proxyhealth_health_check_duration_seconds_bucket{ {{ include "coderd-selector" . }}, le=~\"1|1.0\"}[$__rate_interval]))) / 2 / sum(rate(coderd_proxyhealth_health_check_duration_seconds_count{ {{ include "coderd-selector" . }} }[$__rate_interval]))",
+          "legendFormat": "actual",
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "vector(0.995)",
+          "legendFormat": "threshold",
+          "range": true,
+          "refId": "B"
         }
       ],
-      "title": "[MOCK] Proxy request latency apdex",
+      "title": "Proxy health check latency apdex",
       "type": "timeseries"
     },
     {
@@ -541,10 +576,10 @@
     },
     {
       "datasource": {
-        "type": "grafana-testdata-datasource",
-        "uid": "testdata"
+        "type": "prometheus",
+        "uid": "prometheus"
       },
-      "description": "Warn at 70%, critical at 85%. MOCK: synthetic data until the source is wired up. Real query:\n(sum by (pod) (rate(container_cpu_usage_seconds_total{pod=~\".*wsproxy.*\"}[$__rate_interval]))) / (sum by (pod) (kube_pod_container_resource_limits{pod=~\".*wsproxy.*\", resource=\"cpu\"}))",
+      "description": "",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -556,29 +591,19 @@
             "lineWidth": 2,
             "showPoints": "never",
             "thresholdsStyle": {
-              "mode": "dashed"
+              "mode": "off"
             }
           },
-          "max": 1,
-          "min": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "text",
                 "value": null
-              },
-              {
-                "color": "orange",
-                "value": 0.7
-              },
-              {
-                "color": "red",
-                "value": 0.85
               }
             ]
           },
-          "unit": "percentunit"
+          "unit": "s"
         },
         "overrides": []
       },
@@ -605,30 +630,25 @@
       },
       "targets": [
         {
-          "alias": "actual",
           "datasource": {
-            "type": "grafana-testdata-datasource",
-            "uid": "testdata"
+            "type": "prometheus",
+            "uid": "prometheus"
           },
-          "max": 0.9,
-          "min": 0.2,
-          "noise": 0.01,
-          "refId": "A",
-          "scenarioId": "random_walk",
-          "seriesCount": 1,
-          "spread": 0.05,
-          "startValue": 0.5
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(coderd_proxyhealth_health_check_duration_seconds_bucket{ {{ include "coderd-selector" . }} }[$__rate_interval])))",
+          "legendFormat": "__auto",
+          "range": true,
+          "refId": "A"
         }
       ],
-      "title": "[MOCK] Proxy CPU used / limit",
+      "title": "Health check latency p95 (seconds)",
       "type": "timeseries"
     },
     {
       "datasource": {
-        "type": "grafana-testdata-datasource",
-        "uid": "testdata"
+        "type": "prometheus",
+        "uid": "prometheus"
       },
-      "description": "MOCK: synthetic data until the source is wired up. Real query:\nsum by (pod) (coder_derp_server_connections{pod=~\".*wsproxy.*\"})",
+      "description": "-1 unhealthy, -2 unreachable, -3 unknown, 0 unregistered. Series are proxy ids; match them to names with `coder wsproxy ls`.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -678,30 +698,25 @@
       },
       "targets": [
         {
-          "alias": "actual",
           "datasource": {
-            "type": "grafana-testdata-datasource",
-            "uid": "testdata"
+            "type": "prometheus",
+            "uid": "prometheus"
           },
-          "max": 1,
-          "min": 0,
-          "noise": 0.02,
-          "refId": "A",
-          "scenarioId": "random_walk",
-          "seriesCount": 1,
-          "spread": 0.1,
-          "startValue": 0.5
+          "expr": "min by (proxy_id) (coderd_proxyhealth_health_check_results{ {{ include "coderd-selector" . }} })",
+          "legendFormat": "{{`{{proxy_id}}`}}",
+          "range": true,
+          "refId": "A"
         }
       ],
-      "title": "[MOCK] Proxy DERP connections",
+      "title": "Health state by proxy (1 = healthy)",
       "type": "timeseries"
     },
     {
       "datasource": {
-        "type": "grafana-testdata-datasource",
-        "uid": "testdata"
+        "type": "prometheus",
+        "uid": "prometheus"
       },
-      "description": "MOCK: synthetic data until the source is wired up. Real query:\nsum by (pod) (coderd_api_concurrent_websockets{pod=~\".*wsproxy.*\"})",
+      "description": "Counted by coderd for apps and terminals reached through any proxy. Climbing with healthy proxies means the agents, not the proxies, are the problem.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -751,6 +766,74 @@
       },
       "targets": [
         {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(rate(coder_workspaceapps_agent_offline_total{ {{ include "coderd-selector" . }} }[$__rate_interval])) or vector(0)",
+          "legendFormat": "actual",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "App requests that hit an offline agent per second",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "grafana-testdata-datasource",
+        "uid": "testdata"
+      },
+      "description": "MOCK: synthetic data until the source is wired up. Real query:\nsum by (pod) (coderd_api_concurrent_websockets{pod=~\".*wsproxy.*\"})",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "lineWidth": 2,
+            "showPoints": "never",
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 31
+      },
+      "id": 12,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
           "alias": "actual",
           "datasource": {
             "type": "grafana-testdata-datasource",
@@ -776,7 +859,7 @@
         "x": 16,
         "y": 7
       },
-      "id": 12,
+      "id": 13,
       "options": {
         "content": "### What you are looking at\nRegional entry points for workspace apps, web terminal, SSH and DERP. Register with coderd; health-checked by coderd.\n\nAre the regional proxies registered and healthy, and do they have network and CPU headroom for the traffic they carry?\n\nSLO target **99.5%**.\n\n\nPanels marked **[MOCK]** show synthetic data; the source is not scraped yet.\n\n### Next step\n- Tailnet for DERP health.\n- Kubernetes for the proxy's node and pod state.\n\n**Depends on:** [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range}), [Kubernetes (pods and nodes)](/d/slo-kubernetes?${__url_time_range})\n\n**Logs:** [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28net.workspace-proxy%7Cworkspaceapps%7Cproxy_token_provider%7Cproxyhealth%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors only](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28net.workspace-proxy%7Cworkspaceapps%7Cproxy_token_provider%7Cproxyhealth%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n\n### What failure looks like\n- Health check failing: proxy lost registration or cannot be reached from coderd.\n- Bandwidth near the node limit: terminal/app throughput is being throttled; scale out or move to a bigger instance.\n- Apps broken, API fine: proxy cannot reach agents, or wildcard DNS/TLS is wrong.\n- Registered but never selected: latency check from users to that region is bad.\n",
         "mode": "markdown"
@@ -790,9 +873,9 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 31
+        "y": 39
       },
-      "id": 13,
+      "id": 14,
       "panels": [],
       "title": "Logs",
       "type": "row"
@@ -806,9 +889,9 @@
         "h": 10,
         "w": 24,
         "x": 0,
-        "y": 32
+        "y": 40
       },
-      "id": 14,
+      "id": 15,
       "options": {
         "enableLogDetails": true,
         "showTime": false,

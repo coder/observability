@@ -1516,7 +1516,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "min(1 - ((count(coderd_proxyhealth_health_check_results{ {{ include "coderd-selector" . }} } != 1) or vector(0)) or (count(coderd_proxyhealth_health_check_results{ {{ include "coderd-selector" . }} })) * 0) / (count(coderd_proxyhealth_health_check_results{ {{ include "coderd-selector" . }} })))",
+          "expr": "min(1 - ((count(min by (proxy_id) (coderd_proxyhealth_health_check_results{ {{ include "coderd-selector" . }} }) != 1) or vector(0)) or (count(min by (proxy_id) (coderd_proxyhealth_health_check_results{ {{ include "coderd-selector" . }} }))) * 0) / (count(min by (proxy_id) (coderd_proxyhealth_health_check_results{ {{ include "coderd-selector" . }} }))))",
           "instant": true,
           "range": false,
           "refId": "A"
