@@ -79,10 +79,12 @@ pod before starting the new one.
 - Give the `cloudwatch-logs-collector` service account an IRSA role annotation, or associate it with a
   role through EKS Pod Identity. The role needs `logs:DescribeLogGroups`, `logs:DescribeLogStreams`
   and `logs:FilterLogEvents`.
-- The receiver is experimental in Alloy. Upstream also has a known bug: it permanently drops events that
-  CloudWatch makes visible after the receiver has polled past their timestamp
+- The receiver is experimental in Alloy. Upstream also had a bug: it permanently dropped events that
+  CloudWatch made visible after the receiver had polled past their timestamp
   ([opentelemetry-collector-contrib#52886](https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/52886)).
-  A shorter `pollInterval` makes that more likely, so the default is `5m`.
+  It is fixed with a `logs.delay` option in collector v0.166.0, but no Alloy release exposes it yet
+  (grafana/alloy#7795, expected in Alloy 1.24.0), and the chart pins an older Alloy. Until then a longer
+  `pollInterval` reduces the loss, which is why the default is `5m`.
 - If the volume is lost, the receiver has no checkpoint and starts again from its configured `start_from` or
   `initial_lookback` (neither is set here), which can re-ingest what CloudWatch still retains. Keep the claim
   when you uninstall and reinstall.
