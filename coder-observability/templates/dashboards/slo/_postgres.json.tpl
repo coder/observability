@@ -191,11 +191,11 @@
           },
           "custom": {
             "drawStyle": "line",
-            "fillOpacity": 8,
+            "fillOpacity": 0,
             "lineWidth": 2,
             "showPoints": "never",
             "thresholdsStyle": {
-              "mode": "dashed"
+              "mode": "off"
             }
           },
           "max": 1,
@@ -215,7 +215,37 @@
           },
           "unit": "percentunit"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "threshold"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [
+                    10,
+                    10
+                  ],
+                  "fill": "dash"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          }
+        ]
       },
       "gridPos": {
         "h": 8,
@@ -226,9 +256,12 @@
       "id": 5,
       "options": {
         "legend": {
-          "displayMode": "list",
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
           "placement": "bottom",
-          "showLegend": false
+          "showLegend": true
         },
         "tooltip": {
           "mode": "multi",
@@ -242,9 +275,19 @@
             "uid": "prometheus"
           },
           "expr": "(1 - ((sum(rate(coderd_db_tx_executions_count{ {{ include "coderd-selector" . }}, success=\"false\"}[$__rate_interval]))) or (sum(rate(coderd_db_tx_executions_count{ {{ include "coderd-selector" . }} }[$__rate_interval]))) * 0) / (sum(rate(coderd_db_tx_executions_count{ {{ include "coderd-selector" . }} }[$__rate_interval])))) and on() ((sum(rate(coderd_db_tx_executions_count{ {{ include "coderd-selector" . }} }[$__rate_interval]))) > 0.05)",
-          "legendFormat": "__auto",
+          "legendFormat": "actual",
           "range": true,
           "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "vector(0.995)",
+          "legendFormat": "threshold",
+          "range": true,
+          "refId": "B"
         }
       ],
       "title": "Transaction success ratio",
@@ -263,11 +306,11 @@
           },
           "custom": {
             "drawStyle": "line",
-            "fillOpacity": 8,
+            "fillOpacity": 0,
             "lineWidth": 2,
             "showPoints": "never",
             "thresholdsStyle": {
-              "mode": "dashed"
+              "mode": "off"
             }
           },
           "max": 1,
@@ -287,7 +330,37 @@
           },
           "unit": "percentunit"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "threshold"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [
+                    10,
+                    10
+                  ],
+                  "fill": "dash"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          }
+        ]
       },
       "gridPos": {
         "h": 8,
@@ -298,9 +371,12 @@
       "id": 6,
       "options": {
         "legend": {
-          "displayMode": "list",
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
           "placement": "bottom",
-          "showLegend": false
+          "showLegend": true
         },
         "tooltip": {
           "mode": "multi",
@@ -314,9 +390,19 @@
             "uid": "prometheus"
           },
           "expr": "(sum(rate(coderd_db_tx_duration_seconds_bucket{ {{ include "coderd-selector" . }}, le=~\"0.25\"}[$__rate_interval])) + sum(rate(coderd_db_tx_duration_seconds_bucket{ {{ include "coderd-selector" . }}, le=~\"1|1.0\"}[$__rate_interval]))) / 2 / sum(rate(coderd_db_tx_duration_seconds_count{ {{ include "coderd-selector" . }} }[$__rate_interval]))",
-          "legendFormat": "__auto",
+          "legendFormat": "actual",
           "range": true,
           "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "vector(0.995)",
+          "legendFormat": "threshold",
+          "range": true,
+          "refId": "B"
         }
       ],
       "title": "Transaction duration apdex",
@@ -335,11 +421,11 @@
           },
           "custom": {
             "drawStyle": "line",
-            "fillOpacity": 8,
+            "fillOpacity": 0,
             "lineWidth": 2,
             "showPoints": "never",
             "thresholdsStyle": {
-              "mode": "dashed"
+              "mode": "off"
             }
           },
           "max": 1,
@@ -363,10 +449,69 @@
           },
           "unit": "percentunit"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "warn"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [
+                    10,
+                    10
+                  ],
+                  "fill": "dash"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "critical"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [
+                    10,
+                    10
+                  ],
+                  "fill": "dash"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          }
+        ]
       },
       "gridPos": {
-        "h": 8,
+        "h": 10,
         "w": 8,
         "x": 0,
         "y": 15
@@ -374,9 +519,12 @@
       "id": 7,
       "options": {
         "legend": {
-          "displayMode": "list",
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
           "placement": "bottom",
-          "showLegend": false
+          "showLegend": true
         },
         "tooltip": {
           "mode": "multi",
@@ -390,9 +538,29 @@
             "uid": "prometheus"
           },
           "expr": "(sum(pg_stat_activity_count{namespace=`{{ .Release.Namespace }}`})) / (max(pg_settings_max_connections{namespace=`{{ .Release.Namespace }}`}))",
-          "legendFormat": "__auto",
+          "legendFormat": "actual",
           "range": true,
           "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "vector(0.7)",
+          "legendFormat": "warn",
+          "range": true,
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "vector(0.85)",
+          "legendFormat": "critical",
+          "range": true,
+          "refId": "C"
         }
       ],
       "title": "Connections used / max_connections",
@@ -411,11 +579,11 @@
           },
           "custom": {
             "drawStyle": "line",
-            "fillOpacity": 8,
+            "fillOpacity": 0,
             "lineWidth": 2,
             "showPoints": "never",
             "thresholdsStyle": {
-              "mode": "dashed"
+              "mode": "off"
             }
           },
           "thresholds": {
@@ -432,10 +600,40 @@
             ]
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "threshold"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [
+                    10,
+                    10
+                  ],
+                  "fill": "dash"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          }
+        ]
       },
       "gridPos": {
-        "h": 8,
+        "h": 10,
         "w": 8,
         "x": 8,
         "y": 15
@@ -443,9 +641,12 @@
       "id": 8,
       "options": {
         "legend": {
-          "displayMode": "list",
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
           "placement": "bottom",
-          "showLegend": false
+          "showLegend": true
         },
         "tooltip": {
           "mode": "multi",
@@ -459,9 +660,19 @@
             "uid": "prometheus"
           },
           "expr": "min(pg_up{namespace=`{{ .Release.Namespace }}`})",
-          "legendFormat": "__auto",
+          "legendFormat": "actual",
           "range": true,
           "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "vector(1)",
+          "legendFormat": "threshold",
+          "range": true,
+          "refId": "B"
         }
       ],
       "title": "postgres_exporter reports DB up",
@@ -480,7 +691,7 @@
           },
           "custom": {
             "drawStyle": "line",
-            "fillOpacity": 8,
+            "fillOpacity": 0,
             "lineWidth": 2,
             "showPoints": "never",
             "thresholdsStyle": {
@@ -503,14 +714,17 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 23
+        "y": 25
       },
       "id": 9,
       "options": {
         "legend": {
-          "displayMode": "list",
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
           "placement": "bottom",
-          "showLegend": false
+          "showLegend": true
         },
         "tooltip": {
           "mode": "multi",
@@ -524,7 +738,7 @@
             "uid": "prometheus"
           },
           "expr": "sum(rate(coderd_db_tx_executions_count{ {{ include "coderd-selector" . }}, retries!=\"0\"}[$__rate_interval])) / sum(rate(coderd_db_tx_executions_count{ {{ include "coderd-selector" . }} }[$__rate_interval]))",
-          "legendFormat": "__auto",
+          "legendFormat": "actual",
           "range": true,
           "refId": "A"
         }
@@ -545,7 +759,7 @@
           },
           "custom": {
             "drawStyle": "line",
-            "fillOpacity": 8,
+            "fillOpacity": 0,
             "lineWidth": 2,
             "showPoints": "never",
             "thresholdsStyle": {
@@ -568,14 +782,17 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 23
+        "y": 25
       },
       "id": 10,
       "options": {
         "legend": {
-          "displayMode": "list",
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
           "placement": "bottom",
-          "showLegend": false
+          "showLegend": true
         },
         "tooltip": {
           "mode": "multi",
@@ -589,7 +806,7 @@
             "uid": "prometheus"
           },
           "expr": "pg_pubsub_usage",
-          "legendFormat": "__auto",
+          "legendFormat": "actual",
           "range": true,
           "refId": "A"
         }
@@ -610,7 +827,7 @@
           },
           "custom": {
             "drawStyle": "line",
-            "fillOpacity": 8,
+            "fillOpacity": 0,
             "lineWidth": 2,
             "showPoints": "never",
             "thresholdsStyle": {
@@ -633,12 +850,15 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 31
+        "y": 33
       },
       "id": 11,
       "options": {
         "legend": {
-          "displayMode": "list",
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
           "placement": "bottom",
           "showLegend": true
         },
@@ -675,7 +895,7 @@
           },
           "custom": {
             "drawStyle": "line",
-            "fillOpacity": 8,
+            "fillOpacity": 0,
             "lineWidth": 2,
             "showPoints": "never",
             "thresholdsStyle": {
@@ -698,12 +918,15 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 31
+        "y": 33
       },
       "id": 12,
       "options": {
         "legend": {
-          "displayMode": "list",
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
           "placement": "bottom",
           "showLegend": true
         },
@@ -729,14 +952,14 @@
     },
     {
       "gridPos": {
-        "h": 40,
+        "h": 34,
         "w": 8,
         "x": 16,
         "y": 7
       },
       "id": 13,
       "options": {
-        "content": "### Next step\n- RDS for instance-level CPU, IOPS, storage, failover.\n- Pubsub if LISTEN/NOTIFY queue usage is high.\n- Logs below for dbpurge and pq errors.\n\n**Depends on:** [Amazon RDS (Postgres host)](/d/slo-rds?${__url_time_range})\n\n**Affects:** [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range}), [Pubsub (embedded NATS / Postgres)](/d/slo-pubsub?${__url_time_range})\n\n**Logs:** [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28postgres%7Cdbpurge%7Cdbrollup%7Cauthz_querier%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors only](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28postgres%7Cdbpurge%7Cdbrollup%7Cauthz_querier%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n\n**Deep dives:** [Postgres (community)](/d/000000039?${__url_time_range})\n\n**Runbook:** `runbooks/postgres.md`\n\n### What failure looks like\n- Success ratio drops with connections near max: pool exhaustion, usually a stuck replica or a connection leak.\n- Retry share climbing: serialization conflicts, often a thundering herd of builds or autostart.\n- pg_up=0: the database or exporter is down. coderd will fail every request.\n- Apdex falling with CPU/IOPS saturated on the RDS dashboard: the database is the bottleneck.\n\n### What you are looking at\nCoder's database. If this is down the whole API is down. Seen from two sides: coderd's transaction metrics (client) and postgres_exporter (server).\n\nCan coderd run transactions against the database, how fast, and how close is the server to its connection limit?\n\nSLO target **99.5%**.\n\n",
+        "content": "### Next step\n- RDS for instance-level CPU, IOPS, storage, failover.\n- Pubsub if LISTEN/NOTIFY queue usage is high.\n- Logs below for dbpurge and pq errors.\n\n**Depends on:** [Amazon RDS (Postgres host)](/d/slo-rds?${__url_time_range})\n\n**Affects:** [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range}), [Pubsub (embedded NATS / Postgres)](/d/slo-pubsub?${__url_time_range})\n\n**Logs:** [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28postgres%7Cdbpurge%7Cdbrollup%7Cauthz_querier%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors only](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28postgres%7Cdbpurge%7Cdbrollup%7Cauthz_querier%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n\n**Deep dives:** [Postgres (community)](/d/000000039?${__url_time_range})\n\n**Runbook:** `runbooks/postgres.md`\n\n### What failure looks like\n- Success ratio drops with connections near max: pool exhaustion, usually a stuck replica or a connection leak.\n- Retry share climbing: serialization conflicts, often a thundering herd of builds or autostart.\n- pg_up=0: the database or exporter is down. coderd will fail every request.\n- Apdex falling with CPU/IOPS saturated on the RDS dashboard: the database is the bottleneck.\n",
         "mode": "markdown"
       },
       "title": "Guide",
@@ -748,7 +971,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 47
+        "y": 41
       },
       "id": 14,
       "panels": [],
@@ -764,7 +987,7 @@
         "h": 10,
         "w": 24,
         "x": 0,
-        "y": 48
+        "y": 42
       },
       "id": 15,
       "options": {
@@ -786,6 +1009,34 @@
       ],
       "title": "Logs: postgres, dbpurge, dbrollup, authz_querier",
       "type": "logs"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 52
+      },
+      "id": 16,
+      "panels": [],
+      "title": "About this service",
+      "type": "row"
+    },
+    {
+      "gridPos": {
+        "h": 6,
+        "w": 24,
+        "x": 0,
+        "y": 53
+      },
+      "id": 17,
+      "options": {
+        "content": "Coder's database. If this is down the whole API is down. Seen from two sides: coderd's transaction metrics (client) and postgres_exporter (server).\n\nCan coderd run transactions against the database, how fast, and how close is the server to its connection limit?\n\nSLO target **99.5%**.\n\n",
+        "mode": "markdown"
+      },
+      "title": "What you are looking at",
+      "type": "text"
     }
   ],
   "refresh": "{{- include "dashboard-refresh" . -}}",

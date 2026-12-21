@@ -191,11 +191,11 @@
           },
           "custom": {
             "drawStyle": "line",
-            "fillOpacity": 8,
+            "fillOpacity": 0,
             "lineWidth": 2,
             "showPoints": "never",
             "thresholdsStyle": {
-              "mode": "dashed"
+              "mode": "off"
             }
           },
           "max": 1,
@@ -215,7 +215,37 @@
           },
           "unit": "percentunit"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "threshold"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [
+                    10,
+                    10
+                  ],
+                  "fill": "dash"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          }
+        ]
       },
       "gridPos": {
         "h": 8,
@@ -226,9 +256,12 @@
       "id": 5,
       "options": {
         "legend": {
-          "displayMode": "list",
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
           "placement": "bottom",
-          "showLegend": false
+          "showLegend": true
         },
         "tooltip": {
           "mode": "multi",
@@ -242,9 +275,19 @@
             "uid": "prometheus"
           },
           "expr": "1 - ((sum(rate(coderd_notifications_dispatch_attempts_total{ {{ include "coderd-selector" . }}, result!=\"success\"}[$__rate_interval]))) or (sum(rate(coderd_notifications_dispatch_attempts_total{ {{ include "coderd-selector" . }} }[$__rate_interval]))) * 0) / (sum(rate(coderd_notifications_dispatch_attempts_total{ {{ include "coderd-selector" . }} }[$__rate_interval])))",
-          "legendFormat": "__auto",
+          "legendFormat": "actual",
           "range": true,
           "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "vector(0.995)",
+          "legendFormat": "threshold",
+          "range": true,
+          "refId": "B"
         }
       ],
       "title": "Dispatch success ratio",
@@ -263,11 +306,11 @@
           },
           "custom": {
             "drawStyle": "line",
-            "fillOpacity": 8,
+            "fillOpacity": 0,
             "lineWidth": 2,
             "showPoints": "never",
             "thresholdsStyle": {
-              "mode": "dashed"
+              "mode": "off"
             }
           },
           "max": 1,
@@ -287,7 +330,37 @@
           },
           "unit": "percentunit"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "threshold"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [
+                    10,
+                    10
+                  ],
+                  "fill": "dash"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          }
+        ]
       },
       "gridPos": {
         "h": 8,
@@ -298,9 +371,12 @@
       "id": 6,
       "options": {
         "legend": {
-          "displayMode": "list",
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
           "placement": "bottom",
-          "showLegend": false
+          "showLegend": true
         },
         "tooltip": {
           "mode": "multi",
@@ -314,9 +390,19 @@
             "uid": "prometheus"
           },
           "expr": "(sum(rate(coderd_notifications_queued_seconds_bucket{ {{ include "coderd-selector" . }}, le=~\"15|15.0\"}[$__rate_interval])) + sum(rate(coderd_notifications_queued_seconds_bucket{ {{ include "coderd-selector" . }}, le=~\"60|60.0\"}[$__rate_interval]))) / 2 / sum(rate(coderd_notifications_queued_seconds_count{ {{ include "coderd-selector" . }} }[$__rate_interval]))",
-          "legendFormat": "__auto",
+          "legendFormat": "actual",
           "range": true,
           "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "vector(0.995)",
+          "legendFormat": "threshold",
+          "range": true,
+          "refId": "B"
         }
       ],
       "title": "Time queued before dispatch apdex",
@@ -335,7 +421,7 @@
           },
           "custom": {
             "drawStyle": "line",
-            "fillOpacity": 8,
+            "fillOpacity": 0,
             "lineWidth": 2,
             "showPoints": "never",
             "thresholdsStyle": {
@@ -363,9 +449,12 @@
       "id": 7,
       "options": {
         "legend": {
-          "displayMode": "list",
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
           "placement": "bottom",
-          "showLegend": false
+          "showLegend": true
         },
         "tooltip": {
           "mode": "multi",
@@ -379,7 +468,7 @@
             "uid": "prometheus"
           },
           "expr": "sum(coderd_notifications_pending_updates{ {{ include "coderd-selector" . }} })",
-          "legendFormat": "__auto",
+          "legendFormat": "actual",
           "range": true,
           "refId": "A"
         }
@@ -400,7 +489,7 @@
           },
           "custom": {
             "drawStyle": "line",
-            "fillOpacity": 8,
+            "fillOpacity": 0,
             "lineWidth": 2,
             "showPoints": "never",
             "thresholdsStyle": {
@@ -428,7 +517,10 @@
       "id": 8,
       "options": {
         "legend": {
-          "displayMode": "list",
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
           "placement": "bottom",
           "showLegend": true
         },
@@ -454,14 +546,14 @@
     },
     {
       "gridPos": {
-        "h": 32,
+        "h": 16,
         "w": 8,
         "x": 16,
         "y": 7
       },
       "id": 9,
       "options": {
-        "content": "### Next step\n- Postgres for the queue.\n- Logs below for dispatcher errors.\n\n**Depends on:** [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range})\n\n**Logs:** [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28notifications%7Cdispatcher.smtp%7Cwebhook%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors only](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28notifications%7Cdispatcher.smtp%7Cwebhook%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n\n### What failure looks like\n- Failures on method=smtp: mail relay down or credentials changed.\n- Failures on method=webhook: receiver down or returning non-2xx.\n- Backlog growing with healthy dispatch: manager is behind, or the queue query is slow.\n\n### What you are looking at\nEnqueuer writes rows, the manager dispatches them to SMTP/webhook/inbox.\n\nAre notifications leaving the queue promptly and being accepted by their destination?\n\nSLO target **99.5%**.\n\n- **saturation**: n/a. No published capacity limit for the dispatcher; backlog is shown as an extra panel.\n",
+        "content": "### Next step\n- Postgres for the queue.\n- Logs below for dispatcher errors.\n\n**Depends on:** [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range})\n\n**Logs:** [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28notifications%7Cdispatcher.smtp%7Cwebhook%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors only](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28notifications%7Cdispatcher.smtp%7Cwebhook%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n\n### What failure looks like\n- Failures on method=smtp: mail relay down or credentials changed.\n- Failures on method=webhook: receiver down or returning non-2xx.\n- Backlog growing with healthy dispatch: manager is behind, or the queue query is slow.\n",
         "mode": "markdown"
       },
       "title": "Guide",
@@ -473,7 +565,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 39
+        "y": 23
       },
       "id": 10,
       "panels": [],
@@ -489,7 +581,7 @@
         "h": 10,
         "w": 24,
         "x": 0,
-        "y": 40
+        "y": 24
       },
       "id": 11,
       "options": {
@@ -511,6 +603,34 @@
       ],
       "title": "Logs: notifications, dispatcher.smtp, webhook",
       "type": "logs"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 34
+      },
+      "id": 12,
+      "panels": [],
+      "title": "About this service",
+      "type": "row"
+    },
+    {
+      "gridPos": {
+        "h": 6,
+        "w": 24,
+        "x": 0,
+        "y": 35
+      },
+      "id": 13,
+      "options": {
+        "content": "Enqueuer writes rows, the manager dispatches them to SMTP/webhook/inbox.\n\nAre notifications leaving the queue promptly and being accepted by their destination?\n\nSLO target **99.5%**.\n\n- **saturation**: n/a. No published capacity limit for the dispatcher; backlog is shown as an extra panel.\n",
+        "mode": "markdown"
+      },
+      "title": "What you are looking at",
+      "type": "text"
     }
   ],
   "refresh": "{{- include "dashboard-refresh" . -}}",

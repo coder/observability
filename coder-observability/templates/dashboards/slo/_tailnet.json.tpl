@@ -191,11 +191,11 @@
           },
           "custom": {
             "drawStyle": "line",
-            "fillOpacity": 8,
+            "fillOpacity": 0,
             "lineWidth": 2,
             "showPoints": "never",
             "thresholdsStyle": {
-              "mode": "dashed"
+              "mode": "off"
             }
           },
           "max": 1,
@@ -215,7 +215,37 @@
           },
           "unit": "percentunit"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "threshold"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [
+                    10,
+                    10
+                  ],
+                  "fill": "dash"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          }
+        ]
       },
       "gridPos": {
         "h": 8,
@@ -226,9 +256,12 @@
       "id": 5,
       "options": {
         "legend": {
-          "displayMode": "list",
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
           "placement": "bottom",
-          "showLegend": false
+          "showLegend": true
         },
         "tooltip": {
           "mode": "multi",
@@ -242,9 +275,19 @@
             "uid": "prometheus"
           },
           "expr": "1 - ((sum(rate(coder_derp_server_packets_dropped_total{ {{ include "coderd-selector" . }} }[$__rate_interval]))) or (sum(rate(coder_derp_server_packets_received_total{ {{ include "coderd-selector" . }} }[$__rate_interval]))) * 0) / (sum(rate(coder_derp_server_packets_received_total{ {{ include "coderd-selector" . }} }[$__rate_interval])))",
-          "legendFormat": "__auto",
+          "legendFormat": "actual",
           "range": true,
           "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "vector(0.995)",
+          "legendFormat": "threshold",
+          "range": true,
+          "refId": "B"
         }
       ],
       "title": "DERP packets delivered ratio",
@@ -263,7 +306,7 @@
           },
           "custom": {
             "drawStyle": "line",
-            "fillOpacity": 8,
+            "fillOpacity": 0,
             "lineWidth": 2,
             "showPoints": "never",
             "thresholdsStyle": {
@@ -298,9 +341,12 @@
       "id": 6,
       "options": {
         "legend": {
-          "displayMode": "list",
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
           "placement": "bottom",
-          "showLegend": false
+          "showLegend": true
         },
         "tooltip": {
           "mode": "multi",
@@ -309,6 +355,7 @@
       },
       "targets": [
         {
+          "alias": "actual",
           "datasource": {
             "type": "grafana-testdata-datasource",
             "uid": "testdata"
@@ -339,11 +386,11 @@
           },
           "custom": {
             "drawStyle": "line",
-            "fillOpacity": 8,
+            "fillOpacity": 0,
             "lineWidth": 2,
             "showPoints": "never",
             "thresholdsStyle": {
-              "mode": "dashed"
+              "mode": "off"
             }
           },
           "max": 1,
@@ -367,10 +414,69 @@
           },
           "unit": "percentunit"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "warn"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [
+                    10,
+                    10
+                  ],
+                  "fill": "dash"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "critical"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [
+                    10,
+                    10
+                  ],
+                  "fill": "dash"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          }
+        ]
       },
       "gridPos": {
-        "h": 8,
+        "h": 10,
         "w": 8,
         "x": 0,
         "y": 15
@@ -378,9 +484,12 @@
       "id": 7,
       "options": {
         "legend": {
-          "displayMode": "list",
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
           "placement": "bottom",
-          "showLegend": false
+          "showLegend": true
         },
         "tooltip": {
           "mode": "multi",
@@ -394,9 +503,29 @@
             "uid": "prometheus"
           },
           "expr": "(max(coder_derp_server_connections{ {{ include "coderd-selector" . }} })) / (vector(10000))",
-          "legendFormat": "__auto",
+          "legendFormat": "actual",
           "range": true,
           "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "vector(0.7)",
+          "legendFormat": "warn",
+          "range": true,
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "vector(0.85)",
+          "legendFormat": "critical",
+          "range": true,
+          "refId": "C"
         }
       ],
       "title": "DERP connections per replica (vs. what a pod can hold)",
@@ -415,7 +544,7 @@
           },
           "custom": {
             "drawStyle": "line",
-            "fillOpacity": 8,
+            "fillOpacity": 0,
             "lineWidth": 2,
             "showPoints": "never",
             "thresholdsStyle": {
@@ -435,7 +564,7 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 8,
+        "h": 10,
         "w": 8,
         "x": 8,
         "y": 15
@@ -443,7 +572,10 @@
       "id": 8,
       "options": {
         "legend": {
-          "displayMode": "list",
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
           "placement": "bottom",
           "showLegend": true
         },
@@ -480,7 +612,7 @@
           },
           "custom": {
             "drawStyle": "line",
-            "fillOpacity": 8,
+            "fillOpacity": 0,
             "lineWidth": 2,
             "showPoints": "never",
             "thresholdsStyle": {
@@ -503,12 +635,15 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 23
+        "y": 25
       },
       "id": 9,
       "options": {
         "legend": {
-          "displayMode": "list",
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
           "placement": "bottom",
           "showLegend": true
         },
@@ -545,7 +680,7 @@
           },
           "custom": {
             "drawStyle": "line",
-            "fillOpacity": 8,
+            "fillOpacity": 0,
             "lineWidth": 2,
             "showPoints": "never",
             "thresholdsStyle": {
@@ -568,12 +703,15 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 23
+        "y": 25
       },
       "id": 10,
       "options": {
         "legend": {
-          "displayMode": "list",
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
           "placement": "bottom",
           "showLegend": true
         },
@@ -610,7 +748,7 @@
           },
           "custom": {
             "drawStyle": "line",
-            "fillOpacity": 8,
+            "fillOpacity": 0,
             "lineWidth": 2,
             "showPoints": "never",
             "thresholdsStyle": {
@@ -633,14 +771,17 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 31
+        "y": 33
       },
       "id": 11,
       "options": {
         "legend": {
-          "displayMode": "list",
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
           "placement": "bottom",
-          "showLegend": false
+          "showLegend": true
         },
         "tooltip": {
           "mode": "multi",
@@ -654,7 +795,7 @@
             "uid": "prometheus"
           },
           "expr": "sum(coder_derp_server_clients_remote{ {{ include "coderd-selector" . }} }) / sum(coder_derp_server_clients{ {{ include "coderd-selector" . }} })",
-          "legendFormat": "__auto",
+          "legendFormat": "actual",
           "range": true,
           "refId": "A"
         }
@@ -664,14 +805,14 @@
     },
     {
       "gridPos": {
-        "h": 40,
+        "h": 34,
         "w": 8,
         "x": 16,
         "y": 7
       },
       "id": 12,
       "options": {
-        "content": "### Next step\n- Pubsub and Postgres, since pgcoord updates travel through both.\n- Workspace proxies, which run their own DERP.\n- Agents for per-workspace connection state.\n\n**Depends on:** [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range})\n\n**Affects:** [Workspace agents](/d/slo-agents?${__url_time_range})\n\n**Logs:** [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28servertailnet%7Ctailnetclient%7Cpgcoord%7Ccoord%7Cderp%7Cderpmesh%7Cnet.tailnet%7Cnet.wgengine%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors only](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28servertailnet%7Ctailnetclient%7Cpgcoord%7Ccoord%7Cderp%7Cderpmesh%7Cnet.tailnet%7Cnet.wgengine%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n\n**Deep dives:** [DERP](/d/derp?${__url_time_range})\n\n### What failure looks like\n- Share of peers via DERP climbing: direct UDP blocked (firewall, corporate network).\n- Drops by reason 'unknown dest': peers churning faster than the mesh converges.\n- Remote clients zero on a multi-replica deploy: DERP mesh not formed, check relay URL and replica rows.\n- Terminal / apps slow but API fine: ServerTailnet or the proxy path, not coderd request handling.\n\n### What you are looking at\nWireGuard coordination, coderd's own ServerTailnet used to proxy apps/terminal/SSH, and the embedded DERP relay with replica mesh.\n\nCan agents and clients reach each other, directly or through DERP, and is coordination keeping up?\n\nSLO target **99.5%**.\n\n\nPanels marked **[MOCK]** show synthetic data; the source is not scraped yet.\n",
+        "content": "### Next step\n- Pubsub and Postgres, since pgcoord updates travel through both.\n- Workspace proxies, which run their own DERP.\n- Agents for per-workspace connection state.\n\n**Depends on:** [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range})\n\n**Affects:** [Workspace agents](/d/slo-agents?${__url_time_range})\n\n**Logs:** [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28servertailnet%7Ctailnetclient%7Cpgcoord%7Ccoord%7Cderp%7Cderpmesh%7Cnet.tailnet%7Cnet.wgengine%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors only](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28servertailnet%7Ctailnetclient%7Cpgcoord%7Ccoord%7Cderp%7Cderpmesh%7Cnet.tailnet%7Cnet.wgengine%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n\n**Deep dives:** [DERP](/d/derp?${__url_time_range})\n\n### What failure looks like\n- Share of peers via DERP climbing: direct UDP blocked (firewall, corporate network).\n- Drops by reason 'unknown dest': peers churning faster than the mesh converges.\n- Remote clients zero on a multi-replica deploy: DERP mesh not formed, check relay URL and replica rows.\n- Terminal / apps slow but API fine: ServerTailnet or the proxy path, not coderd request handling.\n",
         "mode": "markdown"
       },
       "title": "Guide",
@@ -683,7 +824,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 47
+        "y": 41
       },
       "id": 13,
       "panels": [],
@@ -699,7 +840,7 @@
         "h": 10,
         "w": 24,
         "x": 0,
-        "y": 48
+        "y": 42
       },
       "id": 14,
       "options": {
@@ -721,6 +862,34 @@
       ],
       "title": "Logs: servertailnet, tailnetclient, pgcoord, coord, derp, derpmesh, net.tailnet, net.wgengine",
       "type": "logs"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 52
+      },
+      "id": 15,
+      "panels": [],
+      "title": "About this service",
+      "type": "row"
+    },
+    {
+      "gridPos": {
+        "h": 7,
+        "w": 24,
+        "x": 0,
+        "y": 53
+      },
+      "id": 16,
+      "options": {
+        "content": "WireGuard coordination, coderd's own ServerTailnet used to proxy apps/terminal/SSH, and the embedded DERP relay with replica mesh.\n\nCan agents and clients reach each other, directly or through DERP, and is coordination keeping up?\n\nSLO target **99.5%**.\n\n\nPanels marked **[MOCK]** show synthetic data; the source is not scraped yet.\n",
+        "mode": "markdown"
+      },
+      "title": "What you are looking at",
+      "type": "text"
     }
   ],
   "refresh": "{{- include "dashboard-refresh" . -}}",

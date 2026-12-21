@@ -96,11 +96,11 @@
           },
           "custom": {
             "drawStyle": "line",
-            "fillOpacity": 8,
+            "fillOpacity": 0,
             "lineWidth": 2,
             "showPoints": "never",
             "thresholdsStyle": {
-              "mode": "dashed"
+              "mode": "off"
             }
           },
           "max": 1,
@@ -120,7 +120,37 @@
           },
           "unit": "percentunit"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "threshold"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [
+                    10,
+                    10
+                  ],
+                  "fill": "dash"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          }
+        ]
       },
       "gridPos": {
         "h": 8,
@@ -131,9 +161,12 @@
       "id": 3,
       "options": {
         "legend": {
-          "displayMode": "list",
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
           "placement": "bottom",
-          "showLegend": false
+          "showLegend": true
         },
         "tooltip": {
           "mode": "multi",
@@ -147,9 +180,19 @@
             "uid": "prometheus"
           },
           "expr": "1 - ((sum(rate(coderd_oauth2_external_requests_total{ {{ include "coderd-selector" . }}, status_code=~\"5..\"}[$__rate_interval]))) or (sum(rate(coderd_oauth2_external_requests_total{ {{ include "coderd-selector" . }} }[$__rate_interval]))) * 0) / (sum(rate(coderd_oauth2_external_requests_total{ {{ include "coderd-selector" . }} }[$__rate_interval])))",
-          "legendFormat": "__auto",
+          "legendFormat": "actual",
           "range": true,
           "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "vector(0.995)",
+          "legendFormat": "threshold",
+          "range": true,
+          "refId": "B"
         }
       ],
       "title": "External auth request success ratio",
@@ -168,7 +211,7 @@
           },
           "custom": {
             "drawStyle": "line",
-            "fillOpacity": 8,
+            "fillOpacity": 0,
             "lineWidth": 2,
             "showPoints": "never",
             "thresholdsStyle": {
@@ -196,7 +239,10 @@
       "id": 4,
       "options": {
         "legend": {
-          "displayMode": "list",
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
           "placement": "bottom",
           "showLegend": true
         },
@@ -233,11 +279,11 @@
           },
           "custom": {
             "drawStyle": "line",
-            "fillOpacity": 8,
+            "fillOpacity": 0,
             "lineWidth": 2,
             "showPoints": "never",
             "thresholdsStyle": {
-              "mode": "dashed"
+              "mode": "off"
             }
           },
           "max": 1,
@@ -257,10 +303,40 @@
           },
           "unit": "percentunit"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "threshold"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [
+                    10,
+                    10
+                  ],
+                  "fill": "dash"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          }
+        ]
       },
       "gridPos": {
-        "h": 8,
+        "h": 10,
         "w": 8,
         "x": 0,
         "y": 11
@@ -268,9 +344,12 @@
       "id": 5,
       "options": {
         "legend": {
-          "displayMode": "list",
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
           "placement": "bottom",
-          "showLegend": false
+          "showLegend": true
         },
         "tooltip": {
           "mode": "multi",
@@ -284,9 +363,19 @@
             "uid": "prometheus"
           },
           "expr": "(sum(rate(coderd_api_request_latencies_seconds_bucket{ {{ include "coderd-selector" . }}, path=~\".*/callback\", le=~\"1|1.0\"}[$__rate_interval])) + sum(rate(coderd_api_request_latencies_seconds_bucket{ {{ include "coderd-selector" . }}, path=~\".*/callback\", le=~\"5|5.0\"}[$__rate_interval]))) / 2 / sum(rate(coderd_api_request_latencies_seconds_count{ {{ include "coderd-selector" . }}, path=~\".*/callback\"}[$__rate_interval]))",
-          "legendFormat": "__auto",
+          "legendFormat": "actual",
           "range": true,
           "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "vector(0.995)",
+          "legendFormat": "threshold",
+          "range": true,
+          "refId": "B"
         }
       ],
       "title": "Login callback latency apdex",
@@ -305,11 +394,11 @@
           },
           "custom": {
             "drawStyle": "line",
-            "fillOpacity": 8,
+            "fillOpacity": 0,
             "lineWidth": 2,
             "showPoints": "never",
             "thresholdsStyle": {
-              "mode": "dashed"
+              "mode": "off"
             }
           },
           "max": 1,
@@ -333,10 +422,69 @@
           },
           "unit": "percentunit"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "warn"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [
+                    10,
+                    10
+                  ],
+                  "fill": "dash"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "critical"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [
+                    10,
+                    10
+                  ],
+                  "fill": "dash"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          }
+        ]
       },
       "gridPos": {
-        "h": 8,
+        "h": 10,
         "w": 8,
         "x": 8,
         "y": 11
@@ -344,7 +492,10 @@
       "id": 6,
       "options": {
         "legend": {
-          "displayMode": "list",
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
           "placement": "bottom",
           "showLegend": true
         },
@@ -363,6 +514,26 @@
           "legendFormat": "__auto",
           "range": true,
           "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "vector(0.7)",
+          "legendFormat": "warn",
+          "range": true,
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "vector(0.85)",
+          "legendFormat": "critical",
+          "range": true,
+          "refId": "C"
         }
       ],
       "title": "Provider API rate limit used",
@@ -381,7 +552,7 @@
           },
           "custom": {
             "drawStyle": "line",
-            "fillOpacity": 8,
+            "fillOpacity": 0,
             "lineWidth": 2,
             "showPoints": "never",
             "thresholdsStyle": {
@@ -404,12 +575,15 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 19
+        "y": 21
       },
       "id": 7,
       "options": {
         "legend": {
-          "displayMode": "list",
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
           "placement": "bottom",
           "showLegend": true
         },
@@ -435,14 +609,14 @@
     },
     {
       "gridPos": {
-        "h": 32,
+        "h": 26,
         "w": 8,
         "x": 16,
         "y": 3
       },
       "id": 8,
       "options": {
-        "content": "### Next step\n- coderd request errors for the login path.\n- Logs below filtered to level=error.\n\n**Affects:** [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range})\n\n**Logs:** [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28externalauth%7Cidp-sync%7Coidc_convert_keycache%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors only](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28externalauth%7Cidp-sync%7Coidc_convert_keycache%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n\n### What failure looks like\n- Errors from one provider only: that provider is down or our token is revoked.\n- Rate limit used near 100%: bursty git operations (template imports, many workspace starts).\n- Login failures with no external errors: OIDC config or IdP clock skew; read logs.\n- Existing sessions keep working during IdP outages. Only new logins fail.\n\n### What you are looking at\nThird-party identity and Git providers that coderd calls on behalf of users.\n\nAre users able to log in and are Git/OAuth providers answering?\n\nSLO target **99.5%**.\n\n",
+        "content": "### Next step\n- coderd request errors for the login path.\n- Logs below filtered to level=error.\n\n**Affects:** [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range})\n\n**Logs:** [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28externalauth%7Cidp-sync%7Coidc_convert_keycache%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors only](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28externalauth%7Cidp-sync%7Coidc_convert_keycache%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n\n### What failure looks like\n- Errors from one provider only: that provider is down or our token is revoked.\n- Rate limit used near 100%: bursty git operations (template imports, many workspace starts).\n- Login failures with no external errors: OIDC config or IdP clock skew; read logs.\n- Existing sessions keep working during IdP outages. Only new logins fail.\n",
         "mode": "markdown"
       },
       "title": "Guide",
@@ -454,7 +628,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 35
+        "y": 29
       },
       "id": 9,
       "panels": [],
@@ -470,7 +644,7 @@
         "h": 10,
         "w": 24,
         "x": 0,
-        "y": 36
+        "y": 30
       },
       "id": 10,
       "options": {
@@ -492,6 +666,34 @@
       ],
       "title": "Logs: externalauth, idp-sync, oidc_convert_keycache",
       "type": "logs"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 40
+      },
+      "id": 11,
+      "panels": [],
+      "title": "About this service",
+      "type": "row"
+    },
+    {
+      "gridPos": {
+        "h": 6,
+        "w": 24,
+        "x": 0,
+        "y": 41
+      },
+      "id": 12,
+      "options": {
+        "content": "Third-party identity and Git providers that coderd calls on behalf of users.\n\nAre users able to log in and are Git/OAuth providers answering?\n\nSLO target **99.5%**.\n\n",
+        "mode": "markdown"
+      },
+      "title": "What you are looking at",
+      "type": "text"
     }
   ],
   "refresh": "{{- include "dashboard-refresh" . -}}",

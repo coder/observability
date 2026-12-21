@@ -191,11 +191,11 @@
           },
           "custom": {
             "drawStyle": "line",
-            "fillOpacity": 8,
+            "fillOpacity": 0,
             "lineWidth": 2,
             "showPoints": "never",
             "thresholdsStyle": {
-              "mode": "dashed"
+              "mode": "off"
             }
           },
           "max": 1,
@@ -215,7 +215,37 @@
           },
           "unit": "percentunit"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "threshold"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [
+                    10,
+                    10
+                  ],
+                  "fill": "dash"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          }
+        ]
       },
       "gridPos": {
         "h": 8,
@@ -226,9 +256,12 @@
       "id": 5,
       "options": {
         "legend": {
-          "displayMode": "list",
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
           "placement": "bottom",
-          "showLegend": false
+          "showLegend": true
         },
         "tooltip": {
           "mode": "multi",
@@ -242,9 +275,19 @@
             "uid": "prometheus"
           },
           "expr": "1 - ((sum(rate(coder_ai_gateway_circuit_breaker_rejects_total[$__rate_interval]))) or (sum(rate(coder_ai_gateway_interceptions_total[$__rate_interval]))) * 0) / (sum(rate(coder_ai_gateway_interceptions_total[$__rate_interval])))",
-          "legendFormat": "__auto",
+          "legendFormat": "actual",
           "range": true,
           "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "vector(0.995)",
+          "legendFormat": "threshold",
+          "range": true,
+          "refId": "B"
         }
       ],
       "title": "Requests not rejected by circuit breaker",
@@ -263,11 +306,11 @@
           },
           "custom": {
             "drawStyle": "line",
-            "fillOpacity": 8,
+            "fillOpacity": 0,
             "lineWidth": 2,
             "showPoints": "never",
             "thresholdsStyle": {
-              "mode": "dashed"
+              "mode": "off"
             }
           },
           "max": 1,
@@ -287,7 +330,37 @@
           },
           "unit": "percentunit"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "threshold"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [
+                    10,
+                    10
+                  ],
+                  "fill": "dash"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          }
+        ]
       },
       "gridPos": {
         "h": 8,
@@ -298,9 +371,12 @@
       "id": 6,
       "options": {
         "legend": {
-          "displayMode": "list",
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
           "placement": "bottom",
-          "showLegend": false
+          "showLegend": true
         },
         "tooltip": {
           "mode": "multi",
@@ -314,9 +390,19 @@
             "uid": "prometheus"
           },
           "expr": "(sum(rate(coder_ai_gateway_interceptions_duration_seconds_bucket{le=~\"15|15.0\"}[$__rate_interval])) + sum(rate(coder_ai_gateway_interceptions_duration_seconds_bucket{le=~\"60|60.0\"}[$__rate_interval]))) / 2 / sum(rate(coder_ai_gateway_interceptions_duration_seconds_count{}[$__rate_interval]))",
-          "legendFormat": "__auto",
+          "legendFormat": "actual",
           "range": true,
           "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "vector(0.995)",
+          "legendFormat": "threshold",
+          "range": true,
+          "refId": "B"
         }
       ],
       "title": "Interception duration apdex",
@@ -335,11 +421,11 @@
           },
           "custom": {
             "drawStyle": "line",
-            "fillOpacity": 8,
+            "fillOpacity": 0,
             "lineWidth": 2,
             "showPoints": "never",
             "thresholdsStyle": {
-              "mode": "dashed"
+              "mode": "off"
             }
           },
           "max": 1,
@@ -363,10 +449,69 @@
           },
           "unit": "percentunit"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "warn"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [
+                    10,
+                    10
+                  ],
+                  "fill": "dash"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "critical"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [
+                    10,
+                    10
+                  ],
+                  "fill": "dash"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          }
+        ]
       },
       "gridPos": {
-        "h": 8,
+        "h": 10,
         "w": 8,
         "x": 0,
         "y": 15
@@ -374,9 +519,12 @@
       "id": 7,
       "options": {
         "legend": {
-          "displayMode": "list",
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
           "placement": "bottom",
-          "showLegend": false
+          "showLegend": true
         },
         "tooltip": {
           "mode": "multi",
@@ -390,9 +538,29 @@
             "uid": "prometheus"
           },
           "expr": "(sum(increase(coder_ai_gateway_key_pool_exhaustions_total[5m]))) / (vector(1))",
-          "legendFormat": "__auto",
+          "legendFormat": "actual",
           "range": true,
           "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "vector(0.7)",
+          "legendFormat": "warn",
+          "range": true,
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "vector(0.85)",
+          "legendFormat": "critical",
+          "range": true,
+          "refId": "C"
         }
       ],
       "title": "Key pool exhaustions per 5m",
@@ -411,7 +579,7 @@
           },
           "custom": {
             "drawStyle": "line",
-            "fillOpacity": 8,
+            "fillOpacity": 0,
             "lineWidth": 2,
             "showPoints": "never",
             "thresholdsStyle": {
@@ -431,7 +599,7 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 8,
+        "h": 10,
         "w": 8,
         "x": 8,
         "y": 15
@@ -439,7 +607,10 @@
       "id": 8,
       "options": {
         "legend": {
-          "displayMode": "list",
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
           "placement": "bottom",
           "showLegend": true
         },
@@ -476,7 +647,7 @@
           },
           "custom": {
             "drawStyle": "line",
-            "fillOpacity": 8,
+            "fillOpacity": 0,
             "lineWidth": 2,
             "showPoints": "never",
             "thresholdsStyle": {
@@ -499,12 +670,15 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 23
+        "y": 25
       },
       "id": 9,
       "options": {
         "legend": {
-          "displayMode": "list",
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
           "placement": "bottom",
           "showLegend": true
         },
@@ -541,7 +715,7 @@
           },
           "custom": {
             "drawStyle": "line",
-            "fillOpacity": 8,
+            "fillOpacity": 0,
             "lineWidth": 2,
             "showPoints": "never",
             "thresholdsStyle": {
@@ -564,14 +738,17 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 23
+        "y": 25
       },
       "id": 10,
       "options": {
         "legend": {
-          "displayMode": "list",
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
           "placement": "bottom",
-          "showLegend": false
+          "showLegend": true
         },
         "tooltip": {
           "mode": "multi",
@@ -585,7 +762,7 @@
             "uid": "prometheus"
           },
           "expr": "max(coder_ai_gateway_providers_last_reload_timestamp_seconds - coder_ai_gateway_providers_last_reload_success_timestamp_seconds)",
-          "legendFormat": "__auto",
+          "legendFormat": "actual",
           "range": true,
           "refId": "A"
         }
@@ -595,14 +772,14 @@
     },
     {
       "gridPos": {
-        "h": 32,
+        "h": 26,
         "w": 8,
         "x": 16,
         "y": 7
       },
       "id": 11,
       "options": {
-        "content": "### Next step\n- Pubsub, since provider changes are pushed over it.\n- Logs below for upstream errors.\n\n**Depends on:** [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range})\n\n**Logs:** [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28aibridged%7Caibridgeproxyd%7Cai-gateway%7Caigateway-serve%7Cchatd%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors only](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28aibridged%7Caibridgeproxyd%7Cai-gateway%7Caigateway-serve%7Cchatd%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n\n### What failure looks like\n- Circuit breaker rejects: a provider is failing; traffic is being shed on purpose.\n- Key pool exhausted: all API keys for a provider are rate limited or revoked.\n- Reload lag growing: provider config changes are not being applied.\n- No data at all: feature is off, or the standalone gateway is not scraped.\n\n### What you are looking at\nProxies agent LLM traffic with cost control and key pools, and runs Coder Agents chat loops. Depends on third-party LLM providers.\n\nAre LLM requests flowing through the gateway quickly, and are upstream providers healthy?\n\nSLO target **99.5%**.\n\n",
+        "content": "### Next step\n- Pubsub, since provider changes are pushed over it.\n- Logs below for upstream errors.\n\n**Depends on:** [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range})\n\n**Logs:** [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28aibridged%7Caibridgeproxyd%7Cai-gateway%7Caigateway-serve%7Cchatd%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors only](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28aibridged%7Caibridgeproxyd%7Cai-gateway%7Caigateway-serve%7Cchatd%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n\n### What failure looks like\n- Circuit breaker rejects: a provider is failing; traffic is being shed on purpose.\n- Key pool exhausted: all API keys for a provider are rate limited or revoked.\n- Reload lag growing: provider config changes are not being applied.\n- No data at all: feature is off, or the standalone gateway is not scraped.\n",
         "mode": "markdown"
       },
       "title": "Guide",
@@ -614,7 +791,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 39
+        "y": 33
       },
       "id": 12,
       "panels": [],
@@ -630,7 +807,7 @@
         "h": 10,
         "w": 24,
         "x": 0,
-        "y": 40
+        "y": 34
       },
       "id": 13,
       "options": {
@@ -652,6 +829,34 @@
       ],
       "title": "Logs: aibridged, aibridgeproxyd, ai-gateway, aigateway-serve, chatd",
       "type": "logs"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 44
+      },
+      "id": 14,
+      "panels": [],
+      "title": "About this service",
+      "type": "row"
+    },
+    {
+      "gridPos": {
+        "h": 6,
+        "w": 24,
+        "x": 0,
+        "y": 45
+      },
+      "id": 15,
+      "options": {
+        "content": "Proxies agent LLM traffic with cost control and key pools, and runs Coder Agents chat loops. Depends on third-party LLM providers.\n\nAre LLM requests flowing through the gateway quickly, and are upstream providers healthy?\n\nSLO target **99.5%**.\n\n",
+        "mode": "markdown"
+      },
+      "title": "What you are looking at",
+      "type": "text"
     }
   ],
   "refresh": "{{- include "dashboard-refresh" . -}}",

@@ -431,6 +431,27 @@ func (g *Gen) thresholds(l SLI) (steps []M, style string) {
 	return []M{{"color": "text", "value": nil}}, "off"
 }
 
+// thresholdLine is a constant series drawn on an SLI panel so the legend can name it.
+type thresholdLine struct {
+	name  string
+	value float64
+	color string
+}
+
+func (g *Gen) thresholdLines(l SLI) []thresholdLine {
+	d := g.Catalog.Defaults
+	switch l.Category {
+	case "errors", "apdex":
+		return []thresholdLine{{"threshold", g.target(l), "orange"}}
+	case "saturation":
+		return []thresholdLine{{"warn", d.Saturation.Warn, "orange"}, {"critical", d.Saturation.Crit, "red"}}
+	}
+	if l.Threshold != nil {
+		return []thresholdLine{{"threshold", *l.Threshold, "orange"}}
+	}
+	return nil
+}
+
 func (g *Gen) sliPanel(l SLI, x, y, w, h int) (M, error) {
 	expr, err := g.Expr(l)
 	if err != nil {
@@ -452,19 +473,45 @@ func (g *Gen) sliPanel(l SLI, x, y, w, h int) (M, error) {
 		d := g.Catalog.Defaults.Saturation
 		desc = fmt.Sprintf("Warn at %s, critical at %s. %s", pct(d.Warn), pct(d.Crit), desc)
 	}
-	target := M{"refId": "A", "datasource": g.ds(l.Mock), "expr": expr, "legendFormat": "__auto", "range": true}
+	// A single unlabelled series is called "actual" so the legend reads "actual" and "threshold"
+	// rather than the query text.
+	target := M{"refId": "A", "datasource": g.ds(l.Mock), "expr": expr, "legendFormat": "actual", "range": true}
 	if l.Legend != "" {
 		// Grafana's {{label}} syntax would be parsed by Helm; emit it as a Helm raw-string literal.
 		target["legendFormat"] = "{{`" + l.Legend + "`}}"
+	} else if strings.Contains(expr, " by (") || strings.Contains(expr, " by(") {
+		target["legendFormat"] = "__auto"
 	}
-	showLegend := l.Legend != "" || strings.Contains(expr, " by (") || strings.Contains(expr, " by(")
+	targets := []M{target}
 	if l.Mock {
 		target = g.mockTarget(l)
+		target["alias"] = "actual"
+		targets = []M{target}
 	}
 	steps, style := g.thresholds(l)
+	overrides := []any{}
+	if !l.Mock {
+		// Thresholds are drawn as their own constant series so the legend can name them and show their value.
+		// Mock panels keep the plain dashed threshold line.
+		refs := g.thresholdLines(l)
+		for i, tl := range refs {
+			targets = append(targets, M{"refId": string(rune('B' + i)), "datasource": g.ds(false), "expr": fmt.Sprintf("vector(%s)", strconv.FormatFloat(tl.value, 'f', -1, 64)), "legendFormat": tl.name, "range": true})
+			overrides = append(overrides, M{
+				"matcher": M{"id": "byName", "options": tl.name},
+				"properties": []M{
+					{"id": "color", "value": M{"mode": "fixed", "fixedColor": tl.color}},
+					{"id": "custom.lineStyle", "value": M{"fill": "dash", "dash": []int{10, 10}}},
+					{"id": "custom.lineWidth", "value": 1},
+				},
+			})
+		}
+		if len(refs) > 0 {
+			style = "off"
+		}
+	}
 	defaults := M{
 		"color":      M{"mode": "palette-classic"},
-		"custom":     M{"drawStyle": "line", "lineWidth": 2, "fillOpacity": 8, "showPoints": "never", "thresholdsStyle": M{"mode": style}},
+		"custom":     M{"drawStyle": "line", "lineWidth": 2, "fillOpacity": 0, "showPoints": "never", "thresholdsStyle": M{"mode": style}},
 		"thresholds": M{"mode": "absolute", "steps": steps},
 	}
 	switch l.Category {
@@ -476,12 +523,13 @@ func (g *Gen) sliPanel(l SLI, x, y, w, h int) (M, error) {
 	return M{
 		"id": g.id(), "type": "timeseries", "title": strings.TrimSpace(title), "description": strings.TrimSpace(desc),
 		"gridPos": gridPos(x, y, w, h), "datasource": g.ds(l.Mock),
-		"fieldConfig": M{"defaults": defaults, "overrides": []any{}},
+		"fieldConfig": M{"defaults": defaults, "overrides": overrides},
 		"options": M{
-			"legend":  M{"displayMode": "list", "placement": "bottom", "showLegend": showLegend},
+			// Only the latest value; Grafana's default also adds min and max columns.
+			"legend":  M{"displayMode": "table", "placement": "bottom", "showLegend": true, "calcs": []string{"lastNotNull"}},
 			"tooltip": M{"mode": "multi", "sort": "none"},
 		},
-		"targets": []M{target},
+		"targets": targets,
 	}, nil
 }
 
@@ -653,7 +701,14 @@ func (g *Gen) helpMarkdown(s *Service) string {
 			b.WriteString("- " + f + "\n")
 		}
 	}
-	fmt.Fprintf(&b, "\n### What you are looking at\n%s\n\n%s\n\n", s.Description, s.Help.What)
+	return b.String()
+}
+
+// aboutMarkdown is the background reading: what the service is, the SLO target and what is not covered.
+// It sits under the logs, full width, so it does not lengthen the Guide beside the charts.
+func (g *Gen) aboutMarkdown(s *Service) string {
+	var b strings.Builder
+	fmt.Fprintf(&b, "%s\n\n%s\n\n", s.Description, s.Help.What)
 	fmt.Fprintf(&b, "SLO target **%s**.\n\n", pct(g.Catalog.Defaults.SLO.Target))
 	for _, k := range []string{"errors", "apdex", "saturation"} {
 		if r := s.NotApplicable[k]; r != "" {
@@ -670,17 +725,18 @@ func (g *Gen) helpMarkdown(s *Service) string {
 }
 
 // guideRows estimates how many grid rows the Guide needs so it never scrolls inside the page.
-// ~34 characters fit on a line in an 8-wide panel, and a row holds about 1.4 lines.
-func guideRows(md string) int {
+// Measured on Grafana 11: ~46 characters fit on a line in an 8-wide panel (~140 in a 24-wide one), and a
+// grid row holds about 1.7 lines.
+func guideRows(md string, perLine int) int {
 	lines := 0
 	for _, l := range strings.Split(md, "\n") {
 		l = regexp.MustCompile(`\]\([^)]*\)`).ReplaceAllString(l, "]") // links render as their text only
-		lines += (len(l) + 33) / 34
+		lines += (len(l) + perLine - 1) / perLine
 		if l == "" {
 			lines++
 		}
 	}
-	return int(float64(lines)/1.4) + 3
+	return int(float64(lines)/1.7) + 2
 }
 
 // ---- dashboards ----
@@ -739,24 +795,35 @@ func (g *Gen) Service(s *Service) (M, error) {
 	panels = append(panels, g.row("Service level indicators", y))
 	y++
 	// charts flow two-per-row in the left two thirds; the guide sits on the right.
-	const cw, ch = 8, 8
-	for i, l := range s.SLIs {
-		p, err := g.sliPanel(l, (i%2)*cw, y+(i/2)*ch, cw, ch)
-		if err != nil {
-			return nil, err
+	// A row is taller when one of its charts has a three-line legend (actual, warn, critical).
+	const cw, shortH, tallH = 8, 8, 10
+	chartRows := 0
+	for i := 0; i < len(s.SLIs); i += 2 {
+		h := shortH
+		for _, l := range s.SLIs[i:min(i+2, len(s.SLIs))] {
+			if l.Category == "saturation" && !l.Mock {
+				h = tallH
+			}
 		}
-		panels = append(panels, p)
+		for j, l := range s.SLIs[i:min(i+2, len(s.SLIs))] {
+			p, err := g.sliPanel(l, j*cw, y+chartRows, cw, h)
+			if err != nil {
+				return nil, err
+			}
+			panels = append(panels, p)
+		}
+		chartRows += h
 	}
-	rows := (len(s.SLIs) + 1) / 2
-	if rows < 2 {
-		rows = 2
+	rows := chartRows
+	if rows < 2*shortH {
+		rows = 2 * shortH
 	}
 	guide := g.helpMarkdown(s)
-	if gr := guideRows(guide); gr > rows*ch {
-		rows = (gr + ch - 1) / ch
+	if gr := guideRows(guide, 46); gr > rows {
+		rows = gr
 	}
-	panels = append(panels, g.text("Guide", guide, 16, y, 8, rows*ch))
-	y += rows * ch
+	panels = append(panels, g.text("Guide", guide, 16, y, 8, rows))
+	y += rows
 
 	var vars []M
 	panels = append(panels, g.row("Logs", y))
@@ -778,6 +845,7 @@ func (g *Gen) Service(s *Service) (M, error) {
 			"options": M{"showTime": false, "wrapLogMessage": true, "sortOrder": "Descending", "enableLogDetails": true},
 			"targets": []M{{"refId": "A", "datasource": loki, "expr": sel, "queryType": "range"}},
 		})
+		y += 10
 		vars = append(vars, M{"type": "textbox", "name": "search", "label": "Search logs", "query": "", "current": M{"text": "", "value": ""}})
 		if s.LogSelector == "" {
 			vars = append(vars, M{
@@ -788,7 +856,12 @@ func (g *Gen) Service(s *Service) (M, error) {
 		}
 	} else {
 		panels = append(panels, g.text("Logs", "No logs ship to Loki for this service yet. See docs/log-ingestion.md for how to bring them in, or use the provider's console.", 0, y, 24, 3))
+		y += 3
 	}
+	about := g.aboutMarkdown(s)
+	panels = append(panels, g.row("About this service", y))
+	y++
+	panels = append(panels, g.text("What you are looking at", about, 0, y, 24, guideRows(about, 140)))
 	var extra []M
 	if sel := logSelector(s); sel != "" {
 		extra = append(extra, M{"type": "link", "title": "Logs in Explore", "url": exploreURL(sel), "targetBlank": true, "icon": "doc"})
