@@ -1,0 +1,9 @@
+# Tool versions for local builds (`make build`, `make readme`, `make lint`).
+# Helm, yq and Go match .github/workflows/lint.yaml; helm-docs is the newest release whose README
+# output matches the committed README. NOTE: `make readme` still runs `go install helm-docs@latest`, so it
+# ignores the helm-docs pin until the Makefile is changed to use the mise-provided binary.
+[tools]
+go = "1.23"
+helm = "3.17.4"
+yq = "4.42.1"
+"aqua:norwoodj/helm-docs" = "1.14.2"

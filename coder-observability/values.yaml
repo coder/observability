@@ -694,10 +694,22 @@ prometheus-node-exporter:
 # AWS access: set `serviceAccount.annotations` to your IRSA role ARN, or associate the `cloudwatch-exporter` service account
 # with a role through EKS Pod Identity (no annotation needed). The role needs cloudwatch:GetMetricData, GetMetricStatistics,
 # ListMetrics and tag:GetResources (none support resource-level scoping).
-# Set `sts-region` and each job's `regions` in `config` to your region; overriding `config` replaces this whole block.
+# Set `regions` to the regions to read (the first is also the STS region unless `stsRegion` is set). To watch more than
+# the jobs below, add them to `extraJobs` rather than overriding `config`, which replaces the whole block, regions included.
+# CloudWatch bills per metric requested, so `scraping-interval` makes the exporter query it every five minutes in the
+# background instead of on every Prometheus scrape.
 cloudwatch-exporter:
   enabled: false
   fullnameOverride: cloudwatch-exporter
+  # cloudwatch-exporter.regions -- AWS regions every job reads. Read by this chart's config template, not by the subchart.
+  regions: [us-east-1]
+  # cloudwatch-exporter.stsRegion -- region for STS calls; defaults to the first of `regions`.
+  stsRegion: ""
+  # cloudwatch-exporter.extraJobs -- extra YACE discovery jobs appended to the defaults, in YACE's `discovery.jobs` format.
+  # Each needs its own `regions`; use `{{ toJson .Values.regions }}` to reuse the list above.
+  extraJobs: []
+  extraArgs:
+    scraping-interval: 300
   testConnection: false
   serviceAccount:
     create: true
@@ -716,11 +728,11 @@ cloudwatch-exporter:
       memory: 256Mi
   config: |-
     apiVersion: v1alpha1
-    sts-region: us-east-1
+    sts-region: {{ .Values.stsRegion | default (first .Values.regions) }}
     discovery:
       jobs:
         - type: AWS/RDS
-          regions: [us-east-1]
+          regions: {{ toJson .Values.regions }}
           period: 60
           length: 300
           metrics:
@@ -734,7 +746,7 @@ cloudwatch-exporter:
             - {name: ReplicaLag, statistics: [Average]}
             - {name: BurstBalance, statistics: [Average]}
         - type: AWS/ApplicationELB
-          regions: [us-east-1]
+          regions: {{ toJson .Values.regions }}
           period: 60
           length: 300
           metrics:
@@ -742,24 +754,27 @@ cloudwatch-exporter:
             - {name: HTTPCode_Target_5XX_Count, statistics: [Sum]}
             - {name: TargetResponseTime, statistics: [p95]}
         - type: AWS/NetworkELB
-          regions: [us-east-1]
+          regions: {{ toJson .Values.regions }}
           period: 60
           length: 300
           metrics:
             - {name: UnHealthyHostCount, statistics: [Average]}
         - type: AWS/NATGateway
-          regions: [us-east-1]
+          regions: {{ toJson .Values.regions }}
           period: 60
           length: 300
           metrics:
             - {name: ErrorPortAllocation, statistics: [Sum]}
             - {name: ConnectionAttemptCount, statistics: [Sum]}
         - type: AWS/EBS
-          regions: [us-east-1]
+          regions: {{ toJson .Values.regions }}
           period: 300
           length: 900
           metrics:
             - {name: VolumeQueueLength, statistics: [Average]}
+    {{- with .Values.extraJobs }}
+    {{ toYaml . | indent 4 }}
+    {{- end }}
 
 # cloudwatchLogs -- a second, single-replica Alloy that polls CloudWatch Logs and ships them to Loki with
 # `source="rds"`, `db_instance` and `cloudwatch_log_group_name` labels. Off by default. It is separate from `alloy`
