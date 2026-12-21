@@ -295,10 +295,10 @@
     },
     {
       "datasource": {
-        "type": "grafana-testdata-datasource",
-        "uid": "testdata"
+        "type": "prometheus",
+        "uid": "prometheus"
       },
-      "description": "SLO target 99.5%. coderd_agents_connection_latencies_seconds is a GAUGE, not a histogram. Needs a different SLI shape (share of agents under T). Mocked until we decide.\n\nMOCK: synthetic data until the source is wired up. Real query:\n(sum(rate(coderd_agents_connection_latencies_seconds_bucket{ {{ include "coderd-selector" . }}, le=~\"0.1\"}[$__rate_interval])) + sum(rate(coderd_agents_connection_latencies_seconds_bucket{ {{ include "coderd-selector" . }}, le=~\"0.4\"}[$__rate_interval]))) / 2 / sum(rate(coderd_agents_connection_latencies_seconds_count{ {{ include "coderd-selector" . }} }[$__rate_interval]))",
+      "description": "SLO target 99.5%. The metric is a gauge with one series per agent (latency to its preferred DERP region), so this is the share of agents at or under 100ms, with agents under 400ms counting half. Only the preferred path is counted; the other regions are probes, not the agent's actual connection.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -310,7 +310,7 @@
             "lineWidth": 2,
             "showPoints": "never",
             "thresholdsStyle": {
-              "mode": "dashed"
+              "mode": "off"
             }
           },
           "max": 1,
@@ -330,7 +330,37 @@
           },
           "unit": "percentunit"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "threshold"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [
+                    10,
+                    10
+                  ],
+                  "fill": "dash"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          }
+        ]
       },
       "gridPos": {
         "h": 8,
@@ -355,22 +385,27 @@
       },
       "targets": [
         {
-          "alias": "actual",
           "datasource": {
-            "type": "grafana-testdata-datasource",
-            "uid": "testdata"
+            "type": "prometheus",
+            "uid": "prometheus"
           },
-          "max": 1,
-          "min": 0.99,
-          "noise": 0.0005,
-          "refId": "A",
-          "scenarioId": "random_walk",
-          "seriesCount": 1,
-          "spread": 0.001,
-          "startValue": 0.998
+          "expr": "((count(coderd_agents_connection_latencies_seconds{ {{ include "coderd-selector" . }}, preferred=\"true\"} <= 0.1) or vector(0)) + (count(coderd_agents_connection_latencies_seconds{ {{ include "coderd-selector" . }}, preferred=\"true\"} <= 0.4) or vector(0))) / 2 / count(coderd_agents_connection_latencies_seconds{ {{ include "coderd-selector" . }}, preferred=\"true\"})",
+          "legendFormat": "actual",
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "vector(0.995)",
+          "legendFormat": "threshold",
+          "range": true,
+          "refId": "B"
         }
       ],
-      "title": "[MOCK] Agent connection latency apdex",
+      "title": "Agent connection latency apdex",
       "type": "timeseries"
     },
     {
@@ -805,14 +840,14 @@
     },
     {
       "gridPos": {
-        "h": 26,
+        "h": 24,
         "w": 8,
         "x": 16,
         "y": 7
       },
       "id": 12,
       "options": {
-        "content": "### What you are looking at\nWireGuard coordination, coderd's own ServerTailnet used to proxy apps/terminal/SSH, and the embedded DERP relay with replica mesh.\n\nCan agents and clients reach each other, directly or through DERP, and is coordination keeping up?\n\nSLO target **99.5%**.\n\n\nPanels marked **[MOCK]** show synthetic data; the source is not scraped yet.\n\n### Next step\n- Pubsub and Postgres, since pgcoord updates travel through both.\n- Workspace proxies, which run their own DERP.\n- Agents for per-workspace connection state.\n\n**Depends on:** [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range})\n\n**Affects:** [Workspace agents](/d/slo-agents?${__url_time_range})\n\n**Logs:** [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28servertailnet%7Ctailnetclient%7Cpgcoord%7Ccoord%7Cderp%7Cderpmesh%7Cnet.tailnet%7Cnet.wgengine%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors only](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28servertailnet%7Ctailnetclient%7Cpgcoord%7Ccoord%7Cderp%7Cderpmesh%7Cnet.tailnet%7Cnet.wgengine%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n\n**Deep dives:** [DERP](/d/derp?${__url_time_range})\n\n### What failure looks like\n- Share of peers via DERP climbing: direct UDP blocked (firewall, corporate network).\n- Drops by reason 'unknown dest': peers churning faster than the mesh converges.\n- Remote clients zero on a multi-replica deploy: DERP mesh not formed, check relay URL and replica rows.\n- Terminal / apps slow but API fine: ServerTailnet or the proxy path, not coderd request handling.\n",
+        "content": "### What you are looking at\nWireGuard coordination, coderd's own ServerTailnet used to proxy apps/terminal/SSH, and the embedded DERP relay with replica mesh.\n\nCan agents and clients reach each other, directly or through DERP, and is coordination keeping up?\n\nSLO target **99.5%**.\n\n\n### Next step\n- Pubsub and Postgres, since pgcoord updates travel through both.\n- Workspace proxies, which run their own DERP.\n- Agents for per-workspace connection state.\n\n**Depends on:** [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range})\n\n**Affects:** [Workspace agents](/d/slo-agents?${__url_time_range})\n\n**Logs:** [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28servertailnet%7Ctailnetclient%7Cpgcoord%7Ccoord%7Cderp%7Cderpmesh%7Cnet.tailnet%7Cnet.wgengine%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors only](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28servertailnet%7Ctailnetclient%7Cpgcoord%7Ccoord%7Cderp%7Cderpmesh%7Cnet.tailnet%7Cnet.wgengine%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n\n**Deep dives:** [DERP](/d/derp?${__url_time_range})\n\n### What failure looks like\n- Share of peers via DERP climbing: direct UDP blocked (firewall, corporate network).\n- Drops by reason 'unknown dest': peers churning faster than the mesh converges.\n- Remote clients zero on a multi-replica deploy: DERP mesh not formed, check relay URL and replica rows.\n- Terminal / apps slow but API fine: ServerTailnet or the proxy path, not coderd request handling.\n",
         "mode": "markdown"
       },
       "title": "Guide",

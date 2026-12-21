@@ -43,6 +43,15 @@ type SLI struct {
 	Bad       string   `json:"bad"`
 	Total     string   `json:"total"`
 	Histogram string   `json:"histogram"`
+	// Gauge is an alternative to Histogram for apdex: a gauge with one series per thing measured
+	// (for example per agent). The score is the share of series at or under T, with series up to
+	// the tolerating threshold counting half.
+	Gauge string `json:"gauge"`
+	// Native marks a histogram that Coder also exposes as a Prometheus native histogram. With
+	// `global.telemetry.metrics.native_histograms` on, Prometheus stores no `_bucket` series for
+	// it, so the apdex is computed with histogram_fraction(); otherwise the classic buckets are
+	// used. The choice is made by Helm at render time.
+	Native bool `json:"native"`
 	Selector  string   `json:"selector"`
 	T         *float64 `json:"t"`
 	// Tolerating overrides the default 4*T tolerating threshold. It must be a real histogram
@@ -275,7 +284,7 @@ func (c *Catalog) validate() error {
 			case "errors":
 				missing = l.Bad == "" || l.Total == ""
 			case "apdex":
-				missing = l.Histogram == "" || l.T == nil
+				missing = (l.Histogram == "" && l.Gauge == "") || l.T == nil
 			case "saturation":
 				missing = l.Used == "" || l.Limit == ""
 			case "extra":
@@ -308,6 +317,7 @@ var placeholder = regexp.MustCompile(`@([a-z]+)@`)
 
 func (g *Gen) expand(s string) (string, error) {
 	var err error
+	s = g.protect(s) // raw Helm actions written in the catalog, e.g. an if/else on a chart value
 	out := placeholder.ReplaceAllStringFunc(s, func(m string) string {
 		sel, ok := g.Catalog.Defaults.Selectors[m[1:len(m)-1]]
 		if !ok {
@@ -369,11 +379,27 @@ func (g *Gen) Expr(l SLI) (string, error) {
 		if l.Tolerating != nil {
 			tol = *l.Tolerating
 		}
+		if l.Gauge != "" {
+			// count() of an empty vector is no data, so each side gets an `or vector(0)`.
+			c := func(v float64) string {
+				return fmt.Sprintf("(count(%s{%s} <= %s) or vector(0))", l.Gauge, strings.TrimSuffix(sel, ", "), le(v))
+			}
+			return fmt.Sprintf("(%s + %s) / 2 / count(%s{%s})", c(t), c(tol), l.Gauge, strings.TrimSuffix(sel, ", ")), nil
+		}
 		b := func(v float64) string {
 			return fmt.Sprintf(`sum(rate(%s_bucket{%sle=~"%s"}[$__rate_interval]))`, l.Histogram, sel, leRe(v))
 		}
 		cnt := fmt.Sprintf(`sum(rate(%s_count{%s}[$__rate_interval]))`, l.Histogram, strings.TrimSuffix(sel, ", "))
-		return fmt.Sprintf("(%s + %s) / 2 / %s", b(t), b(tol), cnt), nil
+		classic := fmt.Sprintf("(%s + %s) / 2 / %s", b(t), b(tol), cnt)
+		if !l.Native {
+			return classic, nil
+		}
+		nat := func(v float64) string {
+			return fmt.Sprintf("histogram_fraction(0, %s, sum(rate(%s{%s}[$__rate_interval])))", le(v), l.Histogram, strings.TrimSuffix(sel, ", "))
+		}
+		return g.protect("{{ if .Values.global.telemetry.metrics.native_histograms }}") +
+			fmt.Sprintf("(%s + %s) / 2", nat(t), nat(tol)) +
+			g.protect("{{ else }}") + classic + g.protect("{{ end }}"), nil
 	case "saturation":
 		used, err := g.expand(l.Used)
 		if err != nil {

@@ -265,7 +265,7 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "SLO target 99.5%. Coder creates one series per workspace build, starting at 1, so rate() and increase() read 0; this compares with one interval ago instead. No selector on purpose: built-in provisioners report from coderd, external ones from their own pods. Failures are mostly user template errors. Consider excluding by template once we know which are noisy.",
+      "description": "SLO target 99.5%. Counted from the provisioner daemons' build timing histogram, which has status, template and transition and is reported by every daemon. New series start at 1, so rate() and increase() miss the first build; this compares with one interval ago instead. (coderd_workspace_builds_total is not used: it has one series per build and shows almost nothing here.) No selector on purpose: built-in provisioners report from coderd, external ones from their own pods. Failures are mostly user template errors. Consider excluding by template once we know which are noisy.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -356,7 +356,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "1 - ((sum((((coderd_workspace_builds_total{status=\"failed\"} - coderd_workspace_builds_total{status=\"failed\"} offset $__interval) >= 0) or coderd_workspace_builds_total{status=\"failed\"}))) or (sum((((coderd_workspace_builds_total - coderd_workspace_builds_total offset $__interval) >= 0) or coderd_workspace_builds_total))) * 0) / (sum((((coderd_workspace_builds_total - coderd_workspace_builds_total offset $__interval) >= 0) or coderd_workspace_builds_total)))",
+          "expr": "1 - ((sum((((coderd_provisionerd_workspace_build_timings_seconds_count{status=\"failed\"} - coderd_provisionerd_workspace_build_timings_seconds_count{status=\"failed\"} offset $__interval) >= 0) or coderd_provisionerd_workspace_build_timings_seconds_count{status=\"failed\"}))) or (sum((((coderd_provisionerd_workspace_build_timings_seconds_count - coderd_provisionerd_workspace_build_timings_seconds_count offset $__interval) >= 0) or coderd_provisionerd_workspace_build_timings_seconds_count))) * 0) / (sum((((coderd_provisionerd_workspace_build_timings_seconds_count - coderd_provisionerd_workspace_build_timings_seconds_count offset $__interval) >= 0) or coderd_provisionerd_workspace_build_timings_seconds_count)))",
           "legendFormat": "actual",
           "range": true,
           "refId": "A"
@@ -380,7 +380,7 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "SLO target 99.5%. T=30s is a guess for 'a build should start promptly'. Verify bucket boundaries; apdex needs buckets at 30 and 120.",
+      "description": "SLO target 99.5%. T=30s is a guess for 'a build should start promptly'. Coder reports this as a native histogram, so with native_histograms on there are no _bucket series and the score comes from histogram_fraction().",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -471,7 +471,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "(sum(rate(coderd_provisioner_job_queue_wait_seconds_bucket{ {{ include "coderd-selector" . }}, le=~\"30|30.0\"}[$__rate_interval])) + sum(rate(coderd_provisioner_job_queue_wait_seconds_bucket{ {{ include "coderd-selector" . }}, le=~\"120|120.0\"}[$__rate_interval]))) / 2 / sum(rate(coderd_provisioner_job_queue_wait_seconds_count{ {{ include "coderd-selector" . }} }[$__rate_interval]))",
+          "expr": "{{ if .Values.global.telemetry.metrics.native_histograms }}(histogram_fraction(0, 30, sum(rate(coderd_provisioner_job_queue_wait_seconds{}[$__rate_interval]))) + histogram_fraction(0, 120, sum(rate(coderd_provisioner_job_queue_wait_seconds{}[$__rate_interval])))) / 2{{ else }}(sum(rate(coderd_provisioner_job_queue_wait_seconds_bucket{le=~\"30|30.0\"}[$__rate_interval])) + sum(rate(coderd_provisioner_job_queue_wait_seconds_bucket{le=~\"120|120.0\"}[$__rate_interval]))) / 2 / sum(rate(coderd_provisioner_job_queue_wait_seconds_count{}[$__rate_interval])){{ end }}",
           "legendFormat": "actual",
           "range": true,
           "refId": "A"
@@ -789,7 +789,7 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "",
+      "description": "Slow builds are usually one template (a big image pull, a slow cloud API), not the platform. Prebuilds are included.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -812,7 +812,8 @@
                 "value": null
               }
             ]
-          }
+          },
+          "unit": "s"
         },
         "overrides": []
       },
@@ -843,13 +844,13 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (status) ((((coderd_workspace_builds_total - coderd_workspace_builds_total offset $__interval) >= 0) or coderd_workspace_builds_total))",
-          "legendFormat": "{{`{{status}}`}}",
+          "expr": "topk(10, {{ if .Values.global.telemetry.metrics.native_histograms }}histogram_quantile(0.95, sum by (template_name) (rate(coderd_template_workspace_build_duration_seconds[$__rate_interval]))){{ else }}histogram_quantile(0.95, sum by (le, template_name) (rate(coderd_template_workspace_build_duration_seconds_bucket[$__rate_interval]))){{ end }})",
+          "legendFormat": "{{`{{template_name}}`}}",
           "range": true,
           "refId": "A"
         }
       ],
-      "title": "Builds by outcome",
+      "title": "Build duration p95 by template (top 10)",
       "type": "timeseries"
     },
     {
@@ -857,7 +858,7 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "Failed deletes leave orphaned infrastructure; failed stops leave cost running.",
+      "description": "",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -911,13 +912,13 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (workspace_transition) ((((coderd_workspace_builds_total{status=\"failed\"} - coderd_workspace_builds_total{status=\"failed\"} offset $__interval) >= 0) or coderd_workspace_builds_total{status=\"failed\"}))",
-          "legendFormat": "{{`{{workspace_transition}}`}}",
+          "expr": "sum by (status) ((((coderd_provisionerd_workspace_build_timings_seconds_count - coderd_provisionerd_workspace_build_timings_seconds_count offset $__interval) >= 0) or coderd_provisionerd_workspace_build_timings_seconds_count))",
+          "legendFormat": "{{`{{status}}`}}",
           "range": true,
           "refId": "A"
         }
       ],
-      "title": "Failed builds by action (start/stop/delete)",
+      "title": "Builds by outcome",
       "type": "timeseries"
     },
     {
@@ -925,7 +926,7 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "One template failing means a template problem; every template failing means the platform.",
+      "description": "Failed deletes leave orphaned infrastructure; failed stops leave cost running.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -979,13 +980,13 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "topk(10, sum by (template_name) ((((coderd_workspace_builds_total{status=\"failed\"} - coderd_workspace_builds_total{status=\"failed\"} offset $__interval) >= 0) or coderd_workspace_builds_total{status=\"failed\"})) > 0)",
-          "legendFormat": "{{`{{template_name}}`}}",
+          "expr": "sum by (workspace_transition) ((((coderd_provisionerd_workspace_build_timings_seconds_count{status=\"failed\"} - coderd_provisionerd_workspace_build_timings_seconds_count{status=\"failed\"} offset $__interval) >= 0) or coderd_provisionerd_workspace_build_timings_seconds_count{status=\"failed\"}))",
+          "legendFormat": "{{`{{workspace_transition}}`}}",
           "range": true,
           "refId": "A"
         }
       ],
-      "title": "Failed builds by template (top 10)",
+      "title": "Failed builds by action (start/stop/delete)",
       "type": "timeseries"
     },
     {
@@ -993,7 +994,7 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "Someone iterating on a template produces bursts of failures. Tell them; it is not a platform incident.",
+      "description": "One template failing means a template problem; every template failing means the platform.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1047,13 +1048,13 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "topk(10, sum by (workspace_owner) ((((coderd_workspace_builds_total{status=\"failed\"} - coderd_workspace_builds_total{status=\"failed\"} offset $__interval) >= 0) or coderd_workspace_builds_total{status=\"failed\"})) > 0)",
-          "legendFormat": "{{`{{workspace_owner}}`}}",
+          "expr": "topk(10, sum by (template_name) ((((coderd_provisionerd_workspace_build_timings_seconds_count{status=\"failed\"} - coderd_provisionerd_workspace_build_timings_seconds_count{status=\"failed\"} offset $__interval) >= 0) or coderd_provisionerd_workspace_build_timings_seconds_count{status=\"failed\"})) > 0)",
+          "legendFormat": "{{`{{template_name}}`}}",
           "range": true,
           "refId": "A"
         }
       ],
-      "title": "Failed builds by owner (top 10)",
+      "title": "Failed builds by template (top 10)",
       "type": "timeseries"
     },
     {
@@ -1194,10 +1195,10 @@
     },
     {
       "datasource": {
-        "type": "grafana-testdata-datasource",
-        "uid": "testdata"
+        "type": "prometheus",
+        "uid": "prometheus"
       },
-      "description": "Wire-up: run external provisioners with --prometheus-enable and annotate the pods with prometheus.io/scrape=true.\n\nMOCK: synthetic data until the source is wired up. Real query:\ncount(up{job=~\".*coder-provisioner.*\"} == 1)",
+      "description": "Zero means external provisioners are not being scraped: run them with --prometheus-enable and annotate the pods with prometheus.io/scrape=true. Compare with the daemons-connected panel.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1247,22 +1248,17 @@
       },
       "targets": [
         {
-          "alias": "actual",
           "datasource": {
-            "type": "grafana-testdata-datasource",
-            "uid": "testdata"
+            "type": "prometheus",
+            "uid": "prometheus"
           },
-          "max": 1,
-          "min": 0,
-          "noise": 0.02,
-          "refId": "A",
-          "scenarioId": "random_walk",
-          "seriesCount": 1,
-          "spread": 0.1,
-          "startValue": 0.5
+          "expr": "count(up{job=~\".*coder-provisioner.*\"} == 1) or vector(0)",
+          "legendFormat": "actual",
+          "range": true,
+          "refId": "A"
         }
       ],
-      "title": "[MOCK] External provisioners reporting metrics",
+      "title": "External provisioners reporting metrics",
       "type": "timeseries"
     },
     {
@@ -1335,14 +1331,14 @@
     },
     {
       "gridPos": {
-        "h": 30,
+        "h": 29,
         "w": 8,
         "x": 16,
         "y": 7
       },
       "id": 19,
       "options": {
-        "content": "### What you are looking at\nTurns a workspace build request into infrastructure. Job queue lives in Postgres, wake-ups come through pubsub, work is done by terraform on a provisioner host.\n\nDo builds start promptly, finish successfully, and are there enough provisioners to do the work?\n\nSLO target **99.5%**.\n\n\nPanels marked **[MOCK]** show synthetic data; the source is not scraped yet.\n\n### Next step\n- Kubernetes for target infrastructure errors from terraform.\n- Pubsub if jobs sit pending with idle daemons.\n- Postgres if the queue query itself is slow.\n\n**Depends on:** [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range}), [Kubernetes (pods and nodes)](/d/slo-kubernetes?${__url_time_range})\n\n**Affects:** [Prebuilds](/d/slo-prebuilds?${__url_time_range})\n\n**Logs:** [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28provisionerd%7Cinmem-provisionerd%7Cext-provisionerd%7Cterraform%7Cexecutor%7Cacquirer%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors only](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28provisionerd%7Cinmem-provisionerd%7Cext-provisionerd%7Cterraform%7Cexecutor%7Cacquirer%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n\n**Deep dives:** [Coder Provisioners](/d/provisionerd?${__url_time_range}), [Coder Workspaces](/d/workspaces?${__url_time_range})\n\n**Runbook:** `runbooks/provisionerd.md`\n\n### What failure looks like\n- Queue wait climbing while daemons are saturated: add provisioners.\n- Queue wait climbing while daemons are idle: tag mismatch, jobs have no matching provisioner. Pending 30 minutes means the job reaper will fail them.\n- Failures spiking across many templates: terraform registry, cloud credentials, or the target cluster are broken.\n- Daemons drop to zero: external provisioner pods died or lost their key (see 'not authorized to dial coderd').\n",
+        "content": "### What you are looking at\nTurns a workspace build request into infrastructure. Job queue lives in Postgres, wake-ups come through pubsub, work is done by terraform on a provisioner host.\n\nDo builds start promptly, finish successfully, and are there enough provisioners to do the work?\n\nSLO target **99.5%**.\n\n\n### Next step\n- Kubernetes for target infrastructure errors from terraform.\n- Pubsub if jobs sit pending with idle daemons.\n- Postgres if the queue query itself is slow.\n\n**Depends on:** [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range}), [Kubernetes (pods and nodes)](/d/slo-kubernetes?${__url_time_range})\n\n**Affects:** [Prebuilds](/d/slo-prebuilds?${__url_time_range})\n\n**Logs:** [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28provisionerd%7Cinmem-provisionerd%7Cext-provisionerd%7Cterraform%7Cexecutor%7Cacquirer%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors only](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28provisionerd%7Cinmem-provisionerd%7Cext-provisionerd%7Cterraform%7Cexecutor%7Cacquirer%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n\n**Deep dives:** [Coder Provisioners](/d/provisionerd?${__url_time_range}), [Coder Workspaces](/d/workspaces?${__url_time_range})\n\n**Runbook:** `runbooks/provisionerd.md`\n\n### What failure looks like\n- Queue wait climbing while daemons are saturated: add provisioners.\n- Queue wait climbing while daemons are idle: tag mismatch, jobs have no matching provisioner. Pending 30 minutes means the job reaper will fail them.\n- Failures spiking across many templates: terraform registry, cloud credentials, or the target cluster are broken.\n- Daemons drop to zero: external provisioner pods died or lost their key (see 'not authorized to dial coderd').\n",
         "mode": "markdown"
       },
       "title": "Guide",

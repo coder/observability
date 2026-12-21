@@ -51,7 +51,7 @@ Left out on purpose: telemetry (outbound, non-fatal), dbcrypt (offline operation
 - **coderd exits on purpose** when pubsub is silent for 5 minutes ("pubsub Watchdog timed out"). Treat pubsub heartbeat loss as a page, not just process restarts.
 - **Gated metrics** need flags on coderd: `--prometheus-collect-agent-stats` (all `coderd_agentstats_*` and `agent_*`), `--prometheus-collect-db-metrics` (per-query DB metrics). Both are off by default and cardinality-heavy.
 - **External provisioners and wsproxy expose nothing** unless started with `--prometheus-enable`, and we do not scrape them yet.
-- **`coderd_agents_connection_latencies_seconds` is a gauge**, so it cannot feed a histogram apdex. The tailnet latency SLI is mocked until we pick a different shape.
+- **`coderd_agents_connection_latencies_seconds` is a gauge**, so it cannot feed a histogram apdex. The tailnet latency SLI uses an apdex `gauge` instead: the share of agents (preferred DERP path only) at or under T.
 - Prefer `coder_ai_gateway_*` over the legacy `coder_aibridged_*` aliases, which are scheduled for removal.
 
 ## Mock wire-up checklist

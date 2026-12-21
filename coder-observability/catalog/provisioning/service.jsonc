@@ -4,8 +4,9 @@
   "shortName": "Provisioning",
   "uid": "slo-provisioning",
   // Built-in provisioners run inside coderd (--provisioner-daemons). External ones
-  // (`coder provisioner start`) only expose metrics with --prometheus-enable, and
-  // today we do not scrape them, so their panels are mocked.
+  // (`coder provisioner start`) only expose metrics with --prometheus-enable and need the
+  // prometheus.io/scrape annotation. Build counts come from provisionerd's own timing
+  // histogram, which carries status, template and transition and exists on every daemon.
   "tier": "dependency",
   "description": "Turns a workspace build request into infrastructure. Job queue lives in Postgres, wake-ups come through pubsub, work is done by terraform on a provisioner host.",
 
@@ -24,18 +25,20 @@
       "id": "build-errors",
       "category": "errors",
       "title": "Workspace build success ratio",
-      "bad": "sum((((coderd_workspace_builds_total{status=\"failed\"} - coderd_workspace_builds_total{status=\"failed\"} offset $__interval) >= 0) or coderd_workspace_builds_total{status=\"failed\"}))",
-      "total": "sum((((coderd_workspace_builds_total - coderd_workspace_builds_total offset $__interval) >= 0) or coderd_workspace_builds_total))",
-      "note": "Coder creates one series per workspace build, starting at 1, so rate() and increase() read 0; this compares with one interval ago instead. No selector on purpose: built-in provisioners report from coderd, external ones from their own pods. Failures are mostly user template errors. Consider excluding by template once we know which are noisy."
+      "bad": "sum((((coderd_provisionerd_workspace_build_timings_seconds_count{status=\"failed\"} - coderd_provisionerd_workspace_build_timings_seconds_count{status=\"failed\"} offset $__interval) >= 0) or coderd_provisionerd_workspace_build_timings_seconds_count{status=\"failed\"}))",
+      "total": "sum((((coderd_provisionerd_workspace_build_timings_seconds_count - coderd_provisionerd_workspace_build_timings_seconds_count offset $__interval) >= 0) or coderd_provisionerd_workspace_build_timings_seconds_count))",
+      "note": "Counted from the provisioner daemons' build timing histogram, which has status, template and transition and is reported by every daemon. New series start at 1, so rate() and increase() miss the first build; this compares with one interval ago instead. (coderd_workspace_builds_total is not used: it has one series per build and shows almost nothing here.) No selector on purpose: built-in provisioners report from coderd, external ones from their own pods. Failures are mostly user template errors. Consider excluding by template once we know which are noisy."
     },
     {
       "id": "queue-wait-apdex",
       "category": "apdex",
       "title": "Job queue wait apdex",
       "histogram": "coderd_provisioner_job_queue_wait_seconds",
-      "selector": "@coderd@",
+      "selector": "",
+      "native": true,
       "t": 30,
-      "note": "T=30s is a guess for 'a build should start promptly'. Verify bucket boundaries; apdex needs buckets at 30 and 120."
+      "tolerating": 120,
+      "note": "T=30s is a guess for 'a build should start promptly'. Coder reports this as a native histogram, so with native_histograms on there are no _bucket series and the score comes from histogram_fraction()."
     },
     {
       "id": "daemon-busy",
@@ -57,23 +60,32 @@
       "title": "Job duration p95 by status",
       "query": "histogram_quantile(0.95, sum by (le, status) (rate(coderd_provisionerd_job_timings_seconds_bucket[$__rate_interval])))"
     },
+    {
+      "id": "build-duration-by-template",
+      "category": "extra",
+      "title": "Build duration p95 by template (top 10)",
+      "legend": "{{template_name}}",
+      "unit": "s",
+      "query": "topk(10, {{ if .Values.global.telemetry.metrics.native_histograms }}histogram_quantile(0.95, sum by (template_name) (rate(coderd_template_workspace_build_duration_seconds[$__rate_interval]))){{ else }}histogram_quantile(0.95, sum by (le, template_name) (rate(coderd_template_workspace_build_duration_seconds_bucket[$__rate_interval]))){{ end }})",
+      "note": "Slow builds are usually one template (a big image pull, a slow cloud API), not the platform. Prebuilds are included."
+    },
     // Workspaces are created by provisioners, not monitored one by one: a large fleet makes
     // per-workspace series wasteful. These panels aggregate by what a person can act on.
     // The people iterating on a template cause most failures, so they are the audience for
-    // the by-template and by-owner views, not the platform on-call.
+    // the by-template views, not the platform on-call.
     {
       "id": "builds-by-status",
       "category": "extra",
       "title": "Builds by outcome",
       "legend": "{{status}}",
-      "query": "sum by (status) ((((coderd_workspace_builds_total - coderd_workspace_builds_total offset $__interval) >= 0) or coderd_workspace_builds_total))"
+      "query": "sum by (status) ((((coderd_provisionerd_workspace_build_timings_seconds_count - coderd_provisionerd_workspace_build_timings_seconds_count offset $__interval) >= 0) or coderd_provisionerd_workspace_build_timings_seconds_count))"
     },
     {
       "id": "failed-by-transition",
       "category": "extra",
       "title": "Failed builds by action (start/stop/delete)",
       "legend": "{{workspace_transition}}",
-      "query": "sum by (workspace_transition) ((((coderd_workspace_builds_total{status=\"failed\"} - coderd_workspace_builds_total{status=\"failed\"} offset $__interval) >= 0) or coderd_workspace_builds_total{status=\"failed\"}))",
+      "query": "sum by (workspace_transition) ((((coderd_provisionerd_workspace_build_timings_seconds_count{status=\"failed\"} - coderd_provisionerd_workspace_build_timings_seconds_count{status=\"failed\"} offset $__interval) >= 0) or coderd_provisionerd_workspace_build_timings_seconds_count{status=\"failed\"}))",
       "note": "Failed deletes leave orphaned infrastructure; failed stops leave cost running."
     },
     {
@@ -81,16 +93,8 @@
       "category": "extra",
       "title": "Failed builds by template (top 10)",
       "legend": "{{template_name}}",
-      "query": "topk(10, sum by (template_name) ((((coderd_workspace_builds_total{status=\"failed\"} - coderd_workspace_builds_total{status=\"failed\"} offset $__interval) >= 0) or coderd_workspace_builds_total{status=\"failed\"})) > 0)",
+      "query": "topk(10, sum by (template_name) ((((coderd_provisionerd_workspace_build_timings_seconds_count{status=\"failed\"} - coderd_provisionerd_workspace_build_timings_seconds_count{status=\"failed\"} offset $__interval) >= 0) or coderd_provisionerd_workspace_build_timings_seconds_count{status=\"failed\"})) > 0)",
       "note": "One template failing means a template problem; every template failing means the platform."
-    },
-    {
-      "id": "failed-by-owner",
-      "category": "extra",
-      "title": "Failed builds by owner (top 10)",
-      "legend": "{{workspace_owner}}",
-      "query": "topk(10, sum by (workspace_owner) ((((coderd_workspace_builds_total{status=\"failed\"} - coderd_workspace_builds_total{status=\"failed\"} offset $__interval) >= 0) or coderd_workspace_builds_total{status=\"failed\"})) > 0)",
-      "note": "Someone iterating on a template produces bursts of failures. Tell them; it is not a platform incident."
     },
     {
       "id": "failed-jobs-by-provisioner",
@@ -110,10 +114,9 @@
     {
       "id": "external-daemons",
       "category": "extra",
-      "mock": true,
       "title": "External provisioners reporting metrics",
-      "query": "count(up{job=~\".*coder-provisioner.*\"} == 1)",
-      "note": "Wire-up: run external provisioners with --prometheus-enable and annotate the pods with prometheus.io/scrape=true."
+      "query": "count(up{job=~\".*coder-provisioner.*\"} == 1) or vector(0)",
+      "note": "Zero means external provisioners are not being scraped: run them with --prometheus-enable and annotate the pods with prometheus.io/scrape=true. Compare with the daemons-connected panel."
     },
     // CloudWatch via the cloudwatch-exporter; empty when the account has no NAT gateway.
     {

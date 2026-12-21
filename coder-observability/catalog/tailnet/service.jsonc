@@ -29,12 +29,11 @@
     {
       "id": "agent-latency-apdex",
       "category": "apdex",
-      "mock": true,
       "title": "Agent connection latency apdex",
-      "histogram": "coderd_agents_connection_latencies_seconds",
-      "selector": "@coderd@",
+      "gauge": "coderd_agents_connection_latencies_seconds",
+      "selector": "@coderd@, preferred=\"true\"",
       "t": 0.1,
-      "note": "coderd_agents_connection_latencies_seconds is a GAUGE, not a histogram. Needs a different SLI shape (share of agents under T). Mocked until we decide."
+      "note": "The metric is a gauge with one series per agent (latency to its preferred DERP region), so this is the share of agents at or under 100ms, with agents under 400ms counting half. Only the preferred path is counted; the other regions are probes, not the agent's actual connection."
     },
     {
       "id": "derp-clients",
