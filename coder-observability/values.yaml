@@ -144,6 +144,10 @@ global:
     exporter:
       enabled: true
       image: "quay.io/prometheuscommunity/postgres-exporter"
+      # global.postgres.exporter.selector -- series selector for the postgres_exporter metrics (pg_up, pg_stat_activity_count, ...)
+      # on the SLO dashboards. Empty means the namespace this chart is released into, where the bundled exporter runs.
+      # Set it when you scrape your own exporter elsewhere, e.g. 'namespace=`monitoring`'. Use backticks for quotes.
+      selector: ""
 
     # volumes and volumeMounts for SSL certificates
     volumes: []

@@ -413,7 +413,7 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "Warn at 70%, critical at 85%. Same shape as the existing postgres connections alert.",
+      "description": "Warn at 70%, critical at 85%. numbackends counts every connection. pg_stat_activity_count only counts sessions the exporter's role may see, which on RDS (no pg_monitor) was 2 of about 52. The existing connections alert still uses pg_stat_activity_count.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -537,7 +537,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "(sum(pg_stat_activity_count{namespace=`{{ .Release.Namespace }}`})) / (max(pg_settings_max_connections{namespace=`{{ .Release.Namespace }}`}))",
+          "expr": "(sum(pg_stat_database_numbackends{ {{ include "postgres-selector" . }} })) / (max(pg_settings_max_connections{ {{ include "postgres-selector" . }} }))",
           "legendFormat": "actual",
           "range": true,
           "refId": "A"
@@ -659,7 +659,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "min(pg_up{namespace=`{{ .Release.Namespace }}`})",
+          "expr": "min(pg_up{ {{ include "postgres-selector" . }} })",
           "legendFormat": "actual",
           "range": true,
           "refId": "A"
@@ -683,7 +683,7 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "",
+      "description": "Reads 0 when nothing retried. Without the `or ... * 0` the numerator has no series at all and the panel shows no data.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -737,7 +737,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(rate(coderd_db_tx_executions_count{ {{ include "coderd-selector" . }}, retries!=\"0\"}[$__rate_interval])) / sum(rate(coderd_db_tx_executions_count{ {{ include "coderd-selector" . }} }[$__rate_interval]))",
+          "expr": "(sum(rate(coderd_db_tx_executions_count{ {{ include "coderd-selector" . }}, retries!=\"0\"}[$__rate_interval])) or sum(rate(coderd_db_tx_executions_count{ {{ include "coderd-selector" . }} }[$__rate_interval])) * 0) / sum(rate(coderd_db_tx_executions_count{ {{ include "coderd-selector" . }} }[$__rate_interval]))",
           "legendFormat": "actual",
           "range": true,
           "refId": "A"

@@ -58,8 +58,8 @@
     "coderd": "{{ include \"coderd-selector\" . }}",
     "provisionerd": "{{ include \"provisionerd-selector\" . }}",
     "workspaces": "{{ include \"workspaces-selector\" . }}",
-    // postgres_exporter and the alerts in _prometheus-alerts.tpl scope by release namespace.
-    "postgres": "namespace=`{{ .Release.Namespace }}`"
+    // postgres_exporter: the release namespace unless global.postgres.exporter.selector says otherwise.
+    "postgres": "{{ include \"postgres-selector\" . }}"
   },
 
   "links": {

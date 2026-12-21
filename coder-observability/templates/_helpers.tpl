@@ -110,6 +110,8 @@ https://github.com/coder/observability/blob/main/coder-observability/runbooks/{{
 
 {{- define "coderd-selector" -}} {{- printf "%s, namespace=`%s`" .Values.global.coder.coderdSelector .Values.global.coder.controlPlaneNamespace -}} {{- end }}
 {{- define "provisionerd-selector" -}} {{- printf "%s, namespace=`%s`" .Values.global.coder.provisionerdSelector .Values.global.coder.externalProvisionersNamespace -}} {{- end }}
+{{- /* Selector for the postgres_exporter series: its own `selector`, else the release namespace where the bundled exporter runs. */ -}}
+{{- define "postgres-selector" -}} {{- default (printf "namespace=`%s`" .Release.Namespace) .Values.global.postgres.exporter.selector -}} {{- end }}
 {{- define "workspaces-selector" -}} {{- .Values.global.coder.workspacesSelector -}} {{- end }}
 {{- define "non-workspace-selector" -}} {{- printf "namespace=~`(%s|%s)`" (include "control-plane-namespace" .) (include "external-provisioners-namespace" .) -}} {{- end }}
 {{- define "control-plane-namespace" -}} {{- .Values.global.coder.controlPlaneNamespace -}} {{- end }}
