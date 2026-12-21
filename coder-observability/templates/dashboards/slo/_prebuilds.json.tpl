@@ -874,14 +874,14 @@
     },
     {
       "gridPos": {
-        "h": 26,
+        "h": 20,
         "w": 8,
         "x": 16,
         "y": 7
       },
       "id": 11,
       "options": {
-        "content": "### Next step\n- Provisioning for build failures.\n- Prebuilds dashboard for per-preset detail.\n\n**Depends on:** [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range}), [Provisioning (provisionerd + terraform)](/d/slo-provisioning?${__url_time_range})\n\n**Logs:** [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28prebuilds%7Cprebuilds_metrics_collector%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors only](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28prebuilds%7Cprebuilds_metrics_collector%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n\n**Deep dives:** [Coder Prebuilds](/d/cej6jysyme22oa?${__url_time_range})\n\n### What failure looks like\n- Depletion high, create failures high: builds are failing. Go to Provisioning.\n- Depletion high, no failures: claim rate exceeds refill rate; raise desired count.\n- Hard-limited presets: the preset keeps failing validation or builds; the reconciler stopped retrying.\n",
+        "content": "### What you are looking at\nKeeps a pool of ready workspaces so claims are fast. A failing pool turns every claim into a slow normal build.\n\nIs the pool at its desired size, and do claims return quickly?\n\nSLO target **99.5%**.\n\n\n### Next step\n- Provisioning for build failures.\n- Prebuilds dashboard for per-preset detail.\n\n**Depends on:** [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range}), [Provisioning (provisionerd + terraform)](/d/slo-provisioning?${__url_time_range})\n\n**Logs:** [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28prebuilds%7Cprebuilds_metrics_collector%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors only](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28prebuilds%7Cprebuilds_metrics_collector%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n\n**Deep dives:** [Coder Prebuilds](/d/cej6jysyme22oa?${__url_time_range})\n\n### What failure looks like\n- Depletion high, create failures high: builds are failing. Go to Provisioning.\n- Depletion high, no failures: claim rate exceeds refill rate; raise desired count.\n- Hard-limited presets: the preset keeps failing validation or builds; the reconciler stopped retrying.\n",
         "mode": "markdown"
       },
       "title": "Guide",
@@ -931,34 +931,6 @@
       ],
       "title": "Logs: prebuilds, prebuilds_metrics_collector",
       "type": "logs"
-    },
-    {
-      "collapsed": false,
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 44
-      },
-      "id": 14,
-      "panels": [],
-      "title": "About this service",
-      "type": "row"
-    },
-    {
-      "gridPos": {
-        "h": 6,
-        "w": 24,
-        "x": 0,
-        "y": 45
-      },
-      "id": 15,
-      "options": {
-        "content": "Keeps a pool of ready workspaces so claims are fast. A failing pool turns every claim into a slow normal build.\n\nIs the pool at its desired size, and do claims return quickly?\n\nSLO target **99.5%**.\n\n",
-        "mode": "markdown"
-      },
-      "title": "What you are looking at",
-      "type": "text"
     }
   ],
   "refresh": "{{- include "dashboard-refresh" . -}}",

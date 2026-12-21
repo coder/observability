@@ -1356,14 +1356,14 @@
     },
     {
       "gridPos": {
-        "h": 42,
+        "h": 31,
         "w": 8,
         "x": 16,
         "y": 7
       },
       "id": 17,
       "options": {
-        "content": "### Next step\n- Postgres is the first suspect for slow or failing requests.\n- Pubsub for 'works on one replica, not another' symptoms.\n- Logs below, filtered to level=error.\n\n**Depends on:** [PostgreSQL](/d/slo-postgres?${__url_time_range}), [Pubsub (embedded NATS / Postgres)](/d/slo-pubsub?${__url_time_range}), [Auth: OIDC and external auth](/d/slo-auth?${__url_time_range}), [Kubernetes (pods and nodes)](/d/slo-kubernetes?${__url_time_range})\n\n**Affects:** [Provisioning (provisionerd + terraform)](/d/slo-provisioning?${__url_time_range}), [Workspace proxies](/d/slo-wsproxy?${__url_time_range}), [Tailnet, coordinator and DERP](/d/slo-tailnet?${__url_time_range}), [Workspace agents](/d/slo-agents?${__url_time_range}), [Notifications](/d/slo-notifications?${__url_time_range}), [Prebuilds](/d/slo-prebuilds?${__url_time_range}), [AI Gateway and Coder Agents](/d/slo-ai?${__url_time_range}), [Licensing and entitlements](/d/slo-licensing?${__url_time_range})\n\n**Logs:** [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28coderd%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors only](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28coderd%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n\n**Deep dives:** [Coder Control Plane](/d/coderd?${__url_time_range}), [Coder Status](/d/coder-status?${__url_time_range})\n\n**Runbook:** `runbooks/coderd.md`\n\n### What failure looks like\n- 5xx climbing while latency is flat: a dependency is failing hard. Check the dependency tiles above.\n- Latency climbing with CPU flat: waiting on Postgres or pubsub, not on coderd itself.\n- CPU or memory near limit: too few replicas, or one hot path (see concurrent requests by path).\n- Restarts after 'pubsub Watchdog timed out': pubsub is broken; coderd exits on purpose.\n",
+        "content": "### What you are looking at\nAPI, web UI, workspace app proxy, and the background loops (job reaper, autobuild, dbpurge, notifications, prebuilds, key rotation). Stateless; replicas coordinate only through Postgres and pubsub.\n\nIs the API answering correctly (errors) and quickly (apdex), and are the pods running out of room (saturation)?\n\nSLO target **99.5%**.\n\n\n### Next step\n- Postgres is the first suspect for slow or failing requests.\n- Pubsub for 'works on one replica, not another' symptoms.\n- Logs below, filtered to level=error.\n\n**Depends on:** [PostgreSQL](/d/slo-postgres?${__url_time_range}), [Pubsub (embedded NATS / Postgres)](/d/slo-pubsub?${__url_time_range}), [Auth: OIDC and external auth](/d/slo-auth?${__url_time_range}), [Kubernetes (pods and nodes)](/d/slo-kubernetes?${__url_time_range})\n\n**Affects:** [Provisioning (provisionerd + terraform)](/d/slo-provisioning?${__url_time_range}), [Workspace proxies](/d/slo-wsproxy?${__url_time_range}), [Tailnet, coordinator and DERP](/d/slo-tailnet?${__url_time_range}), [Workspace agents](/d/slo-agents?${__url_time_range}), [Notifications](/d/slo-notifications?${__url_time_range}), [Prebuilds](/d/slo-prebuilds?${__url_time_range}), [AI Gateway and Coder Agents](/d/slo-ai?${__url_time_range}), [Licensing and entitlements](/d/slo-licensing?${__url_time_range})\n\n**Logs:** [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28coderd%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors only](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28coderd%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n\n**Deep dives:** [Coder Control Plane](/d/coderd?${__url_time_range}), [Coder Status](/d/coder-status?${__url_time_range})\n\n**Runbook:** `runbooks/coderd.md`\n\n### What failure looks like\n- 5xx climbing while latency is flat: a dependency is failing hard. Check the dependency tiles above.\n- Latency climbing with CPU flat: waiting on Postgres or pubsub, not on coderd itself.\n- CPU or memory near limit: too few replicas, or one hot path (see concurrent requests by path).\n- Restarts after 'pubsub Watchdog timed out': pubsub is broken; coderd exits on purpose.\n",
         "mode": "markdown"
       },
       "title": "Guide",
@@ -1413,34 +1413,6 @@
       ],
       "title": "Logs: coderd",
       "type": "logs"
-    },
-    {
-      "collapsed": false,
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 60
-      },
-      "id": 20,
-      "panels": [],
-      "title": "About this service",
-      "type": "row"
-    },
-    {
-      "gridPos": {
-        "h": 6,
-        "w": 24,
-        "x": 0,
-        "y": 61
-      },
-      "id": 21,
-      "options": {
-        "content": "API, web UI, workspace app proxy, and the background loops (job reaper, autobuild, dbpurge, notifications, prebuilds, key rotation). Stateless; replicas coordinate only through Postgres and pubsub.\n\nIs the API answering correctly (errors) and quickly (apdex), and are the pods running out of room (saturation)?\n\nSLO target **99.5%**.\n\n",
-        "mode": "markdown"
-      },
-      "title": "What you are looking at",
-      "type": "text"
     }
   ],
   "refresh": "{{- include "dashboard-refresh" . -}}",

@@ -664,7 +664,8 @@ func (g *Gen) link(name string) string {
 
 func (g *Gen) helpMarkdown(s *Service) string {
 	var b strings.Builder
-	// Mid-incident reading order: what to do, what it touches, what failure looks like, then background.
+	// Orientation first (what this is and its target), then what to do, what it touches and what failure looks like.
+	b.WriteString(g.aboutMarkdown(s))
 	b.WriteString("### Next step\n")
 	for _, n := range s.Help.Next {
 		b.WriteString("- " + n + "\n")
@@ -704,10 +705,10 @@ func (g *Gen) helpMarkdown(s *Service) string {
 	return b.String()
 }
 
-// aboutMarkdown is the background reading: what the service is, the SLO target and what is not covered.
-// It sits under the logs, full width, so it does not lengthen the Guide beside the charts.
+// aboutMarkdown opens the Guide: what the service is, the SLO target and what is not covered.
 func (g *Gen) aboutMarkdown(s *Service) string {
 	var b strings.Builder
+	b.WriteString("### What you are looking at\n")
 	fmt.Fprintf(&b, "%s\n\n%s\n\n", s.Description, s.Help.What)
 	fmt.Fprintf(&b, "SLO target **%s**.\n\n", pct(g.Catalog.Defaults.SLO.Target))
 	for _, k := range []string{"errors", "apdex", "saturation"} {
@@ -721,6 +722,7 @@ func (g *Gen) aboutMarkdown(s *Service) string {
 			break
 		}
 	}
+	b.WriteString("\n")
 	return b.String()
 }
 
@@ -814,16 +816,13 @@ func (g *Gen) Service(s *Service) (M, error) {
 		}
 		chartRows += h
 	}
-	rows := chartRows
-	if rows < 2*shortH {
-		rows = 2 * shortH
-	}
+	// The Guide is as tall as its text (up to guideMaxRows, then it scrolls inside the panel); it does not
+	// stretch down the whole chart column. The logs start below whichever column is longer.
+	const guideMaxRows = 32
 	guide := g.helpMarkdown(s)
-	if gr := guideRows(guide, 46); gr > rows {
-		rows = gr
-	}
-	panels = append(panels, g.text("Guide", guide, 16, y, 8, rows))
-	y += rows
+	guideH := min(max(guideRows(guide, 46), 2*shortH), guideMaxRows)
+	panels = append(panels, g.text("Guide", guide, 16, y, 8, guideH))
+	y += max(chartRows, guideH)
 
 	var vars []M
 	panels = append(panels, g.row("Logs", y))
@@ -858,10 +857,6 @@ func (g *Gen) Service(s *Service) (M, error) {
 		panels = append(panels, g.text("Logs", "No logs ship to Loki for this service yet. See docs/log-ingestion.md for how to bring them in, or use the provider's console.", 0, y, 24, 3))
 		y += 3
 	}
-	about := g.aboutMarkdown(s)
-	panels = append(panels, g.row("About this service", y))
-	y++
-	panels = append(panels, g.text("What you are looking at", about, 0, y, 24, guideRows(about, 140)))
 	var extra []M
 	if sel := logSelector(s); sel != "" {
 		extra = append(extra, M{"type": "link", "title": "Logs in Explore", "url": exploreURL(sel), "targetBlank": true, "icon": "doc"})

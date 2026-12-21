@@ -771,14 +771,14 @@
     },
     {
       "gridPos": {
-        "h": 24,
+        "h": 23,
         "w": 8,
         "x": 16,
         "y": 7
       },
       "id": 12,
       "options": {
-        "content": "### Next step\n- Tailnet for DERP health.\n- Kubernetes for the proxy's node and pod state.\n\n**Depends on:** [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range}), [Kubernetes (pods and nodes)](/d/slo-kubernetes?${__url_time_range})\n\n**Logs:** [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28net.workspace-proxy%7Cworkspaceapps%7Cproxy_token_provider%7Cproxyhealth%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors only](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28net.workspace-proxy%7Cworkspaceapps%7Cproxy_token_provider%7Cproxyhealth%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n\n### What failure looks like\n- Health check failing: proxy lost registration or cannot be reached from coderd.\n- Bandwidth near the node limit: terminal/app throughput is being throttled; scale out or move to a bigger instance.\n- Apps broken, API fine: proxy cannot reach agents, or wildcard DNS/TLS is wrong.\n- Registered but never selected: latency check from users to that region is bad.\n",
+        "content": "### What you are looking at\nRegional entry points for workspace apps, web terminal, SSH and DERP. Register with coderd; health-checked by coderd.\n\nAre the regional proxies registered and healthy, and do they have network and CPU headroom for the traffic they carry?\n\nSLO target **99.5%**.\n\n\nPanels marked **[MOCK]** show synthetic data; the source is not scraped yet.\n\n### Next step\n- Tailnet for DERP health.\n- Kubernetes for the proxy's node and pod state.\n\n**Depends on:** [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range}), [Kubernetes (pods and nodes)](/d/slo-kubernetes?${__url_time_range})\n\n**Logs:** [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28net.workspace-proxy%7Cworkspaceapps%7Cproxy_token_provider%7Cproxyhealth%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors only](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28net.workspace-proxy%7Cworkspaceapps%7Cproxy_token_provider%7Cproxyhealth%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n\n### What failure looks like\n- Health check failing: proxy lost registration or cannot be reached from coderd.\n- Bandwidth near the node limit: terminal/app throughput is being throttled; scale out or move to a bigger instance.\n- Apps broken, API fine: proxy cannot reach agents, or wildcard DNS/TLS is wrong.\n- Registered but never selected: latency check from users to that region is bad.\n",
         "mode": "markdown"
       },
       "title": "Guide",
@@ -828,34 +828,6 @@
       ],
       "title": "Logs: net.workspace-proxy, workspaceapps, proxy_token_provider, proxyhealth",
       "type": "logs"
-    },
-    {
-      "collapsed": false,
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 42
-      },
-      "id": 15,
-      "panels": [],
-      "title": "About this service",
-      "type": "row"
-    },
-    {
-      "gridPos": {
-        "h": 7,
-        "w": 24,
-        "x": 0,
-        "y": 43
-      },
-      "id": 16,
-      "options": {
-        "content": "Regional entry points for workspace apps, web terminal, SSH and DERP. Register with coderd; health-checked by coderd.\n\nAre the regional proxies registered and healthy, and do they have network and CPU headroom for the traffic they carry?\n\nSLO target **99.5%**.\n\n\nPanels marked **[MOCK]** show synthetic data; the source is not scraped yet.\n",
-        "mode": "markdown"
-      },
-      "title": "What you are looking at",
-      "type": "text"
     }
   ],
   "refresh": "{{- include "dashboard-refresh" . -}}",

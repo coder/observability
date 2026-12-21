@@ -1335,14 +1335,14 @@
     },
     {
       "gridPos": {
-        "h": 58,
+        "h": 30,
         "w": 8,
         "x": 16,
         "y": 7
       },
       "id": 19,
       "options": {
-        "content": "### Next step\n- Kubernetes for target infrastructure errors from terraform.\n- Pubsub if jobs sit pending with idle daemons.\n- Postgres if the queue query itself is slow.\n\n**Depends on:** [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range}), [Kubernetes (pods and nodes)](/d/slo-kubernetes?${__url_time_range})\n\n**Affects:** [Prebuilds](/d/slo-prebuilds?${__url_time_range})\n\n**Logs:** [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28provisionerd%7Cinmem-provisionerd%7Cext-provisionerd%7Cterraform%7Cexecutor%7Cacquirer%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors only](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28provisionerd%7Cinmem-provisionerd%7Cext-provisionerd%7Cterraform%7Cexecutor%7Cacquirer%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n\n**Deep dives:** [Coder Provisioners](/d/provisionerd?${__url_time_range}), [Coder Workspaces](/d/workspaces?${__url_time_range})\n\n**Runbook:** `runbooks/provisionerd.md`\n\n### What failure looks like\n- Queue wait climbing while daemons are saturated: add provisioners.\n- Queue wait climbing while daemons are idle: tag mismatch, jobs have no matching provisioner. Pending 30 minutes means the job reaper will fail them.\n- Failures spiking across many templates: terraform registry, cloud credentials, or the target cluster are broken.\n- Daemons drop to zero: external provisioner pods died or lost their key (see 'not authorized to dial coderd').\n",
+        "content": "### What you are looking at\nTurns a workspace build request into infrastructure. Job queue lives in Postgres, wake-ups come through pubsub, work is done by terraform on a provisioner host.\n\nDo builds start promptly, finish successfully, and are there enough provisioners to do the work?\n\nSLO target **99.5%**.\n\n\nPanels marked **[MOCK]** show synthetic data; the source is not scraped yet.\n\n### Next step\n- Kubernetes for target infrastructure errors from terraform.\n- Pubsub if jobs sit pending with idle daemons.\n- Postgres if the queue query itself is slow.\n\n**Depends on:** [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range}), [Kubernetes (pods and nodes)](/d/slo-kubernetes?${__url_time_range})\n\n**Affects:** [Prebuilds](/d/slo-prebuilds?${__url_time_range})\n\n**Logs:** [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28provisionerd%7Cinmem-provisionerd%7Cext-provisionerd%7Cterraform%7Cexecutor%7Cacquirer%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors only](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28provisionerd%7Cinmem-provisionerd%7Cext-provisionerd%7Cterraform%7Cexecutor%7Cacquirer%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n\n**Deep dives:** [Coder Provisioners](/d/provisionerd?${__url_time_range}), [Coder Workspaces](/d/workspaces?${__url_time_range})\n\n**Runbook:** `runbooks/provisionerd.md`\n\n### What failure looks like\n- Queue wait climbing while daemons are saturated: add provisioners.\n- Queue wait climbing while daemons are idle: tag mismatch, jobs have no matching provisioner. Pending 30 minutes means the job reaper will fail them.\n- Failures spiking across many templates: terraform registry, cloud credentials, or the target cluster are broken.\n- Daemons drop to zero: external provisioner pods died or lost their key (see 'not authorized to dial coderd').\n",
         "mode": "markdown"
       },
       "title": "Guide",
@@ -1392,34 +1392,6 @@
       ],
       "title": "Logs: provisionerd, inmem-provisionerd, ext-provisionerd, terraform, executor, acquirer",
       "type": "logs"
-    },
-    {
-      "collapsed": false,
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 76
-      },
-      "id": 22,
-      "panels": [],
-      "title": "About this service",
-      "type": "row"
-    },
-    {
-      "gridPos": {
-        "h": 7,
-        "w": 24,
-        "x": 0,
-        "y": 77
-      },
-      "id": 23,
-      "options": {
-        "content": "Turns a workspace build request into infrastructure. Job queue lives in Postgres, wake-ups come through pubsub, work is done by terraform on a provisioner host.\n\nDo builds start promptly, finish successfully, and are there enough provisioners to do the work?\n\nSLO target **99.5%**.\n\n\nPanels marked **[MOCK]** show synthetic data; the source is not scraped yet.\n",
-        "mode": "markdown"
-      },
-      "title": "What you are looking at",
-      "type": "text"
     }
   ],
   "refresh": "{{- include "dashboard-refresh" . -}}",

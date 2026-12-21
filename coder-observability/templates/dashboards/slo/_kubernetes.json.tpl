@@ -2074,14 +2074,14 @@
     },
     {
       "gridPos": {
-        "h": 80,
+        "h": 24,
         "w": 8,
         "x": 16,
         "y": 3
       },
       "id": 21,
       "options": {
-        "content": "### Next step\n- Provisioning if workspace pods fail to start.\n\n**Affects:** [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range}), [Provisioning (provisionerd + terraform)](/d/slo-provisioning?${__url_time_range}), [Workspace proxies](/d/slo-wsproxy?${__url_time_range}), [Workspace agents](/d/slo-agents?${__url_time_range})\n\n**Logs:** [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Bsource%3D%5C%22kubernetes-events%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors only](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Bsource%3D%5C%22kubernetes-events%5C%22%7D+%7C%3D+%5C%22type%3DWarning%5C%22%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n\n**Deep dives:** [Node Exporter Full](/d/rYdddlPWk?${__url_time_range})\n\n### What failure looks like\n- Restarts or OOMKilled on coderd: limits too low, or a memory leak.\n- Throttling high with CPU under the limit on average: bursty load against a tight CPU limit.\n- Nodes near full: pods will go Pending and builds will fail to schedule.\n- Workspace pods exceed started workspaces and stay there: orphaned pods. List the pods in the workspaces namespace and compare with the workspaces list; delete the leaked pods and file the build that leaked them.\n",
+        "content": "### What you are looking at\nWhere coderd, provisioners, proxies and workspaces actually run.\n\nAre the pods running Coder healthy, and do the nodes have headroom?\n\nSLO target **99.5%**.\n\n- **apdex**: n/a. Pod and node health has no request latency.\n\n### Next step\n- Provisioning if workspace pods fail to start.\n\n**Affects:** [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range}), [Provisioning (provisionerd + terraform)](/d/slo-provisioning?${__url_time_range}), [Workspace proxies](/d/slo-wsproxy?${__url_time_range}), [Workspace agents](/d/slo-agents?${__url_time_range})\n\n**Logs:** [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Bsource%3D%5C%22kubernetes-events%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors only](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Bsource%3D%5C%22kubernetes-events%5C%22%7D+%7C%3D+%5C%22type%3DWarning%5C%22%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n\n**Deep dives:** [Node Exporter Full](/d/rYdddlPWk?${__url_time_range})\n\n### What failure looks like\n- Restarts or OOMKilled on coderd: limits too low, or a memory leak.\n- Throttling high with CPU under the limit on average: bursty load against a tight CPU limit.\n- Nodes near full: pods will go Pending and builds will fail to schedule.\n- Workspace pods exceed started workspaces and stay there: orphaned pods. List the pods in the workspaces namespace and compare with the workspaces list; delete the leaked pods and file the build that leaked them.\n",
         "mode": "markdown"
       },
       "title": "Guide",
@@ -2131,34 +2131,6 @@
       ],
       "title": "Logs: Kubernetes (pods and nodes)",
       "type": "logs"
-    },
-    {
-      "collapsed": false,
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 94
-      },
-      "id": 24,
-      "panels": [],
-      "title": "About this service",
-      "type": "row"
-    },
-    {
-      "gridPos": {
-        "h": 6,
-        "w": 24,
-        "x": 0,
-        "y": 95
-      },
-      "id": 25,
-      "options": {
-        "content": "Where coderd, provisioners, proxies and workspaces actually run.\n\nAre the pods running Coder healthy, and do the nodes have headroom?\n\nSLO target **99.5%**.\n\n- **apdex**: n/a. Pod and node health has no request latency.\n",
-        "mode": "markdown"
-      },
-      "title": "What you are looking at",
-      "type": "text"
     }
   ],
   "refresh": "{{- include "dashboard-refresh" . -}}",

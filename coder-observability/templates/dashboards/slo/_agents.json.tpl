@@ -936,14 +936,14 @@
     },
     {
       "gridPos": {
-        "h": 26,
+        "h": 24,
         "w": 8,
         "x": 16,
         "y": 7
       },
       "id": 13,
       "options": {
-        "content": "### Next step\n- Tailnet for connectivity.\n- Provisioning if first connection is slow only after builds.\n- Workspace Detail dashboard for one workspace.\n\n**Depends on:** [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range}), [Tailnet, coordinator and DERP](/d/slo-tailnet?${__url_time_range}), [Kubernetes (pods and nodes)](/d/slo-kubernetes?${__url_time_range})\n\n**Logs:** [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28yamux%7Cbatchstats%7Cworkspacestats%7Cmetadata_batcher%7Cworkspace_usage_tracker%7Cactivity_bump%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors only](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28yamux%7Cbatchstats%7Cworkspacestats%7Cmetadata_batcher%7Cworkspace_usage_tracker%7Cactivity_bump%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n\n**Deep dives:** [Coder Workspaces](/d/workspaces?${__url_time_range}), [Coder Workspace Detail](/d/workspace-detail?${__url_time_range})\n\n### What failure looks like\n- Disconnected share rising across many workspaces: tailnet/DERP or coderd, not the workspaces.\n- Disconnected only in one cluster or template: that cluster's network or the image.\n- First connection slow: image pull, startup script, or provisioner finishing late.\n- Dropped metadata keys: batcher saturated, too many metadata items or too small flush interval.\n",
+        "content": "### What you are looking at\nThe process inside each workspace. Reports lifecycle, stats, metadata and logs to coderd; serves SSH, apps and terminal over tailnet.\n\nAre workspaces reachable, how soon after a build, and is agent reporting keeping up?\n\nSLO target **99.5%**.\n\n\n### Next step\n- Tailnet for connectivity.\n- Provisioning if first connection is slow only after builds.\n- Workspace Detail dashboard for one workspace.\n\n**Depends on:** [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range}), [Tailnet, coordinator and DERP](/d/slo-tailnet?${__url_time_range}), [Kubernetes (pods and nodes)](/d/slo-kubernetes?${__url_time_range})\n\n**Logs:** [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28yamux%7Cbatchstats%7Cworkspacestats%7Cmetadata_batcher%7Cworkspace_usage_tracker%7Cactivity_bump%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors only](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28yamux%7Cbatchstats%7Cworkspacestats%7Cmetadata_batcher%7Cworkspace_usage_tracker%7Cactivity_bump%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n\n**Deep dives:** [Coder Workspaces](/d/workspaces?${__url_time_range}), [Coder Workspace Detail](/d/workspace-detail?${__url_time_range})\n\n### What failure looks like\n- Disconnected share rising across many workspaces: tailnet/DERP or coderd, not the workspaces.\n- Disconnected only in one cluster or template: that cluster's network or the image.\n- First connection slow: image pull, startup script, or provisioner finishing late.\n- Dropped metadata keys: batcher saturated, too many metadata items or too small flush interval.\n",
         "mode": "markdown"
       },
       "title": "Guide",
@@ -993,34 +993,6 @@
       ],
       "title": "Logs: yamux, batchstats, workspacestats, metadata_batcher, workspace_usage_tracker, activity_bump",
       "type": "logs"
-    },
-    {
-      "collapsed": false,
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 44
-      },
-      "id": 16,
-      "panels": [],
-      "title": "About this service",
-      "type": "row"
-    },
-    {
-      "gridPos": {
-        "h": 6,
-        "w": 24,
-        "x": 0,
-        "y": 45
-      },
-      "id": 17,
-      "options": {
-        "content": "The process inside each workspace. Reports lifecycle, stats, metadata and logs to coderd; serves SSH, apps and terminal over tailnet.\n\nAre workspaces reachable, how soon after a build, and is agent reporting keeping up?\n\nSLO target **99.5%**.\n\n",
-        "mode": "markdown"
-      },
-      "title": "What you are looking at",
-      "type": "text"
     }
   ],
   "refresh": "{{- include "dashboard-refresh" . -}}",

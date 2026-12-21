@@ -992,14 +992,14 @@
     },
     {
       "gridPos": {
-        "h": 44,
+        "h": 20,
         "w": 8,
         "x": 16,
         "y": 3
       },
       "id": 13,
       "options": {
-        "content": "### Next step\n- Postgres for what is running on it.\n\n**Affects:** [PostgreSQL](/d/slo-postgres?${__url_time_range})\n\n**Logs:** [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Bsource%3D%5C%22rds%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors only](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Bsource%3D%5C%22rds%5C%22%7D+%7C~+%5C%22ERROR%7CFATAL%7CPANIC%5C%22%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n\n### What failure looks like\n- CPU high with queries normal: instance too small. Scale up.\n- Disk queue depth rising: IOPS limit hit; burst balance exhausted on gp2.\n- Storage nearing full: Postgres goes read-only when full.\n- Connections near max with coderd healthy: too many replicas times pool size.\n",
+        "content": "### What you are looking at\nThe instance underneath Postgres: CPU, memory, storage, IOPS and failover. Explains why Postgres is slow when queries look fine.\n\nIs the database host healthy and has headroom: CPU, memory, storage, IOPS.\n\nSLO target **99.5%**.\n\n- **apdex**: n/a. CloudWatch publishes latency averages, not a distribution, so apdex cannot be computed. Read and write latency are plain panels.\n\n### Next step\n- Postgres for what is running on it.\n\n**Affects:** [PostgreSQL](/d/slo-postgres?${__url_time_range})\n\n**Logs:** [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Bsource%3D%5C%22rds%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors only](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Bsource%3D%5C%22rds%5C%22%7D+%7C~+%5C%22ERROR%7CFATAL%7CPANIC%5C%22%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n\n### What failure looks like\n- CPU high with queries normal: instance too small. Scale up.\n- Disk queue depth rising: IOPS limit hit; burst balance exhausted on gp2.\n- Storage nearing full: Postgres goes read-only when full.\n- Connections near max with coderd healthy: too many replicas times pool size.\n",
         "mode": "markdown"
       },
       "title": "Guide",
@@ -1049,34 +1049,6 @@
       ],
       "title": "Logs: Amazon RDS (Postgres host)",
       "type": "logs"
-    },
-    {
-      "collapsed": false,
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 58
-      },
-      "id": 16,
-      "panels": [],
-      "title": "About this service",
-      "type": "row"
-    },
-    {
-      "gridPos": {
-        "h": 7,
-        "w": 24,
-        "x": 0,
-        "y": 59
-      },
-      "id": 17,
-      "options": {
-        "content": "The instance underneath Postgres: CPU, memory, storage, IOPS and failover. Explains why Postgres is slow when queries look fine.\n\nIs the database host healthy and has headroom: CPU, memory, storage, IOPS.\n\nSLO target **99.5%**.\n\n- **apdex**: n/a. CloudWatch publishes latency averages, not a distribution, so apdex cannot be computed. Read and write latency are plain panels.\n",
-        "mode": "markdown"
-      },
-      "title": "What you are looking at",
-      "type": "text"
     }
   ],
   "refresh": "{{- include "dashboard-refresh" . -}}",

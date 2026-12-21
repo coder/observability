@@ -952,14 +952,14 @@
     },
     {
       "gridPos": {
-        "h": 34,
+        "h": 27,
         "w": 8,
         "x": 16,
         "y": 7
       },
       "id": 13,
       "options": {
-        "content": "### Next step\n- RDS for instance-level CPU, IOPS, storage, failover.\n- Pubsub if LISTEN/NOTIFY queue usage is high.\n- Logs below for dbpurge and pq errors.\n\n**Depends on:** [Amazon RDS (Postgres host)](/d/slo-rds?${__url_time_range})\n\n**Affects:** [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range}), [Pubsub (embedded NATS / Postgres)](/d/slo-pubsub?${__url_time_range})\n\n**Logs:** [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28postgres%7Cdbpurge%7Cdbrollup%7Cauthz_querier%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors only](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28postgres%7Cdbpurge%7Cdbrollup%7Cauthz_querier%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n\n**Deep dives:** [Postgres (community)](/d/000000039?${__url_time_range})\n\n**Runbook:** `runbooks/postgres.md`\n\n### What failure looks like\n- Success ratio drops with connections near max: pool exhaustion, usually a stuck replica or a connection leak.\n- Retry share climbing: serialization conflicts, often a thundering herd of builds or autostart.\n- pg_up=0: the database or exporter is down. coderd will fail every request.\n- Apdex falling with CPU/IOPS saturated on the RDS dashboard: the database is the bottleneck.\n",
+        "content": "### What you are looking at\nCoder's database. If this is down the whole API is down. Seen from two sides: coderd's transaction metrics (client) and postgres_exporter (server).\n\nCan coderd run transactions against the database, how fast, and how close is the server to its connection limit?\n\nSLO target **99.5%**.\n\n\n### Next step\n- RDS for instance-level CPU, IOPS, storage, failover.\n- Pubsub if LISTEN/NOTIFY queue usage is high.\n- Logs below for dbpurge and pq errors.\n\n**Depends on:** [Amazon RDS (Postgres host)](/d/slo-rds?${__url_time_range})\n\n**Affects:** [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range}), [Pubsub (embedded NATS / Postgres)](/d/slo-pubsub?${__url_time_range})\n\n**Logs:** [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28postgres%7Cdbpurge%7Cdbrollup%7Cauthz_querier%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors only](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28postgres%7Cdbpurge%7Cdbrollup%7Cauthz_querier%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n\n**Deep dives:** [Postgres (community)](/d/000000039?${__url_time_range})\n\n**Runbook:** `runbooks/postgres.md`\n\n### What failure looks like\n- Success ratio drops with connections near max: pool exhaustion, usually a stuck replica or a connection leak.\n- Retry share climbing: serialization conflicts, often a thundering herd of builds or autostart.\n- pg_up=0: the database or exporter is down. coderd will fail every request.\n- Apdex falling with CPU/IOPS saturated on the RDS dashboard: the database is the bottleneck.\n",
         "mode": "markdown"
       },
       "title": "Guide",
@@ -1009,34 +1009,6 @@
       ],
       "title": "Logs: postgres, dbpurge, dbrollup, authz_querier",
       "type": "logs"
-    },
-    {
-      "collapsed": false,
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 52
-      },
-      "id": 16,
-      "panels": [],
-      "title": "About this service",
-      "type": "row"
-    },
-    {
-      "gridPos": {
-        "h": 6,
-        "w": 24,
-        "x": 0,
-        "y": 53
-      },
-      "id": 17,
-      "options": {
-        "content": "Coder's database. If this is down the whole API is down. Seen from two sides: coderd's transaction metrics (client) and postgres_exporter (server).\n\nCan coderd run transactions against the database, how fast, and how close is the server to its connection limit?\n\nSLO target **99.5%**.\n\n",
-        "mode": "markdown"
-      },
-      "title": "What you are looking at",
-      "type": "text"
     }
   ],
   "refresh": "{{- include "dashboard-refresh" . -}}",

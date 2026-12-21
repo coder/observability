@@ -952,14 +952,14 @@
     },
     {
       "gridPos": {
-        "h": 34,
+        "h": 27,
         "w": 8,
         "x": 16,
         "y": 7
       },
       "id": 13,
       "options": {
-        "content": "### Next step\n- Postgres, if the backend is postgres or replica sync is failing.\n- Provisioning, since stuck jobs often start as a missed job-posted event.\n- Tailnet, since pgcoord coordinates through here.\n\n**Depends on:** [PostgreSQL](/d/slo-postgres?${__url_time_range})\n\n**Affects:** [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range})\n\n**Logs:** [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28nats_pubsub%7Cnats_ca_cache%7Ccluster_tls%7Cpubsub%7Cpswatch%7Cpgcoord%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors only](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28nats_pubsub%7Cnats_ca_cache%7Ccluster_tls%7Cpubsub%7Cpswatch%7Cpgcoord%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n\n### What failure looks like\n- backend=nats missing, backend=postgres only: NATS fell back. No cluster host, or HA not licensed.\n- Disconnections rising: replica-to-replica routes (port 6222) blocked by NetworkPolicy or firewall, or the nats_ca key rotated.\n- Dropped messages in logs: a slow consumer. Usually a blocked subscriber, not NATS itself.\n- 'pubsub Watchdog timed out' then coderd restarts: heartbeat lost for 5 minutes. coderd exits on purpose.\n",
+        "content": "### What you are looking at\nCarries provisioner job-posted events, workspace events, pgcoord tailnet coordination and chat events between coderd replicas. All metrics are coder_pubsub_* with a `backend` label (nats|postgres); Coder exposes no NATS server-internal metrics.\n\nCan replicas tell each other things, and how fast? Everything that must reach another replica (job posted, workspace updated, tailnet peer changed) goes through here.\n\nSLO target **99.5%**.\n\n\n### Next step\n- Postgres, if the backend is postgres or replica sync is failing.\n- Provisioning, since stuck jobs often start as a missed job-posted event.\n- Tailnet, since pgcoord coordinates through here.\n\n**Depends on:** [PostgreSQL](/d/slo-postgres?${__url_time_range})\n\n**Affects:** [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range})\n\n**Logs:** [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28nats_pubsub%7Cnats_ca_cache%7Ccluster_tls%7Cpubsub%7Cpswatch%7Cpgcoord%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors only](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28nats_pubsub%7Cnats_ca_cache%7Ccluster_tls%7Cpubsub%7Cpswatch%7Cpgcoord%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n\n### What failure looks like\n- backend=nats missing, backend=postgres only: NATS fell back. No cluster host, or HA not licensed.\n- Disconnections rising: replica-to-replica routes (port 6222) blocked by NetworkPolicy or firewall, or the nats_ca key rotated.\n- Dropped messages in logs: a slow consumer. Usually a blocked subscriber, not NATS itself.\n- 'pubsub Watchdog timed out' then coderd restarts: heartbeat lost for 5 minutes. coderd exits on purpose.\n",
         "mode": "markdown"
       },
       "title": "Guide",
@@ -1009,34 +1009,6 @@
       ],
       "title": "Logs: nats_pubsub, nats_ca_cache, cluster_tls, pubsub, pswatch, pgcoord",
       "type": "logs"
-    },
-    {
-      "collapsed": false,
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 52
-      },
-      "id": 16,
-      "panels": [],
-      "title": "About this service",
-      "type": "row"
-    },
-    {
-      "gridPos": {
-        "h": 7,
-        "w": 24,
-        "x": 0,
-        "y": 53
-      },
-      "id": 17,
-      "options": {
-        "content": "Carries provisioner job-posted events, workspace events, pgcoord tailnet coordination and chat events between coderd replicas. All metrics are coder_pubsub_* with a `backend` label (nats|postgres); Coder exposes no NATS server-internal metrics.\n\nCan replicas tell each other things, and how fast? Everything that must reach another replica (job posted, workspace updated, tailnet peer changed) goes through here.\n\nSLO target **99.5%**.\n\n",
-        "mode": "markdown"
-      },
-      "title": "What you are looking at",
-      "type": "text"
     }
   ],
   "refresh": "{{- include "dashboard-refresh" . -}}",
