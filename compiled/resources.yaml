@@ -11223,7 +11223,7 @@ data:
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "AI Gateway and Coder Agents. Success ratio: Requests not rejected by circuit breaker. Red when below the SLO target of 99.5%. Click to open.",
+          "description": "AI Gateway. Success ratio: Interceptions that did not fail. Red when below the SLO target of 99.5%. Click to open.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -11231,7 +11231,7 @@ data:
               },
               "links": [
                 {
-                  "title": "Open AI Gateway and Coder Agents",
+                  "title": "Open AI Gateway",
                   "url": "/d/slo-ai?${__url_time_range}"
                 }
               ],
@@ -11291,7 +11291,7 @@ data:
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "min(1 - ((sum(rate(coder_ai_gateway_circuit_breaker_rejects_total[$__range]))) or (sum(rate(coder_ai_gateway_interceptions_total[$__range]))) * 0) / (sum(rate(coder_ai_gateway_interceptions_total[$__range]))))",
+              "expr": "min(1 - ((sum(rate(coder_ai_gateway_interceptions_total{status=\"failed\"}[$__range]))) or (sum(rate(coder_ai_gateway_interceptions_total[$__range]))) * 0) / (sum(rate(coder_ai_gateway_interceptions_total[$__range]))))",
               "instant": true,
               "range": false,
               "refId": "A"
@@ -11387,6 +11387,88 @@ data:
             "type": "prometheus",
             "uid": "prometheus"
           },
+          "description": "Coder Agents (chat). Success ratio: Chat turns that did not fail. Red when below the SLO target of 99.5%. Click to open.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "links": [
+                {
+                  "title": "Open Coder Agents (chat)",
+                  "url": "/d/slo-coderagents?${__url_time_range}"
+                }
+              ],
+              "mappings": [
+                {
+                  "options": {
+                    "match": "null+nan",
+                    "result": {
+                      "color": "transparent",
+                      "text": "n/a"
+                    }
+                  },
+                  "type": "special"
+                }
+              ],
+              "noValue": "n/a",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "semi-dark-red",
+                    "value": null
+                  },
+                  {
+                    "color": "semi-dark-green",
+                    "value": 0.995
+                  }
+                ]
+              },
+              "unit": "percentunit"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 3,
+            "w": 4,
+            "x": 12,
+            "y": 5
+          },
+          "id": 7,
+          "options": {
+            "colorMode": "background",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "value"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "min((1 - ((sum(rate(coderd_chatd_turn_outcomes_total{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder`, outcome=\"error\"}[$__range]))) or (sum(rate(coderd_chatd_turn_outcomes_total{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder`, outcome=~\"completed|error\"}[$__range]))) * 0) / (sum(rate(coderd_chatd_turn_outcomes_total{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder`, outcome=~\"completed|error\"}[$__range])))) and on() ((sum(rate(coderd_chatd_turn_outcomes_total{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder`, outcome=~\"completed|error\"}[$__range]))) > 0.0005))",
+              "instant": true,
+              "range": false,
+              "refId": "A"
+            }
+          ],
+          "title": "Coder Agents",
+          "type": "stat"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
           "description": "Licensing and entitlements. Success ratio: License healthy (no errors). Red when below the SLO target of 99.5%. Click to open.",
           "fieldConfig": {
             "defaults": {
@@ -11432,10 +11514,10 @@ data:
           "gridPos": {
             "h": 3,
             "w": 4,
-            "x": 12,
+            "x": 16,
             "y": 5
           },
-          "id": 7,
+          "id": 8,
           "options": {
             "colorMode": "background",
             "graphMode": "none",
@@ -11514,10 +11596,10 @@ data:
           "gridPos": {
             "h": 3,
             "w": 4,
-            "x": 16,
+            "x": 20,
             "y": 5
           },
-          "id": 8,
+          "id": 9,
           "options": {
             "colorMode": "background",
             "graphMode": "none",
@@ -11596,10 +11678,10 @@ data:
           "gridPos": {
             "h": 3,
             "w": 4,
-            "x": 20,
-            "y": 5
+            "x": 0,
+            "y": 8
           },
-          "id": 9,
+          "id": 10,
           "options": {
             "colorMode": "background",
             "graphMode": "none",
@@ -11678,10 +11760,10 @@ data:
           "gridPos": {
             "h": 3,
             "w": 4,
-            "x": 0,
+            "x": 4,
             "y": 8
           },
-          "id": 10,
+          "id": 11,
           "options": {
             "colorMode": "background",
             "graphMode": "none",
@@ -11760,10 +11842,10 @@ data:
           "gridPos": {
             "h": 3,
             "w": 4,
-            "x": 4,
+            "x": 8,
             "y": 8
           },
-          "id": 11,
+          "id": 12,
           "options": {
             "colorMode": "background",
             "graphMode": "none",
@@ -11842,10 +11924,10 @@ data:
           "gridPos": {
             "h": 3,
             "w": 4,
-            "x": 8,
+            "x": 12,
             "y": 8
           },
-          "id": 12,
+          "id": 13,
           "options": {
             "colorMode": "background",
             "graphMode": "none",
@@ -11924,10 +12006,10 @@ data:
           "gridPos": {
             "h": 3,
             "w": 4,
-            "x": 12,
+            "x": 16,
             "y": 8
           },
-          "id": 13,
+          "id": 14,
           "options": {
             "colorMode": "background",
             "graphMode": "none",
@@ -12006,10 +12088,10 @@ data:
           "gridPos": {
             "h": 3,
             "w": 4,
-            "x": 16,
+            "x": 20,
             "y": 8
           },
-          "id": 14,
+          "id": 15,
           "options": {
             "colorMode": "background",
             "graphMode": "none",
@@ -12046,7 +12128,7 @@ data:
             "x": 0,
             "y": 11
           },
-          "id": 15,
+          "id": 16,
           "panels": [],
           "title": "Platform: click a tile to open that service",
           "type": "row"
@@ -12104,7 +12186,7 @@ data:
             "x": 0,
             "y": 12
           },
-          "id": 16,
+          "id": 17,
           "options": {
             "colorMode": "background",
             "graphMode": "none",
@@ -12186,7 +12268,7 @@ data:
             "x": 4,
             "y": 12
           },
-          "id": 17,
+          "id": 18,
           "options": {
             "colorMode": "background",
             "graphMode": "none",
@@ -12223,21 +12305,21 @@ data:
             "x": 0,
             "y": 15
           },
-          "id": 18,
+          "id": 19,
           "panels": [],
           "title": "Logs: click a link to open it in Explore",
           "type": "row"
         },
         {
           "gridPos": {
-            "h": 16,
+            "h": 17,
             "w": 24,
             "x": 0,
             "y": 16
           },
-          "id": 19,
+          "id": 20,
           "options": {
-            "content": "- [All Coder errors](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2B%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n- Workspace agents: [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28yamux%7Cbatchstats%7Cworkspacestats%7Cmetadata_batcher%7Cworkspace_usage_tracker%7Cactivity_bump%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28yamux%7Cbatchstats%7Cworkspacestats%7Cmetadata_batcher%7Cworkspace_usage_tracker%7Cactivity_bump%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n- AI Gateway and Coder Agents: [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28aibridged%7Caibridgeproxyd%7Cai-gateway%7Caigateway-serve%7Cchatd%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28aibridged%7Caibridgeproxyd%7Cai-gateway%7Caigateway-serve%7Cchatd%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n- Auth: OIDC and external auth: [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28externalauth%7Cidp-sync%7Coidc_convert_keycache%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28externalauth%7Cidp-sync%7Coidc_convert_keycache%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n- Coder Control Plane (coderd): [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28coderd%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28coderd%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n- Kubernetes (pods and nodes): [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Bsource%3D%5C%22kubernetes-events%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Bsource%3D%5C%22kubernetes-events%5C%22%7D+%7C%3D+%5C%22type%3DWarning%5C%22%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n- Licensing and entitlements: [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28quota_committer%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28quota_committer%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n- Notifications: [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28notifications%7Cdispatcher.smtp%7Cwebhook%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28notifications%7Cdispatcher.smtp%7Cwebhook%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n- PostgreSQL: [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28postgres%7Cdbpurge%7Cdbrollup%7Cauthz_querier%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28postgres%7Cdbpurge%7Cdbrollup%7Cauthz_querier%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n- Prebuilds: [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28prebuilds%7Cprebuilds_metrics_collector%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28prebuilds%7Cprebuilds_metrics_collector%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n- Provisioning (provisionerd + terraform): [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28provisionerd%7Cinmem-provisionerd%7Cext-provisionerd%7Cterraform%7Cexecutor%7Cacquirer%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28provisionerd%7Cinmem-provisionerd%7Cext-provisionerd%7Cterraform%7Cexecutor%7Cacquirer%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n- Pubsub (embedded NATS / Postgres): [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28nats_pubsub%7Cnats_ca_cache%7Ccluster_tls%7Cpubsub%7Cpswatch%7Cpgcoord%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28nats_pubsub%7Cnats_ca_cache%7Ccluster_tls%7Cpubsub%7Cpswatch%7Cpgcoord%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n- Amazon RDS (Postgres host): [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Bsource%3D%5C%22rds%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Bsource%3D%5C%22rds%5C%22%7D+%7C~+%5C%22ERROR%7CFATAL%7CPANIC%5C%22%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n- Tailnet, coordinator and DERP: [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28servertailnet%7Ctailnetclient%7Cpgcoord%7Ccoord%7Cderp%7Cderpmesh%7Cnet.tailnet%7Cnet.wgengine%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28servertailnet%7Ctailnetclient%7Cpgcoord%7Ccoord%7Cderp%7Cderpmesh%7Cnet.tailnet%7Cnet.wgengine%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n- Workspace proxies: [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28net.workspace-proxy%7Cworkspaceapps%7Cproxy_token_provider%7Cproxyhealth%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28net.workspace-proxy%7Cworkspaceapps%7Cproxy_token_provider%7Cproxyhealth%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)",
+            "content": "- [All Coder errors](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2B%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n- Workspace agents: [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28yamux%7Cbatchstats%7Cworkspacestats%7Cmetadata_batcher%7Cworkspace_usage_tracker%7Cactivity_bump%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28yamux%7Cbatchstats%7Cworkspacestats%7Cmetadata_batcher%7Cworkspace_usage_tracker%7Cactivity_bump%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n- AI Gateway: [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28aibridged%7Caibridgeproxyd%7Cai-gateway%7Caigateway-serve%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28aibridged%7Caibridgeproxyd%7Cai-gateway%7Caigateway-serve%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n- Auth: OIDC and external auth: [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28externalauth%7Cidp-sync%7Coidc_convert_keycache%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28externalauth%7Cidp-sync%7Coidc_convert_keycache%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n- Coder Agents (chat): [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28chatd%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28chatd%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n- Coder Control Plane (coderd): [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28coderd%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28coderd%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n- Kubernetes (pods and nodes): [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Bsource%3D%5C%22kubernetes-events%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Bsource%3D%5C%22kubernetes-events%5C%22%7D+%7C%3D+%5C%22type%3DWarning%5C%22%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n- Licensing and entitlements: [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28quota_committer%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28quota_committer%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n- Notifications: [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28notifications%7Cdispatcher.smtp%7Cwebhook%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28notifications%7Cdispatcher.smtp%7Cwebhook%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n- PostgreSQL: [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28postgres%7Cdbpurge%7Cdbrollup%7Cauthz_querier%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28postgres%7Cdbpurge%7Cdbrollup%7Cauthz_querier%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n- Prebuilds: [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28prebuilds%7Cprebuilds_metrics_collector%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28prebuilds%7Cprebuilds_metrics_collector%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n- Provisioning (provisionerd + terraform): [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28provisionerd%7Cinmem-provisionerd%7Cext-provisionerd%7Cterraform%7Cexecutor%7Cacquirer%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28provisionerd%7Cinmem-provisionerd%7Cext-provisionerd%7Cterraform%7Cexecutor%7Cacquirer%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n- Pubsub (embedded NATS / Postgres): [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28nats_pubsub%7Cnats_ca_cache%7Ccluster_tls%7Cpubsub%7Cpswatch%7Cpgcoord%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28nats_pubsub%7Cnats_ca_cache%7Ccluster_tls%7Cpubsub%7Cpswatch%7Cpgcoord%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n- Amazon RDS (Postgres host): [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Bsource%3D%5C%22rds%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Bsource%3D%5C%22rds%5C%22%7D+%7C~+%5C%22ERROR%7CFATAL%7CPANIC%5C%22%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n- Tailnet, coordinator and DERP: [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28servertailnet%7Ctailnetclient%7Cpgcoord%7Ccoord%7Cderp%7Cderpmesh%7Cnet.tailnet%7Cnet.wgengine%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28servertailnet%7Ctailnetclient%7Cpgcoord%7Ccoord%7Cderp%7Cderpmesh%7Cnet.tailnet%7Cnet.wgengine%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n- Workspace proxies: [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28net.workspace-proxy%7Cworkspaceapps%7Cproxy_token_provider%7Cproxyhealth%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28net.workspace-proxy%7Cworkspaceapps%7Cproxy_token_provider%7Cproxyhealth%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)",
             "mode": "markdown"
           },
           "title": "Logs",
@@ -12569,7 +12651,7 @@ data:
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "Status of AI Gateway and Coder Agents: green meets the SLO target, red is below it, grey has no data.",
+          "description": "Status of AI Gateway: green meets the SLO target, red is below it, grey has no data.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -12578,7 +12660,7 @@ data:
               "decimals": 0,
               "links": [
                 {
-                  "title": "Open AI Gateway and Coder Agents",
+                  "title": "Open AI Gateway",
                   "url": "/d/slo-ai?${__url_time_range}"
                 }
               ],
@@ -12651,7 +12733,7 @@ data:
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "min(1 - ((sum(rate(coder_ai_gateway_circuit_breaker_rejects_total[$__range]))) or (sum(rate(coder_ai_gateway_interceptions_total[$__range]))) * 0) / (sum(rate(coder_ai_gateway_interceptions_total[$__range]))))",
+              "expr": "min(1 - ((sum(rate(coder_ai_gateway_interceptions_total{status=\"failed\"}[$__range]))) or (sum(rate(coder_ai_gateway_interceptions_total[$__range]))) * 0) / (sum(rate(coder_ai_gateway_interceptions_total[$__range]))))",
               "instant": true,
               "range": false,
               "refId": "A"
@@ -12670,7 +12752,7 @@ data:
           },
           "id": 8,
           "options": {
-            "content": "**[AI Gateway and Coder Agents](/d/slo-ai?${__url_time_range})**  \nProxies agent LLM traffic with cost control and key pools, and runs Coder Agents chat loops  \nDepends on: [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range})  \n[Logs](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28aibridged%7Caibridgeproxyd%7Cai-gateway%7Caigateway-serve%7Cchatd%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)",
+            "content": "**[AI Gateway](/d/slo-ai?${__url_time_range})**  \nProxies agent LLM traffic to third-party providers with cost control and key pools, including through the MITM proxy  \nDepends on: [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range})  \n[Logs](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28aibridged%7Caibridgeproxyd%7Cai-gateway%7Caigateway-serve%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)",
             "mode": "markdown"
           },
           "title": "",
@@ -12795,7 +12877,7 @@ data:
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "Status of Licensing and entitlements: green meets the SLO target, red is below it, grey has no data.",
+          "description": "Status of Coder Agents (chat): green meets the SLO target, red is below it, grey has no data.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -12804,8 +12886,8 @@ data:
               "decimals": 0,
               "links": [
                 {
-                  "title": "Open Licensing and entitlements",
-                  "url": "/d/slo-licensing?${__url_time_range}"
+                  "title": "Open Coder Agents (chat)",
+                  "url": "/d/slo-coderagents?${__url_time_range}"
                 }
               ],
               "mappings": [
@@ -12877,7 +12959,7 @@ data:
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "min(1 - ((sum(clamp_max(coderd_license_errors{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder` }, 1))) or (count(coderd_license_errors{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder` })) * 0) / (count(coderd_license_errors{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder` })))",
+              "expr": "min((1 - ((sum(rate(coderd_chatd_turn_outcomes_total{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder`, outcome=\"error\"}[$__range]))) or (sum(rate(coderd_chatd_turn_outcomes_total{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder`, outcome=~\"completed|error\"}[$__range]))) * 0) / (sum(rate(coderd_chatd_turn_outcomes_total{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder`, outcome=~\"completed|error\"}[$__range])))) and on() ((sum(rate(coderd_chatd_turn_outcomes_total{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder`, outcome=~\"completed|error\"}[$__range]))) > 0.0005))",
               "instant": true,
               "range": false,
               "refId": "A"
@@ -12896,7 +12978,7 @@ data:
           },
           "id": 12,
           "options": {
-            "content": "**[Licensing and entitlements](/d/slo-licensing?${__url_time_range})**  \nLicense validity and user-limit headroom  \nDepends on: [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range})  \n[Logs](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28quota_committer%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)",
+            "content": "**[Coder Agents (chat)](/d/slo-coderagents?${__url_time_range})**  \nRuns Coder Agents chats: each turn sends the conversation to an LLM provider, streams the answer back and runs the tools the model asks for  \nDepends on: [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range})  \n[Logs](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28chatd%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)",
             "mode": "markdown"
           },
           "title": "",
@@ -12908,7 +12990,7 @@ data:
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "Status of Notifications: green meets the SLO target, red is below it, grey has no data.",
+          "description": "Status of Licensing and entitlements: green meets the SLO target, red is below it, grey has no data.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -12917,8 +12999,8 @@ data:
               "decimals": 0,
               "links": [
                 {
-                  "title": "Open Notifications",
-                  "url": "/d/slo-notifications?${__url_time_range}"
+                  "title": "Open Licensing and entitlements",
+                  "url": "/d/slo-licensing?${__url_time_range}"
                 }
               ],
               "mappings": [
@@ -12990,7 +13072,7 @@ data:
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "min(1 - ((sum(rate(coderd_notifications_dispatch_attempts_total{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder`, result!=\"success\"}[$__range]))) or (sum(rate(coderd_notifications_dispatch_attempts_total{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder` }[$__range]))) * 0) / (sum(rate(coderd_notifications_dispatch_attempts_total{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder` }[$__range]))))",
+              "expr": "min(1 - ((sum(clamp_max(coderd_license_errors{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder` }, 1))) or (count(coderd_license_errors{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder` })) * 0) / (count(coderd_license_errors{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder` })))",
               "instant": true,
               "range": false,
               "refId": "A"
@@ -13009,7 +13091,7 @@ data:
           },
           "id": 14,
           "options": {
-            "content": "**[Notifications](/d/slo-notifications?${__url_time_range})**  \nEnqueuer writes rows, the manager dispatches them to SMTP/webhook/inbox  \nDepends on: [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range})  \n[Logs](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28notifications%7Cdispatcher.smtp%7Cwebhook%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)",
+            "content": "**[Licensing and entitlements](/d/slo-licensing?${__url_time_range})**  \nLicense validity and user-limit headroom  \nDepends on: [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range})  \n[Logs](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28quota_committer%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)",
             "mode": "markdown"
           },
           "title": "",
@@ -13021,7 +13103,7 @@ data:
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "Status of PostgreSQL: green meets the SLO target, red is below it, grey has no data.",
+          "description": "Status of Notifications: green meets the SLO target, red is below it, grey has no data.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -13030,8 +13112,8 @@ data:
               "decimals": 0,
               "links": [
                 {
-                  "title": "Open PostgreSQL",
-                  "url": "/d/slo-postgres?${__url_time_range}"
+                  "title": "Open Notifications",
+                  "url": "/d/slo-notifications?${__url_time_range}"
                 }
               ],
               "mappings": [
@@ -13103,7 +13185,7 @@ data:
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "min((1 - ((sum(rate(coderd_db_tx_executions_count{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder`, success=\"false\"}[$__range]))) or (sum(rate(coderd_db_tx_executions_count{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder` }[$__range]))) * 0) / (sum(rate(coderd_db_tx_executions_count{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder` }[$__range])))) and on() ((sum(rate(coderd_db_tx_executions_count{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder` }[$__range]))) > 0.05))",
+              "expr": "min(1 - ((sum(rate(coderd_notifications_dispatch_attempts_total{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder`, result!=\"success\"}[$__range]))) or (sum(rate(coderd_notifications_dispatch_attempts_total{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder` }[$__range]))) * 0) / (sum(rate(coderd_notifications_dispatch_attempts_total{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder` }[$__range]))))",
               "instant": true,
               "range": false,
               "refId": "A"
@@ -13122,7 +13204,7 @@ data:
           },
           "id": 16,
           "options": {
-            "content": "**[PostgreSQL](/d/slo-postgres?${__url_time_range})**  \nCoder's database  \nDepends on: [Amazon RDS (Postgres host)](/d/slo-rds?${__url_time_range})  \n[Logs](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28postgres%7Cdbpurge%7Cdbrollup%7Cauthz_querier%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)",
+            "content": "**[Notifications](/d/slo-notifications?${__url_time_range})**  \nEnqueuer writes rows, the manager dispatches them to SMTP/webhook/inbox  \nDepends on: [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range})  \n[Logs](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28notifications%7Cdispatcher.smtp%7Cwebhook%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)",
             "mode": "markdown"
           },
           "title": "",
@@ -13134,7 +13216,7 @@ data:
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "Status of Prebuilds: green meets the SLO target, red is below it, grey has no data.",
+          "description": "Status of PostgreSQL: green meets the SLO target, red is below it, grey has no data.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -13143,8 +13225,8 @@ data:
               "decimals": 0,
               "links": [
                 {
-                  "title": "Open Prebuilds",
-                  "url": "/d/slo-prebuilds?${__url_time_range}"
+                  "title": "Open PostgreSQL",
+                  "url": "/d/slo-postgres?${__url_time_range}"
                 }
               ],
               "mappings": [
@@ -13216,7 +13298,7 @@ data:
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "min(1 - ((sum(rate(coderd_prebuilt_workspaces_failed_total{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder` }[$__range]))) or (sum(rate(coderd_prebuilt_workspaces_created_total{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder` }[$__range]))) * 0) / (sum(rate(coderd_prebuilt_workspaces_created_total{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder` }[$__range]))))",
+              "expr": "min((1 - ((sum(rate(coderd_db_tx_executions_count{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder`, success=\"false\"}[$__range]))) or (sum(rate(coderd_db_tx_executions_count{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder` }[$__range]))) * 0) / (sum(rate(coderd_db_tx_executions_count{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder` }[$__range])))) and on() ((sum(rate(coderd_db_tx_executions_count{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder` }[$__range]))) > 0.05))",
               "instant": true,
               "range": false,
               "refId": "A"
@@ -13235,7 +13317,7 @@ data:
           },
           "id": 18,
           "options": {
-            "content": "**[Prebuilds](/d/slo-prebuilds?${__url_time_range})**  \nKeeps a pool of ready workspaces so claims are fast  \nDepends on: [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range}), [Provisioning (provisionerd + terraform)](/d/slo-provisioning?${__url_time_range})  \n[Logs](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28prebuilds%7Cprebuilds_metrics_collector%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)",
+            "content": "**[PostgreSQL](/d/slo-postgres?${__url_time_range})**  \nCoder's database  \nDepends on: [Amazon RDS (Postgres host)](/d/slo-rds?${__url_time_range})  \n[Logs](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28postgres%7Cdbpurge%7Cdbrollup%7Cauthz_querier%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)",
             "mode": "markdown"
           },
           "title": "",
@@ -13247,7 +13329,7 @@ data:
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "Status of Provisioning (provisionerd + terraform): green meets the SLO target, red is below it, grey has no data.",
+          "description": "Status of Prebuilds: green meets the SLO target, red is below it, grey has no data.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -13256,8 +13338,8 @@ data:
               "decimals": 0,
               "links": [
                 {
-                  "title": "Open Provisioning (provisionerd + terraform)",
-                  "url": "/d/slo-provisioning?${__url_time_range}"
+                  "title": "Open Prebuilds",
+                  "url": "/d/slo-prebuilds?${__url_time_range}"
                 }
               ],
               "mappings": [
@@ -13329,7 +13411,7 @@ data:
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "min(1 - ((sum((((coderd_workspace_builds_total{status=\"failed\"} - coderd_workspace_builds_total{status=\"failed\"} offset $__range) >= 0) or coderd_workspace_builds_total{status=\"failed\"}))) or (sum((((coderd_workspace_builds_total - coderd_workspace_builds_total offset $__range) >= 0) or coderd_workspace_builds_total))) * 0) / (sum((((coderd_workspace_builds_total - coderd_workspace_builds_total offset $__range) >= 0) or coderd_workspace_builds_total))))",
+              "expr": "min(1 - ((sum(rate(coderd_prebuilt_workspaces_failed_total{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder` }[$__range]))) or (sum(rate(coderd_prebuilt_workspaces_created_total{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder` }[$__range]))) * 0) / (sum(rate(coderd_prebuilt_workspaces_created_total{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder` }[$__range]))))",
               "instant": true,
               "range": false,
               "refId": "A"
@@ -13348,7 +13430,7 @@ data:
           },
           "id": 20,
           "options": {
-            "content": "**[Provisioning (provisionerd + terraform)](/d/slo-provisioning?${__url_time_range})**  \nTurns a workspace build request into infrastructure  \nDepends on: [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range}), [Kubernetes (pods and nodes)](/d/slo-kubernetes?${__url_time_range})  \n[Logs](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28provisionerd%7Cinmem-provisionerd%7Cext-provisionerd%7Cterraform%7Cexecutor%7Cacquirer%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)",
+            "content": "**[Prebuilds](/d/slo-prebuilds?${__url_time_range})**  \nKeeps a pool of ready workspaces so claims are fast  \nDepends on: [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range}), [Provisioning (provisionerd + terraform)](/d/slo-provisioning?${__url_time_range})  \n[Logs](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28prebuilds%7Cprebuilds_metrics_collector%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)",
             "mode": "markdown"
           },
           "title": "",
@@ -13360,7 +13442,7 @@ data:
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "Status of Pubsub (embedded NATS / Postgres): green meets the SLO target, red is below it, grey has no data.",
+          "description": "Status of Provisioning (provisionerd + terraform): green meets the SLO target, red is below it, grey has no data.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -13369,8 +13451,8 @@ data:
               "decimals": 0,
               "links": [
                 {
-                  "title": "Open Pubsub (embedded NATS / Postgres)",
-                  "url": "/d/slo-pubsub?${__url_time_range}"
+                  "title": "Open Provisioning (provisionerd + terraform)",
+                  "url": "/d/slo-provisioning?${__url_time_range}"
                 }
               ],
               "mappings": [
@@ -13442,7 +13524,7 @@ data:
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "min(1 - ((sum by (backend) (rate(coder_pubsub_publishes_total{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder`, success=\"false\"}[$__range]))) or (sum by (backend) (rate(coder_pubsub_publishes_total{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder` }[$__range]))) * 0) / (sum by (backend) (rate(coder_pubsub_publishes_total{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder` }[$__range]))))",
+              "expr": "min(1 - ((sum((((coderd_workspace_builds_total{status=\"failed\"} - coderd_workspace_builds_total{status=\"failed\"} offset $__range) >= 0) or coderd_workspace_builds_total{status=\"failed\"}))) or (sum((((coderd_workspace_builds_total - coderd_workspace_builds_total offset $__range) >= 0) or coderd_workspace_builds_total))) * 0) / (sum((((coderd_workspace_builds_total - coderd_workspace_builds_total offset $__range) >= 0) or coderd_workspace_builds_total))))",
               "instant": true,
               "range": false,
               "refId": "A"
@@ -13461,7 +13543,7 @@ data:
           },
           "id": 22,
           "options": {
-            "content": "**[Pubsub (embedded NATS / Postgres)](/d/slo-pubsub?${__url_time_range})**  \nCarries provisioner job-posted events, workspace events, pgcoord tailnet coordination and chat events between coderd replicas  \nDepends on: [PostgreSQL](/d/slo-postgres?${__url_time_range})  \n[Logs](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28nats_pubsub%7Cnats_ca_cache%7Ccluster_tls%7Cpubsub%7Cpswatch%7Cpgcoord%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)",
+            "content": "**[Provisioning (provisionerd + terraform)](/d/slo-provisioning?${__url_time_range})**  \nTurns a workspace build request into infrastructure  \nDepends on: [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range}), [Kubernetes (pods and nodes)](/d/slo-kubernetes?${__url_time_range})  \n[Logs](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28provisionerd%7Cinmem-provisionerd%7Cext-provisionerd%7Cterraform%7Cexecutor%7Cacquirer%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)",
             "mode": "markdown"
           },
           "title": "",
@@ -13473,7 +13555,7 @@ data:
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "Status of Tailnet, coordinator and DERP: green meets the SLO target, red is below it, grey has no data.",
+          "description": "Status of Pubsub (embedded NATS / Postgres): green meets the SLO target, red is below it, grey has no data.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -13482,8 +13564,8 @@ data:
               "decimals": 0,
               "links": [
                 {
-                  "title": "Open Tailnet, coordinator and DERP",
-                  "url": "/d/slo-tailnet?${__url_time_range}"
+                  "title": "Open Pubsub (embedded NATS / Postgres)",
+                  "url": "/d/slo-pubsub?${__url_time_range}"
                 }
               ],
               "mappings": [
@@ -13555,7 +13637,7 @@ data:
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "min(1 - ((sum(rate(coder_derp_server_packets_dropped_total{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder` }[$__range]))) or (sum(rate(coder_derp_server_packets_received_total{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder` }[$__range]))) * 0) / (sum(rate(coder_derp_server_packets_received_total{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder` }[$__range]))))",
+              "expr": "min(1 - ((sum by (backend) (rate(coder_pubsub_publishes_total{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder`, success=\"false\"}[$__range]))) or (sum by (backend) (rate(coder_pubsub_publishes_total{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder` }[$__range]))) * 0) / (sum by (backend) (rate(coder_pubsub_publishes_total{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder` }[$__range]))))",
               "instant": true,
               "range": false,
               "refId": "A"
@@ -13574,7 +13656,7 @@ data:
           },
           "id": 24,
           "options": {
-            "content": "**[Tailnet, coordinator and DERP](/d/slo-tailnet?${__url_time_range})**  \nWireGuard coordination, coderd's own ServerTailnet used to proxy apps/terminal/SSH, and the embedded DERP relay with replica mesh  \nDepends on: [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range})  \n[Logs](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28servertailnet%7Ctailnetclient%7Cpgcoord%7Ccoord%7Cderp%7Cderpmesh%7Cnet.tailnet%7Cnet.wgengine%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)",
+            "content": "**[Pubsub (embedded NATS / Postgres)](/d/slo-pubsub?${__url_time_range})**  \nCarries provisioner job-posted events, workspace events, pgcoord tailnet coordination and chat events between coderd replicas  \nDepends on: [PostgreSQL](/d/slo-postgres?${__url_time_range})  \n[Logs](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28nats_pubsub%7Cnats_ca_cache%7Ccluster_tls%7Cpubsub%7Cpswatch%7Cpgcoord%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)",
             "mode": "markdown"
           },
           "title": "",
@@ -13586,7 +13668,7 @@ data:
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "Status of Workspace proxies: green meets the SLO target, red is below it, grey has no data.",
+          "description": "Status of Tailnet, coordinator and DERP: green meets the SLO target, red is below it, grey has no data.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -13595,8 +13677,8 @@ data:
               "decimals": 0,
               "links": [
                 {
-                  "title": "Open Workspace proxies",
-                  "url": "/d/slo-wsproxy?${__url_time_range}"
+                  "title": "Open Tailnet, coordinator and DERP",
+                  "url": "/d/slo-tailnet?${__url_time_range}"
                 }
               ],
               "mappings": [
@@ -13668,7 +13750,7 @@ data:
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "min(1 - ((count(coderd_proxyhealth_health_check_results{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder` } != 1) or vector(0)) or (count(coderd_proxyhealth_health_check_results{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder` })) * 0) / (count(coderd_proxyhealth_health_check_results{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder` })))",
+              "expr": "min(1 - ((sum(rate(coder_derp_server_packets_dropped_total{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder` }[$__range]))) or (sum(rate(coder_derp_server_packets_received_total{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder` }[$__range]))) * 0) / (sum(rate(coder_derp_server_packets_received_total{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder` }[$__range]))))",
               "instant": true,
               "range": false,
               "refId": "A"
@@ -13687,6 +13769,119 @@ data:
           },
           "id": 26,
           "options": {
+            "content": "**[Tailnet, coordinator and DERP](/d/slo-tailnet?${__url_time_range})**  \nWireGuard coordination, coderd's own ServerTailnet used to proxy apps/terminal/SSH, and the embedded DERP relay with replica mesh  \nDepends on: [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range})  \n[Logs](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28servertailnet%7Ctailnetclient%7Cpgcoord%7Ccoord%7Cderp%7Cderpmesh%7Cnet.tailnet%7Cnet.wgengine%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)",
+            "mode": "markdown"
+          },
+          "title": "",
+          "transparent": true,
+          "type": "text"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "Status of Workspace proxies: green meets the SLO target, red is below it, grey has no data.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "decimals": 0,
+              "links": [
+                {
+                  "title": "Open Workspace proxies",
+                  "url": "/d/slo-wsproxy?${__url_time_range}"
+                }
+              ],
+              "mappings": [
+                {
+                  "options": {
+                    "match": "null+nan",
+                    "result": {
+                      "color": "transparent",
+                      "text": "○"
+                    }
+                  },
+                  "type": "special"
+                },
+                {
+                  "options": {
+                    "from": -1000000000,
+                    "result": {
+                      "text": "●"
+                    },
+                    "to": 1000000000
+                  },
+                  "type": "range"
+                }
+              ],
+              "noValue": "○",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "semi-dark-red",
+                    "value": null
+                  },
+                  {
+                    "color": "semi-dark-green",
+                    "value": 0.995
+                  }
+                ]
+              },
+              "unit": "percentunit"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 5,
+            "w": 2,
+            "x": 12,
+            "y": 32
+          },
+          "id": 27,
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "value",
+            "textSize": {
+              "valueSize": 40
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "min(1 - ((count(coderd_proxyhealth_health_check_results{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder` } != 1) or vector(0)) or (count(coderd_proxyhealth_health_check_results{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder` })) * 0) / (count(coderd_proxyhealth_health_check_results{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder` })))",
+              "instant": true,
+              "range": false,
+              "refId": "A"
+            }
+          ],
+          "title": "",
+          "transparent": true,
+          "type": "stat"
+        },
+        {
+          "gridPos": {
+            "h": 5,
+            "w": 10,
+            "x": 14,
+            "y": 32
+          },
+          "id": 28,
+          "options": {
             "content": "**[Workspace proxies](/d/slo-wsproxy?${__url_time_range})**  \nRegional entry points for workspace apps, web terminal, SSH and DERP  \nDepends on: [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range}), [Kubernetes (pods and nodes)](/d/slo-kubernetes?${__url_time_range})  \n[Logs](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28net.workspace-proxy%7Cworkspaceapps%7Cproxy_token_provider%7Cproxyhealth%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)",
             "mode": "markdown"
           },
@@ -13702,7 +13897,7 @@ data:
             "x": 0,
             "y": 37
           },
-          "id": 27,
+          "id": 29,
           "panels": [],
           "title": "Platform",
           "type": "row"
@@ -13771,7 +13966,7 @@ data:
             "x": 0,
             "y": 38
           },
-          "id": 28,
+          "id": 30,
           "options": {
             "colorMode": "value",
             "graphMode": "none",
@@ -13811,7 +14006,7 @@ data:
             "x": 2,
             "y": 38
           },
-          "id": 29,
+          "id": 31,
           "options": {
             "content": "**[Kubernetes (pods and nodes)](/d/slo-kubernetes?${__url_time_range})**  \nWhere coderd, provisioners, proxies and workspaces actually run  \n[Logs](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Bsource%3D%5C%22kubernetes-events%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)",
             "mode": "markdown"
@@ -13884,7 +14079,7 @@ data:
             "x": 12,
             "y": 38
           },
-          "id": 30,
+          "id": 32,
           "options": {
             "colorMode": "value",
             "graphMode": "none",
@@ -13924,7 +14119,7 @@ data:
             "x": 14,
             "y": 38
           },
-          "id": 31,
+          "id": 33,
           "options": {
             "content": "**[Amazon RDS (Postgres host)](/d/slo-rds?${__url_time_range})**  \nThe instance underneath Postgres: CPU, memory, storage, IOPS and failover  \n[Logs](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Bsource%3D%5C%22rds%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)",
             "mode": "markdown"
@@ -15045,7 +15240,7 @@ data:
           "targetBlank": true,
           "title": "Logs in Explore",
           "type": "link",
-          "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28aibridged%7Caibridgeproxyd%7Cai-gateway%7Caigateway-serve%7Cchatd%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D"
+          "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28aibridged%7Caibridgeproxyd%7Cai-gateway%7Caigateway-serve%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D"
         }
       ],
       "panels": [
@@ -15058,7 +15253,7 @@ data:
           },
           "id": 1,
           "options": {
-            "content": "[SLO Overview](/d/slo-overview?${__url_time_range}) › Dependencies › **AI Gateway and Coder Agents**",
+            "content": "[SLO Overview](/d/slo-overview?${__url_time_range}) › Dependencies › **AI Gateway**",
             "mode": "markdown"
           },
           "title": "",
@@ -15178,7 +15373,7 @@ data:
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "SLO target 99.5%. Proxy for upstream health. A direct upstream 5xx ratio needs a status label this metric may not have; verify.",
+          "description": "SLO target 99.5%. An interception is one proxied LLM request. Failures include upstream provider errors, so this tracks the providers' health as well as the gateway's.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -15269,7 +15464,7 @@ data:
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "1 - ((sum(rate(coder_ai_gateway_circuit_breaker_rejects_total[$__rate_interval]))) or (sum(rate(coder_ai_gateway_interceptions_total[$__rate_interval]))) * 0) / (sum(rate(coder_ai_gateway_interceptions_total[$__rate_interval])))",
+              "expr": "1 - ((sum(rate(coder_ai_gateway_interceptions_total{status=\"failed\"}[$__rate_interval]))) or (sum(rate(coder_ai_gateway_interceptions_total[$__rate_interval]))) * 0) / (sum(rate(coder_ai_gateway_interceptions_total[$__rate_interval])))",
               "legendFormat": "actual",
               "range": true,
               "refId": "A"
@@ -15285,7 +15480,7 @@ data:
               "refId": "B"
             }
           ],
-          "title": "Requests not rejected by circuit breaker",
+          "title": "Interceptions that did not fail",
           "type": "timeseries"
         },
         {
@@ -15408,7 +15603,7 @@ data:
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "Warn at 70%, critical at 85%. Not a ratio. Any non-zero value means we ran out of provider keys.",
+          "description": "A count, not a ratio: any value at or above 1 means we ran out of provider keys. The counter has no series until the first exhaustion, so `or vector(0)` makes the quiet case read 0 instead of no data.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -15423,32 +15618,25 @@ data:
                   "mode": "off"
                 }
               },
-              "max": 1,
-              "min": 0,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
                   {
-                    "color": "green",
+                    "color": "text",
                     "value": null
                   },
                   {
-                    "color": "orange",
-                    "value": 0.7
-                  },
-                  {
-                    "color": "red",
-                    "value": 0.85
+                    "color": "yellow",
+                    "value": 1
                   }
                 ]
-              },
-              "unit": "percentunit"
+              }
             },
             "overrides": [
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "warn"
+                  "options": "threshold"
                 },
                 "properties": [
                   {
@@ -15473,40 +15661,11 @@ data:
                     "value": 1
                   }
                 ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "critical"
-                },
-                "properties": [
-                  {
-                    "id": "color",
-                    "value": {
-                      "fixedColor": "red",
-                      "mode": "fixed"
-                    }
-                  },
-                  {
-                    "id": "custom.lineStyle",
-                    "value": {
-                      "dash": [
-                        10,
-                        10
-                      ],
-                      "fill": "dash"
-                    }
-                  },
-                  {
-                    "id": "custom.lineWidth",
-                    "value": 1
-                  }
-                ]
               }
             ]
           },
           "gridPos": {
-            "h": 10,
+            "h": 8,
             "w": 8,
             "x": 0,
             "y": 15
@@ -15532,7 +15691,7 @@ data:
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "(sum(increase(coder_ai_gateway_key_pool_exhaustions_total[5m]))) / (vector(1))",
+              "expr": "sum(increase(coder_ai_gateway_key_pool_exhaustions_total[5m])) or vector(0)",
               "legendFormat": "actual",
               "range": true,
               "refId": "A"
@@ -15542,20 +15701,10 @@ data:
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "vector(0.7)",
-              "legendFormat": "warn",
+              "expr": "vector(1)",
+              "legendFormat": "threshold",
               "range": true,
               "refId": "B"
-            },
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "vector(0.85)",
-              "legendFormat": "critical",
-              "range": true,
-              "refId": "C"
             }
           ],
           "title": "Key pool exhaustions per 5m",
@@ -15594,7 +15743,7 @@ data:
             "overrides": []
           },
           "gridPos": {
-            "h": 10,
+            "h": 8,
             "w": 8,
             "x": 8,
             "y": 15
@@ -15634,6 +15783,142 @@ data:
             "type": "prometheus",
             "uid": "prometheus"
           },
+          "description": "Non-zero means a provider is failing and traffic is being shed on purpose. The counter has no series until the first rejection.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 0,
+                "lineWidth": 2,
+                "showPoints": "never",
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "text",
+                    "value": null
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 0,
+            "y": 23
+          },
+          "id": 9,
+          "options": {
+            "legend": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "displayMode": "table",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum(rate(coder_ai_gateway_circuit_breaker_rejects_total[$__rate_interval])) or vector(0)",
+              "legendFormat": "actual",
+              "range": true,
+              "refId": "A"
+            }
+          ],
+          "title": "Circuit breaker rejections per second",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "Requests currently passing through the AI Gateway proxy. Empty when the proxy is not enabled.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 0,
+                "lineWidth": 2,
+                "showPoints": "never",
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "text",
+                    "value": null
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 8,
+            "y": 23
+          },
+          "id": 10,
+          "options": {
+            "legend": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "displayMode": "table",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum(coder_ai_gateway_proxy_inflight_mitm_requests)",
+              "legendFormat": "actual",
+              "range": true,
+              "refId": "A"
+            }
+          ],
+          "title": "Proxy (MITM) requests in flight",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
           "description": "",
           "fieldConfig": {
             "defaults": {
@@ -15665,9 +15950,9 @@ data:
             "h": 8,
             "w": 8,
             "x": 0,
-            "y": 25
+            "y": 31
           },
-          "id": 9,
+          "id": 11,
           "options": {
             "legend": {
               "calcs": [
@@ -15688,93 +15973,25 @@ data:
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "histogram_quantile(0.95, sum by (le) (rate(coderd_chatd_ttft_seconds_bucket{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder` }[$__rate_interval])))",
-              "legendFormat": "__auto",
-              "range": true,
-              "refId": "A"
-            }
-          ],
-          "title": "Coder Agents time-to-first-token p95",
-          "type": "timeseries"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "description": "Positive and growing means the reload loop is failing.",
-          "fieldConfig": {
-            "defaults": {
-              "color": {
-                "mode": "palette-classic"
-              },
-              "custom": {
-                "drawStyle": "line",
-                "fillOpacity": 0,
-                "lineWidth": 2,
-                "showPoints": "never",
-                "thresholdsStyle": {
-                  "mode": "off"
-                }
-              },
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "text",
-                    "value": null
-                  }
-                ]
-              }
-            },
-            "overrides": []
-          },
-          "gridPos": {
-            "h": 8,
-            "w": 8,
-            "x": 8,
-            "y": 25
-          },
-          "id": 10,
-          "options": {
-            "legend": {
-              "calcs": [
-                "lastNotNull"
-              ],
-              "displayMode": "table",
-              "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "mode": "multi",
-              "sort": "none"
-            }
-          },
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "max(coder_ai_gateway_providers_last_reload_timestamp_seconds - coder_ai_gateway_providers_last_reload_success_timestamp_seconds)",
+              "expr": "sum(rate(coder_ai_gateway_proxy_mitm_requests_total[$__rate_interval]))",
               "legendFormat": "actual",
               "range": true,
               "refId": "A"
             }
           ],
-          "title": "Provider config reload lag (seconds)",
+          "title": "Proxy (MITM) requests per second",
           "type": "timeseries"
         },
         {
           "gridPos": {
-            "h": 19,
+            "h": 23,
             "w": 8,
             "x": 16,
             "y": 7
           },
-          "id": 11,
+          "id": 12,
           "options": {
-            "content": "### What you are looking at\nProxies agent LLM traffic with cost control and key pools, and runs Coder Agents chat loops. Depends on third-party LLM providers.\n\nAre LLM requests flowing through the gateway quickly, and are upstream providers healthy?\n\nSLO target **99.5%**.\n\n\n### Next step\n- Pubsub, since provider changes are pushed over it.\n- Logs below for upstream errors.\n\n**Depends on:** [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range})\n\n**Logs:** [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28aibridged%7Caibridgeproxyd%7Cai-gateway%7Caigateway-serve%7Cchatd%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors only](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28aibridged%7Caibridgeproxyd%7Cai-gateway%7Caigateway-serve%7Cchatd%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n\n### What failure looks like\n- Circuit breaker rejects: a provider is failing; traffic is being shed on purpose.\n- Key pool exhausted: all API keys for a provider are rate limited or revoked.\n- Reload lag growing: provider config changes are not being applied.\n- No data at all: feature is off, or the standalone gateway is not scraped.\n",
+            "content": "### What you are looking at\nProxies agent LLM traffic to third-party providers with cost control and key pools, including through the MITM proxy. Coder Agents chats have their own dashboard.\n\nAre LLM requests flowing through the gateway quickly and without failing, and are upstream providers healthy?\n\nSLO target **99.5%**.\n\n- **saturation**: n/a. The gateway is a proxy with no capacity limit of its own; provider key exhaustion is on the key pool panel below.\n\n### Next step\n- Pubsub, since provider changes are pushed over it.\n- Logs below for upstream errors.\n\n**Depends on:** [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range})\n\n**Logs:** [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28aibridged%7Caibridgeproxyd%7Cai-gateway%7Caigateway-serve%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors only](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28aibridged%7Caibridgeproxyd%7Cai-gateway%7Caigateway-serve%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n\n### What failure looks like\n- Failed interceptions climbing: a provider is erroring or rejecting requests. Check the circuit breaker panel and the logs for the provider.\n- Circuit breaker rejects: a provider is failing; traffic is being shed on purpose.\n- Key pool exhausted: all API keys for a provider are rate limited or revoked.\n- No data at all: feature is off, or the standalone gateway is not scraped.\n",
             "mode": "markdown"
           },
           "title": "Guide",
@@ -15786,9 +16003,9 @@ data:
             "h": 1,
             "w": 24,
             "x": 0,
-            "y": 33
+            "y": 39
           },
-          "id": 12,
+          "id": 13,
           "panels": [],
           "title": "Logs",
           "type": "row"
@@ -15802,9 +16019,9 @@ data:
             "h": 10,
             "w": 24,
             "x": 0,
-            "y": 34
+            "y": 40
           },
-          "id": 13,
+          "id": 14,
           "options": {
             "enableLogDetails": true,
             "showTime": false,
@@ -15817,12 +16034,12 @@ data:
                 "type": "loki",
                 "uid": "loki"
               },
-              "expr": "{logger=~\".*(aibridged|aibridgeproxyd|ai-gateway|aigateway-serve|chatd).*\", level=~\"(?i)$level\"} |~ \"(?i)$search\"",
+              "expr": "{logger=~\".*(aibridged|aibridgeproxyd|ai-gateway|aigateway-serve).*\", level=~\"(?i)$level\"} |~ \"(?i)$search\"",
               "queryType": "range",
               "refId": "A"
             }
           ],
-          "title": "Logs: aibridged, aibridgeproxyd, ai-gateway, aigateway-serve, chatd",
+          "title": "Logs: aibridged, aibridgeproxyd, ai-gateway, aigateway-serve",
           "type": "logs"
         }
       ],
@@ -15865,7 +16082,7 @@ data:
       },
       "timepicker": {},
       "timezone": "browser",
-      "title": "SLO: AI Gateway and Coder Agents",
+      "title": "SLO: AI Gateway",
       "uid": "slo-ai",
       "version": 1,
       "weekStart": ""
@@ -16580,6 +16797,951 @@ data:
       "timezone": "browser",
       "title": "SLO: Auth: OIDC and external auth",
       "uid": "slo-auth",
+      "version": 1,
+      "weekStart": ""
+    }
+  slo-coderagents.json: |-
+    {
+      "annotations": {
+        "list": [
+          {
+            "builtIn": 1,
+            "datasource": {
+              "type": "grafana",
+              "uid": "-- Grafana --"
+            },
+            "enable": true,
+            "hide": true,
+            "iconColor": "rgba(0, 211, 255, 1)",
+            "name": "Annotations & Alerts",
+            "type": "dashboard"
+          }
+        ]
+      },
+      "editable": true,
+      "fiscalYearStartMonth": 0,
+      "graphTooltip": 1,
+      "links": [
+        {
+          "icon": "dashboard",
+          "keepTime": true,
+          "title": "SLO Overview",
+          "type": "link",
+          "url": "/d/slo-overview"
+        },
+        {
+          "icon": "apps",
+          "keepTime": true,
+          "title": "Service catalog",
+          "type": "link",
+          "url": "/d/slo-catalog"
+        },
+        {
+          "asDropdown": true,
+          "includeVars": true,
+          "keepTime": true,
+          "tags": [
+            "slo"
+          ],
+          "title": "All SLO dashboards",
+          "type": "dashboards"
+        },
+        {
+          "icon": "doc",
+          "targetBlank": true,
+          "title": "Logs in Explore",
+          "type": "link",
+          "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28chatd%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D"
+        }
+      ],
+      "panels": [
+        {
+          "gridPos": {
+            "h": 2,
+            "w": 24,
+            "x": 0,
+            "y": 0
+          },
+          "id": 1,
+          "options": {
+            "content": "[SLO Overview](/d/slo-overview?${__url_time_range}) › Dependencies › **Coder Agents (chat)**",
+            "mode": "markdown"
+          },
+          "title": "",
+          "transparent": true,
+          "type": "text"
+        },
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 2
+          },
+          "id": 2,
+          "panels": [],
+          "title": "Dependency health: click a tile to open that service",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "Coder Control Plane (coderd). Success ratio: API success ratio (non-5xx). Red when below the SLO target of 99.5%. Click to open.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "links": [
+                {
+                  "title": "Open Coder Control Plane (coderd)",
+                  "url": "/d/slo-coderd?${__url_time_range}"
+                }
+              ],
+              "mappings": [
+                {
+                  "options": {
+                    "match": "null+nan",
+                    "result": {
+                      "color": "transparent",
+                      "text": "n/a"
+                    }
+                  },
+                  "type": "special"
+                }
+              ],
+              "noValue": "n/a",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "semi-dark-red",
+                    "value": null
+                  },
+                  {
+                    "color": "semi-dark-green",
+                    "value": 0.995
+                  }
+                ]
+              },
+              "unit": "percentunit"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 3,
+            "w": 4,
+            "x": 0,
+            "y": 3
+          },
+          "id": 3,
+          "options": {
+            "colorMode": "background",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "value"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "min(1 - ((sum(rate(coderd_api_requests_processed_total{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder`, code=~\"5..\"}[$__range]))) or (sum(rate(coderd_api_requests_processed_total{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder` }[$__range]))) * 0) / (sum(rate(coderd_api_requests_processed_total{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder` }[$__range]))))",
+              "instant": true,
+              "range": false,
+              "refId": "A"
+            }
+          ],
+          "title": "Coderd",
+          "type": "stat"
+        },
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 6
+          },
+          "id": 4,
+          "panels": [],
+          "title": "Service level indicators",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "SLO target 99.5%. Abandoned and interrupted turns are the user or a restart ending the chat, so they are left out. Hidden below about 2 turns an hour: a handful of turns makes a ratio meaningless.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 0,
+                "lineWidth": 2,
+                "showPoints": "never",
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "max": 1,
+              "softMin": 0.99,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "red",
+                    "value": null
+                  },
+                  {
+                    "color": "green",
+                    "value": 0.995
+                  }
+                ]
+              },
+              "unit": "percentunit"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "threshold"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "orange",
+                      "mode": "fixed"
+                    }
+                  },
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "dash": [
+                        10,
+                        10
+                      ],
+                      "fill": "dash"
+                    }
+                  },
+                  {
+                    "id": "custom.lineWidth",
+                    "value": 1
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 0,
+            "y": 7
+          },
+          "id": 5,
+          "options": {
+            "legend": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "displayMode": "table",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "(1 - ((sum(rate(coderd_chatd_turn_outcomes_total{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder`, outcome=\"error\"}[$__rate_interval]))) or (sum(rate(coderd_chatd_turn_outcomes_total{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder`, outcome=~\"completed|error\"}[$__rate_interval]))) * 0) / (sum(rate(coderd_chatd_turn_outcomes_total{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder`, outcome=~\"completed|error\"}[$__rate_interval])))) and on() ((sum(rate(coderd_chatd_turn_outcomes_total{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder`, outcome=~\"completed|error\"}[$__rate_interval]))) > 0.0005)",
+              "legendFormat": "actual",
+              "range": true,
+              "refId": "A"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "vector(0.995)",
+              "legendFormat": "threshold",
+              "range": true,
+              "refId": "B"
+            }
+          ],
+          "title": "Chat turns that did not fail",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "SLO target 99.5%. T=5s, tolerating 30s: models think before they stream. Buckets are 0.05 to 1, 2.5, 5, 10, 30, 60s, so 4*T is not a bucket and tolerating is set explicitly.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 0,
+                "lineWidth": 2,
+                "showPoints": "never",
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "max": 1,
+              "softMin": 0.99,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "red",
+                    "value": null
+                  },
+                  {
+                    "color": "green",
+                    "value": 0.995
+                  }
+                ]
+              },
+              "unit": "percentunit"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "threshold"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "orange",
+                      "mode": "fixed"
+                    }
+                  },
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "dash": [
+                        10,
+                        10
+                      ],
+                      "fill": "dash"
+                    }
+                  },
+                  {
+                    "id": "custom.lineWidth",
+                    "value": 1
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 8,
+            "y": 7
+          },
+          "id": 6,
+          "options": {
+            "legend": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "displayMode": "table",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "(sum(rate(coderd_chatd_ttft_seconds_bucket{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder`, le=~\"5|5.0\"}[$__rate_interval])) + sum(rate(coderd_chatd_ttft_seconds_bucket{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder`, le=~\"30|30.0\"}[$__rate_interval]))) / 2 / sum(rate(coderd_chatd_ttft_seconds_count{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder` }[$__rate_interval]))",
+              "legendFormat": "actual",
+              "range": true,
+              "refId": "A"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "vector(0.995)",
+              "legendFormat": "threshold",
+              "range": true,
+              "refId": "B"
+            }
+          ],
+          "title": "Time to first token apdex",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "Warn at 70%, critical at 85%. Assumes agents_queued_for_capacity counts chats waiting for a slot; verify against the Coder source. Reads empty when there are no agents at all.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 0,
+                "lineWidth": 2,
+                "showPoints": "never",
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "max": 1,
+              "min": 0,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "orange",
+                    "value": 0.7
+                  },
+                  {
+                    "color": "red",
+                    "value": 0.85
+                  }
+                ]
+              },
+              "unit": "percentunit"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "warn"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "orange",
+                      "mode": "fixed"
+                    }
+                  },
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "dash": [
+                        10,
+                        10
+                      ],
+                      "fill": "dash"
+                    }
+                  },
+                  {
+                    "id": "custom.lineWidth",
+                    "value": 1
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "critical"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "red",
+                      "mode": "fixed"
+                    }
+                  },
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "dash": [
+                        10,
+                        10
+                      ],
+                      "fill": "dash"
+                    }
+                  },
+                  {
+                    "id": "custom.lineWidth",
+                    "value": 1
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 10,
+            "w": 8,
+            "x": 0,
+            "y": 15
+          },
+          "id": 7,
+          "options": {
+            "legend": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "displayMode": "table",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "(sum(coderd_chatd_agents_queued_for_capacity)) / (sum(coderd_chatd_agents_active) + sum(coderd_chatd_agents_queued_for_capacity))",
+              "legendFormat": "actual",
+              "range": true,
+              "refId": "A"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "vector(0.7)",
+              "legendFormat": "warn",
+              "range": true,
+              "refId": "B"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "vector(0.85)",
+              "legendFormat": "critical",
+              "range": true,
+              "refId": "C"
+            }
+          ],
+          "title": "Agents waiting for capacity (share of active + waiting)",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 0,
+                "lineWidth": 2,
+                "showPoints": "never",
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "text",
+                    "value": null
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 10,
+            "w": 8,
+            "x": 8,
+            "y": 15
+          },
+          "id": 8,
+          "options": {
+            "legend": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "displayMode": "table",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (chat_kind, outcome) (increase(coderd_chatd_turn_outcomes_total{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder` }[$__rate_interval]))",
+              "legendFormat": "{{chat_kind}} / {{outcome}}",
+              "range": true,
+              "refId": "A"
+            }
+          ],
+          "title": "Chat turns by outcome",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "How long a chat waits for the model's first token, per provider and model. A model that is slow here is slow for every agent using it.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 0,
+                "lineWidth": 2,
+                "showPoints": "never",
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "text",
+                    "value": null
+                  }
+                ]
+              },
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 0,
+            "y": 25
+          },
+          "id": 9,
+          "options": {
+            "legend": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "displayMode": "table",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "histogram_quantile(0.95, sum by (le, provider, model) (rate(coderd_chatd_ttft_seconds_bucket{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder` }[$__rate_interval])))",
+              "legendFormat": "{{provider}} / {{model}}",
+              "range": true,
+              "refId": "A"
+            }
+          ],
+          "title": "Time to first token p95 by model",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "A tool failing for every chat points at the tool or the workspace agent; one model failing points at that model's tool use.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 0,
+                "lineWidth": 2,
+                "showPoints": "never",
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "text",
+                    "value": null
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 8,
+            "y": 25
+          },
+          "id": 10,
+          "options": {
+            "legend": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "displayMode": "table",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "topk(10, sum by (tool_name) (increase(coderd_chatd_tool_errors_total{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder` }[$__rate_interval])) > 0)",
+              "legendFormat": "{{tool_name}}",
+              "range": true,
+              "refId": "A"
+            }
+          ],
+          "title": "Tool errors by tool (top 10)",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "The provider stream dropped and the turn was retried. The counter has no series until the first retry.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 0,
+                "lineWidth": 2,
+                "showPoints": "never",
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "text",
+                    "value": null
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 0,
+            "y": 33
+          },
+          "id": 11,
+          "options": {
+            "legend": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "displayMode": "table",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum(increase(coderd_chatd_stream_retries_total{ pod=~`coder.*`, pod!~`.*provisioner.*`, namespace=`coder` }[$__rate_interval])) or vector(0)",
+              "legendFormat": "actual",
+              "range": true,
+              "refId": "A"
+            }
+          ],
+          "title": "Model stream retries",
+          "type": "timeseries"
+        },
+        {
+          "gridPos": {
+            "h": 24,
+            "w": 8,
+            "x": 16,
+            "y": 7
+          },
+          "id": 12,
+          "options": {
+            "content": "### What you are looking at\nRuns Coder Agents chats: each turn sends the conversation to an LLM provider, streams the answer back and runs the tools the model asks for. Depends on third-party LLM providers.\n\nDo chats get an answer started quickly and finish without errors, and is there room to run more agents?\n\nSLO target **99.5%**.\n\n\n### Next step\n- Coder Control Plane for API errors and saturation.\n- AI Gateway if chats go through it.\n- Logs below for provider errors.\n\n**Depends on:** [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range})\n\n**Logs:** [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28chatd%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors only](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28chatd%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n\n### What failure looks like\n- Turn errors climbing: the provider is failing or credentials are wrong. Check TTFT and the logs for provider errors.\n- TTFT climbing for one model: that provider or model is slow; for all models: network or coderd is overloaded.\n- Agents waiting for capacity: chats are queued behind the limit on concurrent agents.\n- Tool errors for one tool in every chat: the tool or the workspace agent behind it is broken.\n- No data at all: Coder Agents are not in use, or coderd is not scraped.\n",
+            "mode": "markdown"
+          },
+          "title": "Guide",
+          "type": "text"
+        },
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 41
+          },
+          "id": 13,
+          "panels": [],
+          "title": "Logs",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "gridPos": {
+            "h": 10,
+            "w": 24,
+            "x": 0,
+            "y": 42
+          },
+          "id": 14,
+          "options": {
+            "enableLogDetails": true,
+            "showTime": false,
+            "sortOrder": "Descending",
+            "wrapLogMessage": true
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "loki",
+                "uid": "loki"
+              },
+              "expr": "{logger=~\".*(chatd).*\", level=~\"(?i)$level\"} |~ \"(?i)$search\"",
+              "queryType": "range",
+              "refId": "A"
+            }
+          ],
+          "title": "Logs: chatd",
+          "type": "logs"
+        }
+      ],
+      "refresh": "30s",
+      "schemaVersion": 39,
+      "tags": [
+        "slo",
+        "dependency"
+      ],
+      "templating": {
+        "list": [
+          {
+            "current": {
+              "text": "",
+              "value": ""
+            },
+            "label": "Search logs",
+            "name": "search",
+            "query": "",
+            "type": "textbox"
+          },
+          {
+            "allValue": ".*",
+            "current": {
+              "text": "All",
+              "value": "$__all"
+            },
+            "includeAll": true,
+            "label": "Log level",
+            "multi": false,
+            "name": "level",
+            "query": "Error : err.*,Warn : warn.*,Info : info.*,Debug : debu.*",
+            "type": "custom"
+          }
+        ]
+      },
+      "time": {
+        "from": "now-12h",
+        "to": "now"
+      },
+      "timepicker": {},
+      "timezone": "browser",
+      "title": "SLO: Coder Agents (chat)",
+      "uid": "slo-coderagents",
       "version": 1,
       "weekStart": ""
     }
@@ -17947,7 +19109,7 @@ data:
           },
           "id": 17,
           "options": {
-            "content": "### What you are looking at\nAPI, web UI, workspace app proxy, and the background loops (job reaper, autobuild, dbpurge, notifications, prebuilds, key rotation). Stateless; replicas coordinate only through Postgres and pubsub.\n\nIs the API answering correctly (errors) and quickly (apdex), and are the pods running out of room (saturation)?\n\nSLO target **99.5%**.\n\n\n### Next step\n- Postgres is the first suspect for slow or failing requests.\n- Pubsub for 'works on one replica, not another' symptoms.\n- Logs below, filtered to level=error.\n\n**Depends on:** [PostgreSQL](/d/slo-postgres?${__url_time_range}), [Pubsub (embedded NATS / Postgres)](/d/slo-pubsub?${__url_time_range}), [Auth: OIDC and external auth](/d/slo-auth?${__url_time_range}), [Kubernetes (pods and nodes)](/d/slo-kubernetes?${__url_time_range})\n\n**Affects:** [Provisioning (provisionerd + terraform)](/d/slo-provisioning?${__url_time_range}), [Workspace proxies](/d/slo-wsproxy?${__url_time_range}), [Tailnet, coordinator and DERP](/d/slo-tailnet?${__url_time_range}), [Workspace agents](/d/slo-agents?${__url_time_range}), [Notifications](/d/slo-notifications?${__url_time_range}), [Prebuilds](/d/slo-prebuilds?${__url_time_range}), [AI Gateway and Coder Agents](/d/slo-ai?${__url_time_range}), [Licensing and entitlements](/d/slo-licensing?${__url_time_range})\n\n**Logs:** [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28coderd%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors only](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28coderd%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n\n**Deep dives:** [Coder Control Plane](/d/coderd?${__url_time_range}), [Coder Status](/d/coder-status?${__url_time_range})\n\n**Runbook:** `runbooks/coderd.md`\n\n### What failure looks like\n- 5xx climbing while latency is flat: a dependency is failing hard. Check the dependency tiles above.\n- Latency climbing with CPU flat: waiting on Postgres or pubsub, not on coderd itself.\n- CPU or memory near limit: too few replicas, or one hot path (see concurrent requests by path).\n- Restarts after 'pubsub Watchdog timed out': pubsub is broken; coderd exits on purpose.\n",
+            "content": "### What you are looking at\nAPI, web UI, workspace app proxy, and the background loops (job reaper, autobuild, dbpurge, notifications, prebuilds, key rotation). Stateless; replicas coordinate only through Postgres and pubsub.\n\nIs the API answering correctly (errors) and quickly (apdex), and are the pods running out of room (saturation)?\n\nSLO target **99.5%**.\n\n\n### Next step\n- Postgres is the first suspect for slow or failing requests.\n- Pubsub for 'works on one replica, not another' symptoms.\n- Logs below, filtered to level=error.\n\n**Depends on:** [PostgreSQL](/d/slo-postgres?${__url_time_range}), [Pubsub (embedded NATS / Postgres)](/d/slo-pubsub?${__url_time_range}), [Auth: OIDC and external auth](/d/slo-auth?${__url_time_range}), [Kubernetes (pods and nodes)](/d/slo-kubernetes?${__url_time_range})\n\n**Affects:** [Provisioning (provisionerd + terraform)](/d/slo-provisioning?${__url_time_range}), [Workspace proxies](/d/slo-wsproxy?${__url_time_range}), [Tailnet, coordinator and DERP](/d/slo-tailnet?${__url_time_range}), [Workspace agents](/d/slo-agents?${__url_time_range}), [Notifications](/d/slo-notifications?${__url_time_range}), [Prebuilds](/d/slo-prebuilds?${__url_time_range}), [AI Gateway](/d/slo-ai?${__url_time_range}), [Coder Agents (chat)](/d/slo-coderagents?${__url_time_range}), [Licensing and entitlements](/d/slo-licensing?${__url_time_range})\n\n**Logs:** [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28coderd%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors only](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28coderd%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n\n**Deep dives:** [Coder Control Plane](/d/coderd?${__url_time_range}), [Coder Status](/d/coder-status?${__url_time_range})\n\n**Runbook:** `runbooks/coderd.md`\n\n### What failure looks like\n- 5xx climbing while latency is flat: a dependency is failing hard. Check the dependency tiles above.\n- Latency climbing with CPU flat: waiting on Postgres or pubsub, not on coderd itself.\n- CPU or memory near limit: too few replicas, or one hot path (see concurrent requests by path).\n- Restarts after 'pubsub Watchdog timed out': pubsub is broken; coderd exits on purpose.\n",
             "mode": "markdown"
           },
           "title": "Guide",

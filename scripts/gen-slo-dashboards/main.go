@@ -59,6 +59,8 @@ type SLI struct {
 	// grouped queries (` by (`), where Grafana labels series itself; a bare series would be named
 	// after its raw PromQL.
 	Legend string `json:"legend"`
+	// Unit is a Grafana unit id ("s", "bytes", ...) for extras whose values are not ratios.
+	Unit string `json:"unit"`
 	// MinRate (per second, on the errors SLI's total) hides the ratio when traffic is below it:
 	// a handful of events makes a ratio meaningless, and a false red teaches people to ignore red.
 	MinRate *float64 `json:"minRate"`
@@ -513,6 +515,9 @@ func (g *Gen) sliPanel(l SLI, x, y, w, h int) (M, error) {
 		"color":      M{"mode": "palette-classic"},
 		"custom":     M{"drawStyle": "line", "lineWidth": 2, "fillOpacity": 0, "showPoints": "never", "thresholdsStyle": M{"mode": style}},
 		"thresholds": M{"mode": "absolute", "steps": steps},
+	}
+	if l.Unit != "" {
+		defaults["unit"] = l.Unit
 	}
 	switch l.Category {
 	case "errors", "apdex":

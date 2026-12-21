@@ -50,7 +50,7 @@
       "targetBlank": true,
       "title": "Logs in Explore",
       "type": "link",
-      "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28aibridged%7Caibridgeproxyd%7Cai-gateway%7Caigateway-serve%7Cchatd%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D"
+      "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28aibridged%7Caibridgeproxyd%7Cai-gateway%7Caigateway-serve%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D"
     }
   ],
   "panels": [
@@ -63,7 +63,7 @@
       },
       "id": 1,
       "options": {
-        "content": "[SLO Overview](/d/slo-overview?${__url_time_range}) › Dependencies › **AI Gateway and Coder Agents**",
+        "content": "[SLO Overview](/d/slo-overview?${__url_time_range}) › Dependencies › **AI Gateway**",
         "mode": "markdown"
       },
       "title": "",
@@ -183,7 +183,7 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "SLO target 99.5%. Proxy for upstream health. A direct upstream 5xx ratio needs a status label this metric may not have; verify.",
+      "description": "SLO target 99.5%. An interception is one proxied LLM request. Failures include upstream provider errors, so this tracks the providers' health as well as the gateway's.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -274,7 +274,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "1 - ((sum(rate(coder_ai_gateway_circuit_breaker_rejects_total[$__rate_interval]))) or (sum(rate(coder_ai_gateway_interceptions_total[$__rate_interval]))) * 0) / (sum(rate(coder_ai_gateway_interceptions_total[$__rate_interval])))",
+          "expr": "1 - ((sum(rate(coder_ai_gateway_interceptions_total{status=\"failed\"}[$__rate_interval]))) or (sum(rate(coder_ai_gateway_interceptions_total[$__rate_interval]))) * 0) / (sum(rate(coder_ai_gateway_interceptions_total[$__rate_interval])))",
           "legendFormat": "actual",
           "range": true,
           "refId": "A"
@@ -290,7 +290,7 @@
           "refId": "B"
         }
       ],
-      "title": "Requests not rejected by circuit breaker",
+      "title": "Interceptions that did not fail",
       "type": "timeseries"
     },
     {
@@ -413,7 +413,7 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "Warn at 70%, critical at 85%. Not a ratio. Any non-zero value means we ran out of provider keys.",
+      "description": "A count, not a ratio: any value at or above 1 means we ran out of provider keys. The counter has no series until the first exhaustion, so `or vector(0)` makes the quiet case read 0 instead of no data.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -428,32 +428,25 @@
               "mode": "off"
             }
           },
-          "max": 1,
-          "min": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "text",
                 "value": null
               },
               {
-                "color": "orange",
-                "value": 0.7
-              },
-              {
-                "color": "red",
-                "value": 0.85
+                "color": "yellow",
+                "value": 1
               }
             ]
-          },
-          "unit": "percentunit"
+          }
         },
         "overrides": [
           {
             "matcher": {
               "id": "byName",
-              "options": "warn"
+              "options": "threshold"
             },
             "properties": [
               {
@@ -478,40 +471,11 @@
                 "value": 1
               }
             ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "critical"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "fixedColor": "red",
-                  "mode": "fixed"
-                }
-              },
-              {
-                "id": "custom.lineStyle",
-                "value": {
-                  "dash": [
-                    10,
-                    10
-                  ],
-                  "fill": "dash"
-                }
-              },
-              {
-                "id": "custom.lineWidth",
-                "value": 1
-              }
-            ]
           }
         ]
       },
       "gridPos": {
-        "h": 10,
+        "h": 8,
         "w": 8,
         "x": 0,
         "y": 15
@@ -537,7 +501,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "(sum(increase(coder_ai_gateway_key_pool_exhaustions_total[5m]))) / (vector(1))",
+          "expr": "sum(increase(coder_ai_gateway_key_pool_exhaustions_total[5m])) or vector(0)",
           "legendFormat": "actual",
           "range": true,
           "refId": "A"
@@ -547,20 +511,10 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "vector(0.7)",
-          "legendFormat": "warn",
+          "expr": "vector(1)",
+          "legendFormat": "threshold",
           "range": true,
           "refId": "B"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "vector(0.85)",
-          "legendFormat": "critical",
-          "range": true,
-          "refId": "C"
         }
       ],
       "title": "Key pool exhaustions per 5m",
@@ -599,7 +553,7 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 10,
+        "h": 8,
         "w": 8,
         "x": 8,
         "y": 15
@@ -639,6 +593,142 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
+      "description": "Non-zero means a provider is failing and traffic is being shed on purpose. The counter has no series until the first rejection.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "lineWidth": 2,
+            "showPoints": "never",
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 23
+      },
+      "id": 9,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(rate(coder_ai_gateway_circuit_breaker_rejects_total[$__rate_interval])) or vector(0)",
+          "legendFormat": "actual",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Circuit breaker rejections per second",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Requests currently passing through the AI Gateway proxy. Empty when the proxy is not enabled.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "lineWidth": 2,
+            "showPoints": "never",
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 23
+      },
+      "id": 10,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(coder_ai_gateway_proxy_inflight_mitm_requests)",
+          "legendFormat": "actual",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Proxy (MITM) requests in flight",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "description": "",
       "fieldConfig": {
         "defaults": {
@@ -670,9 +760,9 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 25
+        "y": 31
       },
-      "id": 9,
+      "id": 11,
       "options": {
         "legend": {
           "calcs": [
@@ -693,93 +783,25 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(coderd_chatd_ttft_seconds_bucket{ {{ include "coderd-selector" . }} }[$__rate_interval])))",
-          "legendFormat": "__auto",
-          "range": true,
-          "refId": "A"
-        }
-      ],
-      "title": "Coder Agents time-to-first-token p95",
-      "type": "timeseries"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "description": "Positive and growing means the reload loop is failing.",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "fillOpacity": 0,
-            "lineWidth": 2,
-            "showPoints": "never",
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "text",
-                "value": null
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 8,
-        "y": 25
-      },
-      "id": 10,
-      "options": {
-        "legend": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "displayMode": "table",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "none"
-        }
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "max(coder_ai_gateway_providers_last_reload_timestamp_seconds - coder_ai_gateway_providers_last_reload_success_timestamp_seconds)",
+          "expr": "sum(rate(coder_ai_gateway_proxy_mitm_requests_total[$__rate_interval]))",
           "legendFormat": "actual",
           "range": true,
           "refId": "A"
         }
       ],
-      "title": "Provider config reload lag (seconds)",
+      "title": "Proxy (MITM) requests per second",
       "type": "timeseries"
     },
     {
       "gridPos": {
-        "h": 19,
+        "h": 23,
         "w": 8,
         "x": 16,
         "y": 7
       },
-      "id": 11,
+      "id": 12,
       "options": {
-        "content": "### What you are looking at\nProxies agent LLM traffic with cost control and key pools, and runs Coder Agents chat loops. Depends on third-party LLM providers.\n\nAre LLM requests flowing through the gateway quickly, and are upstream providers healthy?\n\nSLO target **99.5%**.\n\n\n### Next step\n- Pubsub, since provider changes are pushed over it.\n- Logs below for upstream errors.\n\n**Depends on:** [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range})\n\n**Logs:** [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28aibridged%7Caibridgeproxyd%7Cai-gateway%7Caigateway-serve%7Cchatd%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors only](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28aibridged%7Caibridgeproxyd%7Cai-gateway%7Caigateway-serve%7Cchatd%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n\n### What failure looks like\n- Circuit breaker rejects: a provider is failing; traffic is being shed on purpose.\n- Key pool exhausted: all API keys for a provider are rate limited or revoked.\n- Reload lag growing: provider config changes are not being applied.\n- No data at all: feature is off, or the standalone gateway is not scraped.\n",
+        "content": "### What you are looking at\nProxies agent LLM traffic to third-party providers with cost control and key pools, including through the MITM proxy. Coder Agents chats have their own dashboard.\n\nAre LLM requests flowing through the gateway quickly and without failing, and are upstream providers healthy?\n\nSLO target **99.5%**.\n\n- **saturation**: n/a. The gateway is a proxy with no capacity limit of its own; provider key exhaustion is on the key pool panel below.\n\n### Next step\n- Pubsub, since provider changes are pushed over it.\n- Logs below for upstream errors.\n\n**Depends on:** [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range})\n\n**Logs:** [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28aibridged%7Caibridgeproxyd%7Cai-gateway%7Caigateway-serve%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors only](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28aibridged%7Caibridgeproxyd%7Cai-gateway%7Caigateway-serve%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n\n### What failure looks like\n- Failed interceptions climbing: a provider is erroring or rejecting requests. Check the circuit breaker panel and the logs for the provider.\n- Circuit breaker rejects: a provider is failing; traffic is being shed on purpose.\n- Key pool exhausted: all API keys for a provider are rate limited or revoked.\n- No data at all: feature is off, or the standalone gateway is not scraped.\n",
         "mode": "markdown"
       },
       "title": "Guide",
@@ -791,9 +813,9 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 33
+        "y": 39
       },
-      "id": 12,
+      "id": 13,
       "panels": [],
       "title": "Logs",
       "type": "row"
@@ -807,9 +829,9 @@
         "h": 10,
         "w": 24,
         "x": 0,
-        "y": 34
+        "y": 40
       },
-      "id": 13,
+      "id": 14,
       "options": {
         "enableLogDetails": true,
         "showTime": false,
@@ -822,12 +844,12 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "{logger=~\".*(aibridged|aibridgeproxyd|ai-gateway|aigateway-serve|chatd).*\", level=~\"(?i)$level\"} |~ \"(?i)$search\"",
+          "expr": "{logger=~\".*(aibridged|aibridgeproxyd|ai-gateway|aigateway-serve).*\", level=~\"(?i)$level\"} |~ \"(?i)$search\"",
           "queryType": "range",
           "refId": "A"
         }
       ],
-      "title": "Logs: aibridged, aibridgeproxyd, ai-gateway, aigateway-serve, chatd",
+      "title": "Logs: aibridged, aibridgeproxyd, ai-gateway, aigateway-serve",
       "type": "logs"
     }
   ],
@@ -870,7 +892,7 @@
   },
   "timepicker": {},
   "timezone": "browser",
-  "title": "SLO: AI Gateway and Coder Agents",
+  "title": "SLO: AI Gateway",
   "uid": "slo-ai",
   "version": 1,
   "weekStart": ""

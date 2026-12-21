@@ -8,7 +8,7 @@
   "description": "API, web UI, workspace app proxy, and the background loops (job reaper, autobuild, dbpurge, notifications, prebuilds, key rotation). Stateless; replicas coordinate only through Postgres and pubsub.",
 
   "dependsOn": ["postgres", "pubsub", "auth", "kubernetes"],
-  "usedBy": ["provisioning", "wsproxy", "tailnet", "agents", "notifications", "prebuilds", "ai", "licensing"],
+  "usedBy": ["provisioning", "wsproxy", "tailnet", "agents", "notifications", "prebuilds", "ai", "coderagents", "licensing"],
 
   // Names are matched as substrings of the Loki `logger` label. Most coderd
   // subsystems are nested under "coderd."; a few use the root logger.

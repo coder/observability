@@ -1,0 +1,89 @@
+{
+  "name": "coderagents",
+  "title": "Coder Agents (chat)",
+  "shortName": "Coder Agents",
+  "uid": "slo-coderagents",
+  // Coder Agents chats run inside coderd (chatd). The metrics are coderd_chatd_* and only exist
+  // when the feature is in use. Not to be confused with workspace agents (slo-agents).
+  "tier": "dependency",
+  "description": "Runs Coder Agents chats: each turn sends the conversation to an LLM provider, streams the answer back and runs the tools the model asks for. Depends on third-party LLM providers.",
+
+  "dependsOn": ["coderd"],
+  "usedBy": [],
+
+  "loggers": ["chatd"],
+  "existingDashboards": [],
+  "runbook": null,
+
+  "slis": [
+    {
+      "id": "turn-errors",
+      "category": "errors",
+      "title": "Chat turns that did not fail",
+      "bad": "sum(rate(coderd_chatd_turn_outcomes_total{@coderd@, outcome=\"error\"}[$__rate_interval]))",
+      "total": "sum(rate(coderd_chatd_turn_outcomes_total{@coderd@, outcome=~\"completed|error\"}[$__rate_interval]))",
+      "minRate": 0.0005,
+      "note": "Abandoned and interrupted turns are the user or a restart ending the chat, so they are left out. Hidden below about 2 turns an hour: a handful of turns makes a ratio meaningless."
+    },
+    {
+      "id": "ttft-apdex",
+      "category": "apdex",
+      "title": "Time to first token apdex",
+      "histogram": "coderd_chatd_ttft_seconds",
+      "selector": "@coderd@",
+      "t": 5, "tolerating": 30,
+      "note": "T=5s, tolerating 30s: models think before they stream. Buckets are 0.05 to 1, 2.5, 5, 10, 30, 60s, so 4*T is not a bucket and tolerating is set explicitly."
+    },
+    {
+      "id": "capacity",
+      "category": "saturation",
+      "title": "Agents waiting for capacity (share of active + waiting)",
+      "used": "sum(coderd_chatd_agents_queued_for_capacity)",
+      "limit": "sum(coderd_chatd_agents_active) + sum(coderd_chatd_agents_queued_for_capacity)",
+      "note": "Assumes agents_queued_for_capacity counts chats waiting for a slot; verify against the Coder source. Reads empty when there are no agents at all."
+    },
+    {
+      "id": "turn-outcomes",
+      "category": "extra",
+      "title": "Chat turns by outcome",
+      "legend": "{{chat_kind}} / {{outcome}}",
+      "query": "sum by (chat_kind, outcome) (increase(coderd_chatd_turn_outcomes_total{@coderd@}[$__rate_interval]))"
+    },
+    {
+      "id": "chat-ttft",
+      "category": "extra",
+      "title": "Time to first token p95 by model",
+      "legend": "{{provider}} / {{model}}",
+      "unit": "s",
+      "query": "histogram_quantile(0.95, sum by (le, provider, model) (rate(coderd_chatd_ttft_seconds_bucket{@coderd@}[$__rate_interval])))",
+      "note": "How long a chat waits for the model's first token, per provider and model. A model that is slow here is slow for every agent using it."
+    },
+    {
+      "id": "tool-errors",
+      "category": "extra",
+      "title": "Tool errors by tool (top 10)",
+      "legend": "{{tool_name}}",
+      "query": "topk(10, sum by (tool_name) (increase(coderd_chatd_tool_errors_total{@coderd@}[$__rate_interval])) > 0)",
+      "note": "A tool failing for every chat points at the tool or the workspace agent; one model failing points at that model's tool use."
+    },
+    {
+      "id": "stream-retries",
+      "category": "extra",
+      "title": "Model stream retries",
+      "query": "sum(increase(coderd_chatd_stream_retries_total{@coderd@}[$__rate_interval])) or vector(0)",
+      "note": "The provider stream dropped and the turn was retried. The counter has no series until the first retry."
+    }
+  ],
+
+  "help": {
+    "what": "Do chats get an answer started quickly and finish without errors, and is there room to run more agents?",
+    "failures": [
+      "Turn errors climbing: the provider is failing or credentials are wrong. Check TTFT and the logs for provider errors.",
+      "TTFT climbing for one model: that provider or model is slow; for all models: network or coderd is overloaded.",
+      "Agents waiting for capacity: chats are queued behind the limit on concurrent agents.",
+      "Tool errors for one tool in every chat: the tool or the workspace agent behind it is broken.",
+      "No data at all: Coder Agents are not in use, or coderd is not scraped."
+    ],
+    "next": ["Coder Control Plane for API errors and saturation.", "AI Gateway if chats go through it.", "Logs below for provider errors."]
+  }
+}

@@ -304,7 +304,7 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "Status of AI Gateway and Coder Agents: green meets the SLO target, red is below it, grey has no data.",
+      "description": "Status of AI Gateway: green meets the SLO target, red is below it, grey has no data.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -313,7 +313,7 @@
           "decimals": 0,
           "links": [
             {
-              "title": "Open AI Gateway and Coder Agents",
+              "title": "Open AI Gateway",
               "url": "/d/slo-ai?${__url_time_range}"
             }
           ],
@@ -386,7 +386,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "min(1 - ((sum(rate(coder_ai_gateway_circuit_breaker_rejects_total[$__range]))) or (sum(rate(coder_ai_gateway_interceptions_total[$__range]))) * 0) / (sum(rate(coder_ai_gateway_interceptions_total[$__range]))))",
+          "expr": "min(1 - ((sum(rate(coder_ai_gateway_interceptions_total{status=\"failed\"}[$__range]))) or (sum(rate(coder_ai_gateway_interceptions_total[$__range]))) * 0) / (sum(rate(coder_ai_gateway_interceptions_total[$__range]))))",
           "instant": true,
           "range": false,
           "refId": "A"
@@ -405,7 +405,7 @@
       },
       "id": 8,
       "options": {
-        "content": "**[AI Gateway and Coder Agents](/d/slo-ai?${__url_time_range})**  \nProxies agent LLM traffic with cost control and key pools, and runs Coder Agents chat loops  \nDepends on: [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range})  \n[Logs](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28aibridged%7Caibridgeproxyd%7Cai-gateway%7Caigateway-serve%7Cchatd%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)",
+        "content": "**[AI Gateway](/d/slo-ai?${__url_time_range})**  \nProxies agent LLM traffic to third-party providers with cost control and key pools, including through the MITM proxy  \nDepends on: [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range})  \n[Logs](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28aibridged%7Caibridgeproxyd%7Cai-gateway%7Caigateway-serve%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)",
         "mode": "markdown"
       },
       "title": "",
@@ -530,7 +530,7 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "Status of Licensing and entitlements: green meets the SLO target, red is below it, grey has no data.",
+      "description": "Status of Coder Agents (chat): green meets the SLO target, red is below it, grey has no data.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -539,8 +539,8 @@
           "decimals": 0,
           "links": [
             {
-              "title": "Open Licensing and entitlements",
-              "url": "/d/slo-licensing?${__url_time_range}"
+              "title": "Open Coder Agents (chat)",
+              "url": "/d/slo-coderagents?${__url_time_range}"
             }
           ],
           "mappings": [
@@ -612,7 +612,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "min(1 - ((sum(clamp_max(coderd_license_errors{ {{ include "coderd-selector" . }} }, 1))) or (count(coderd_license_errors{ {{ include "coderd-selector" . }} })) * 0) / (count(coderd_license_errors{ {{ include "coderd-selector" . }} })))",
+          "expr": "min((1 - ((sum(rate(coderd_chatd_turn_outcomes_total{ {{ include "coderd-selector" . }}, outcome=\"error\"}[$__range]))) or (sum(rate(coderd_chatd_turn_outcomes_total{ {{ include "coderd-selector" . }}, outcome=~\"completed|error\"}[$__range]))) * 0) / (sum(rate(coderd_chatd_turn_outcomes_total{ {{ include "coderd-selector" . }}, outcome=~\"completed|error\"}[$__range])))) and on() ((sum(rate(coderd_chatd_turn_outcomes_total{ {{ include "coderd-selector" . }}, outcome=~\"completed|error\"}[$__range]))) > 0.0005))",
           "instant": true,
           "range": false,
           "refId": "A"
@@ -631,7 +631,7 @@
       },
       "id": 12,
       "options": {
-        "content": "**[Licensing and entitlements](/d/slo-licensing?${__url_time_range})**  \nLicense validity and user-limit headroom  \nDepends on: [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range})  \n[Logs](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28quota_committer%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)",
+        "content": "**[Coder Agents (chat)](/d/slo-coderagents?${__url_time_range})**  \nRuns Coder Agents chats: each turn sends the conversation to an LLM provider, streams the answer back and runs the tools the model asks for  \nDepends on: [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range})  \n[Logs](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28chatd%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)",
         "mode": "markdown"
       },
       "title": "",
@@ -643,7 +643,7 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "Status of Notifications: green meets the SLO target, red is below it, grey has no data.",
+      "description": "Status of Licensing and entitlements: green meets the SLO target, red is below it, grey has no data.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -652,8 +652,8 @@
           "decimals": 0,
           "links": [
             {
-              "title": "Open Notifications",
-              "url": "/d/slo-notifications?${__url_time_range}"
+              "title": "Open Licensing and entitlements",
+              "url": "/d/slo-licensing?${__url_time_range}"
             }
           ],
           "mappings": [
@@ -725,7 +725,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "min(1 - ((sum(rate(coderd_notifications_dispatch_attempts_total{ {{ include "coderd-selector" . }}, result!=\"success\"}[$__range]))) or (sum(rate(coderd_notifications_dispatch_attempts_total{ {{ include "coderd-selector" . }} }[$__range]))) * 0) / (sum(rate(coderd_notifications_dispatch_attempts_total{ {{ include "coderd-selector" . }} }[$__range]))))",
+          "expr": "min(1 - ((sum(clamp_max(coderd_license_errors{ {{ include "coderd-selector" . }} }, 1))) or (count(coderd_license_errors{ {{ include "coderd-selector" . }} })) * 0) / (count(coderd_license_errors{ {{ include "coderd-selector" . }} })))",
           "instant": true,
           "range": false,
           "refId": "A"
@@ -744,7 +744,7 @@
       },
       "id": 14,
       "options": {
-        "content": "**[Notifications](/d/slo-notifications?${__url_time_range})**  \nEnqueuer writes rows, the manager dispatches them to SMTP/webhook/inbox  \nDepends on: [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range})  \n[Logs](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28notifications%7Cdispatcher.smtp%7Cwebhook%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)",
+        "content": "**[Licensing and entitlements](/d/slo-licensing?${__url_time_range})**  \nLicense validity and user-limit headroom  \nDepends on: [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range})  \n[Logs](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28quota_committer%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)",
         "mode": "markdown"
       },
       "title": "",
@@ -756,7 +756,7 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "Status of PostgreSQL: green meets the SLO target, red is below it, grey has no data.",
+      "description": "Status of Notifications: green meets the SLO target, red is below it, grey has no data.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -765,8 +765,8 @@
           "decimals": 0,
           "links": [
             {
-              "title": "Open PostgreSQL",
-              "url": "/d/slo-postgres?${__url_time_range}"
+              "title": "Open Notifications",
+              "url": "/d/slo-notifications?${__url_time_range}"
             }
           ],
           "mappings": [
@@ -838,7 +838,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "min((1 - ((sum(rate(coderd_db_tx_executions_count{ {{ include "coderd-selector" . }}, success=\"false\"}[$__range]))) or (sum(rate(coderd_db_tx_executions_count{ {{ include "coderd-selector" . }} }[$__range]))) * 0) / (sum(rate(coderd_db_tx_executions_count{ {{ include "coderd-selector" . }} }[$__range])))) and on() ((sum(rate(coderd_db_tx_executions_count{ {{ include "coderd-selector" . }} }[$__range]))) > 0.05))",
+          "expr": "min(1 - ((sum(rate(coderd_notifications_dispatch_attempts_total{ {{ include "coderd-selector" . }}, result!=\"success\"}[$__range]))) or (sum(rate(coderd_notifications_dispatch_attempts_total{ {{ include "coderd-selector" . }} }[$__range]))) * 0) / (sum(rate(coderd_notifications_dispatch_attempts_total{ {{ include "coderd-selector" . }} }[$__range]))))",
           "instant": true,
           "range": false,
           "refId": "A"
@@ -857,7 +857,7 @@
       },
       "id": 16,
       "options": {
-        "content": "**[PostgreSQL](/d/slo-postgres?${__url_time_range})**  \nCoder's database  \nDepends on: [Amazon RDS (Postgres host)](/d/slo-rds?${__url_time_range})  \n[Logs](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28postgres%7Cdbpurge%7Cdbrollup%7Cauthz_querier%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)",
+        "content": "**[Notifications](/d/slo-notifications?${__url_time_range})**  \nEnqueuer writes rows, the manager dispatches them to SMTP/webhook/inbox  \nDepends on: [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range})  \n[Logs](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28notifications%7Cdispatcher.smtp%7Cwebhook%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)",
         "mode": "markdown"
       },
       "title": "",
@@ -869,7 +869,7 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "Status of Prebuilds: green meets the SLO target, red is below it, grey has no data.",
+      "description": "Status of PostgreSQL: green meets the SLO target, red is below it, grey has no data.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -878,8 +878,8 @@
           "decimals": 0,
           "links": [
             {
-              "title": "Open Prebuilds",
-              "url": "/d/slo-prebuilds?${__url_time_range}"
+              "title": "Open PostgreSQL",
+              "url": "/d/slo-postgres?${__url_time_range}"
             }
           ],
           "mappings": [
@@ -951,7 +951,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "min(1 - ((sum(rate(coderd_prebuilt_workspaces_failed_total{ {{ include "coderd-selector" . }} }[$__range]))) or (sum(rate(coderd_prebuilt_workspaces_created_total{ {{ include "coderd-selector" . }} }[$__range]))) * 0) / (sum(rate(coderd_prebuilt_workspaces_created_total{ {{ include "coderd-selector" . }} }[$__range]))))",
+          "expr": "min((1 - ((sum(rate(coderd_db_tx_executions_count{ {{ include "coderd-selector" . }}, success=\"false\"}[$__range]))) or (sum(rate(coderd_db_tx_executions_count{ {{ include "coderd-selector" . }} }[$__range]))) * 0) / (sum(rate(coderd_db_tx_executions_count{ {{ include "coderd-selector" . }} }[$__range])))) and on() ((sum(rate(coderd_db_tx_executions_count{ {{ include "coderd-selector" . }} }[$__range]))) > 0.05))",
           "instant": true,
           "range": false,
           "refId": "A"
@@ -970,7 +970,7 @@
       },
       "id": 18,
       "options": {
-        "content": "**[Prebuilds](/d/slo-prebuilds?${__url_time_range})**  \nKeeps a pool of ready workspaces so claims are fast  \nDepends on: [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range}), [Provisioning (provisionerd + terraform)](/d/slo-provisioning?${__url_time_range})  \n[Logs](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28prebuilds%7Cprebuilds_metrics_collector%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)",
+        "content": "**[PostgreSQL](/d/slo-postgres?${__url_time_range})**  \nCoder's database  \nDepends on: [Amazon RDS (Postgres host)](/d/slo-rds?${__url_time_range})  \n[Logs](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28postgres%7Cdbpurge%7Cdbrollup%7Cauthz_querier%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)",
         "mode": "markdown"
       },
       "title": "",
@@ -982,7 +982,7 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "Status of Provisioning (provisionerd + terraform): green meets the SLO target, red is below it, grey has no data.",
+      "description": "Status of Prebuilds: green meets the SLO target, red is below it, grey has no data.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -991,8 +991,8 @@
           "decimals": 0,
           "links": [
             {
-              "title": "Open Provisioning (provisionerd + terraform)",
-              "url": "/d/slo-provisioning?${__url_time_range}"
+              "title": "Open Prebuilds",
+              "url": "/d/slo-prebuilds?${__url_time_range}"
             }
           ],
           "mappings": [
@@ -1064,7 +1064,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "min(1 - ((sum((((coderd_workspace_builds_total{status=\"failed\"} - coderd_workspace_builds_total{status=\"failed\"} offset $__range) >= 0) or coderd_workspace_builds_total{status=\"failed\"}))) or (sum((((coderd_workspace_builds_total - coderd_workspace_builds_total offset $__range) >= 0) or coderd_workspace_builds_total))) * 0) / (sum((((coderd_workspace_builds_total - coderd_workspace_builds_total offset $__range) >= 0) or coderd_workspace_builds_total))))",
+          "expr": "min(1 - ((sum(rate(coderd_prebuilt_workspaces_failed_total{ {{ include "coderd-selector" . }} }[$__range]))) or (sum(rate(coderd_prebuilt_workspaces_created_total{ {{ include "coderd-selector" . }} }[$__range]))) * 0) / (sum(rate(coderd_prebuilt_workspaces_created_total{ {{ include "coderd-selector" . }} }[$__range]))))",
           "instant": true,
           "range": false,
           "refId": "A"
@@ -1083,7 +1083,7 @@
       },
       "id": 20,
       "options": {
-        "content": "**[Provisioning (provisionerd + terraform)](/d/slo-provisioning?${__url_time_range})**  \nTurns a workspace build request into infrastructure  \nDepends on: [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range}), [Kubernetes (pods and nodes)](/d/slo-kubernetes?${__url_time_range})  \n[Logs](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28provisionerd%7Cinmem-provisionerd%7Cext-provisionerd%7Cterraform%7Cexecutor%7Cacquirer%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)",
+        "content": "**[Prebuilds](/d/slo-prebuilds?${__url_time_range})**  \nKeeps a pool of ready workspaces so claims are fast  \nDepends on: [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range}), [Provisioning (provisionerd + terraform)](/d/slo-provisioning?${__url_time_range})  \n[Logs](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28prebuilds%7Cprebuilds_metrics_collector%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)",
         "mode": "markdown"
       },
       "title": "",
@@ -1095,7 +1095,7 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "Status of Pubsub (embedded NATS / Postgres): green meets the SLO target, red is below it, grey has no data.",
+      "description": "Status of Provisioning (provisionerd + terraform): green meets the SLO target, red is below it, grey has no data.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1104,8 +1104,8 @@
           "decimals": 0,
           "links": [
             {
-              "title": "Open Pubsub (embedded NATS / Postgres)",
-              "url": "/d/slo-pubsub?${__url_time_range}"
+              "title": "Open Provisioning (provisionerd + terraform)",
+              "url": "/d/slo-provisioning?${__url_time_range}"
             }
           ],
           "mappings": [
@@ -1177,7 +1177,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "min(1 - ((sum by (backend) (rate(coder_pubsub_publishes_total{ {{ include "coderd-selector" . }}, success=\"false\"}[$__range]))) or (sum by (backend) (rate(coder_pubsub_publishes_total{ {{ include "coderd-selector" . }} }[$__range]))) * 0) / (sum by (backend) (rate(coder_pubsub_publishes_total{ {{ include "coderd-selector" . }} }[$__range]))))",
+          "expr": "min(1 - ((sum((((coderd_workspace_builds_total{status=\"failed\"} - coderd_workspace_builds_total{status=\"failed\"} offset $__range) >= 0) or coderd_workspace_builds_total{status=\"failed\"}))) or (sum((((coderd_workspace_builds_total - coderd_workspace_builds_total offset $__range) >= 0) or coderd_workspace_builds_total))) * 0) / (sum((((coderd_workspace_builds_total - coderd_workspace_builds_total offset $__range) >= 0) or coderd_workspace_builds_total))))",
           "instant": true,
           "range": false,
           "refId": "A"
@@ -1196,7 +1196,7 @@
       },
       "id": 22,
       "options": {
-        "content": "**[Pubsub (embedded NATS / Postgres)](/d/slo-pubsub?${__url_time_range})**  \nCarries provisioner job-posted events, workspace events, pgcoord tailnet coordination and chat events between coderd replicas  \nDepends on: [PostgreSQL](/d/slo-postgres?${__url_time_range})  \n[Logs](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28nats_pubsub%7Cnats_ca_cache%7Ccluster_tls%7Cpubsub%7Cpswatch%7Cpgcoord%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)",
+        "content": "**[Provisioning (provisionerd + terraform)](/d/slo-provisioning?${__url_time_range})**  \nTurns a workspace build request into infrastructure  \nDepends on: [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range}), [Kubernetes (pods and nodes)](/d/slo-kubernetes?${__url_time_range})  \n[Logs](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28provisionerd%7Cinmem-provisionerd%7Cext-provisionerd%7Cterraform%7Cexecutor%7Cacquirer%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)",
         "mode": "markdown"
       },
       "title": "",
@@ -1208,7 +1208,7 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "Status of Tailnet, coordinator and DERP: green meets the SLO target, red is below it, grey has no data.",
+      "description": "Status of Pubsub (embedded NATS / Postgres): green meets the SLO target, red is below it, grey has no data.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1217,8 +1217,8 @@
           "decimals": 0,
           "links": [
             {
-              "title": "Open Tailnet, coordinator and DERP",
-              "url": "/d/slo-tailnet?${__url_time_range}"
+              "title": "Open Pubsub (embedded NATS / Postgres)",
+              "url": "/d/slo-pubsub?${__url_time_range}"
             }
           ],
           "mappings": [
@@ -1290,7 +1290,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "min(1 - ((sum(rate(coder_derp_server_packets_dropped_total{ {{ include "coderd-selector" . }} }[$__range]))) or (sum(rate(coder_derp_server_packets_received_total{ {{ include "coderd-selector" . }} }[$__range]))) * 0) / (sum(rate(coder_derp_server_packets_received_total{ {{ include "coderd-selector" . }} }[$__range]))))",
+          "expr": "min(1 - ((sum by (backend) (rate(coder_pubsub_publishes_total{ {{ include "coderd-selector" . }}, success=\"false\"}[$__range]))) or (sum by (backend) (rate(coder_pubsub_publishes_total{ {{ include "coderd-selector" . }} }[$__range]))) * 0) / (sum by (backend) (rate(coder_pubsub_publishes_total{ {{ include "coderd-selector" . }} }[$__range]))))",
           "instant": true,
           "range": false,
           "refId": "A"
@@ -1309,7 +1309,7 @@
       },
       "id": 24,
       "options": {
-        "content": "**[Tailnet, coordinator and DERP](/d/slo-tailnet?${__url_time_range})**  \nWireGuard coordination, coderd's own ServerTailnet used to proxy apps/terminal/SSH, and the embedded DERP relay with replica mesh  \nDepends on: [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range})  \n[Logs](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28servertailnet%7Ctailnetclient%7Cpgcoord%7Ccoord%7Cderp%7Cderpmesh%7Cnet.tailnet%7Cnet.wgengine%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)",
+        "content": "**[Pubsub (embedded NATS / Postgres)](/d/slo-pubsub?${__url_time_range})**  \nCarries provisioner job-posted events, workspace events, pgcoord tailnet coordination and chat events between coderd replicas  \nDepends on: [PostgreSQL](/d/slo-postgres?${__url_time_range})  \n[Logs](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28nats_pubsub%7Cnats_ca_cache%7Ccluster_tls%7Cpubsub%7Cpswatch%7Cpgcoord%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)",
         "mode": "markdown"
       },
       "title": "",
@@ -1321,7 +1321,7 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "Status of Workspace proxies: green meets the SLO target, red is below it, grey has no data.",
+      "description": "Status of Tailnet, coordinator and DERP: green meets the SLO target, red is below it, grey has no data.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1330,8 +1330,8 @@
           "decimals": 0,
           "links": [
             {
-              "title": "Open Workspace proxies",
-              "url": "/d/slo-wsproxy?${__url_time_range}"
+              "title": "Open Tailnet, coordinator and DERP",
+              "url": "/d/slo-tailnet?${__url_time_range}"
             }
           ],
           "mappings": [
@@ -1403,7 +1403,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "min(1 - ((count(coderd_proxyhealth_health_check_results{ {{ include "coderd-selector" . }} } != 1) or vector(0)) or (count(coderd_proxyhealth_health_check_results{ {{ include "coderd-selector" . }} })) * 0) / (count(coderd_proxyhealth_health_check_results{ {{ include "coderd-selector" . }} })))",
+          "expr": "min(1 - ((sum(rate(coder_derp_server_packets_dropped_total{ {{ include "coderd-selector" . }} }[$__range]))) or (sum(rate(coder_derp_server_packets_received_total{ {{ include "coderd-selector" . }} }[$__range]))) * 0) / (sum(rate(coder_derp_server_packets_received_total{ {{ include "coderd-selector" . }} }[$__range]))))",
           "instant": true,
           "range": false,
           "refId": "A"
@@ -1422,6 +1422,119 @@
       },
       "id": 26,
       "options": {
+        "content": "**[Tailnet, coordinator and DERP](/d/slo-tailnet?${__url_time_range})**  \nWireGuard coordination, coderd's own ServerTailnet used to proxy apps/terminal/SSH, and the embedded DERP relay with replica mesh  \nDepends on: [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range})  \n[Logs](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28servertailnet%7Ctailnetclient%7Cpgcoord%7Ccoord%7Cderp%7Cderpmesh%7Cnet.tailnet%7Cnet.wgengine%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)",
+        "mode": "markdown"
+      },
+      "title": "",
+      "transparent": true,
+      "type": "text"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Status of Workspace proxies: green meets the SLO target, red is below it, grey has no data.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 0,
+          "links": [
+            {
+              "title": "Open Workspace proxies",
+              "url": "/d/slo-wsproxy?${__url_time_range}"
+            }
+          ],
+          "mappings": [
+            {
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "color": "transparent",
+                  "text": "○"
+                }
+              },
+              "type": "special"
+            },
+            {
+              "options": {
+                "from": -1000000000,
+                "result": {
+                  "text": "●"
+                },
+                "to": 1000000000
+              },
+              "type": "range"
+            }
+          ],
+          "noValue": "○",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "semi-dark-red",
+                "value": null
+              },
+              {
+                "color": "semi-dark-green",
+                "value": 0.995
+              }
+            ]
+          },
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 2,
+        "x": 12,
+        "y": 32
+      },
+      "id": 27,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "textSize": {
+          "valueSize": 40
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "min(1 - ((count(coderd_proxyhealth_health_check_results{ {{ include "coderd-selector" . }} } != 1) or vector(0)) or (count(coderd_proxyhealth_health_check_results{ {{ include "coderd-selector" . }} })) * 0) / (count(coderd_proxyhealth_health_check_results{ {{ include "coderd-selector" . }} })))",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "",
+      "transparent": true,
+      "type": "stat"
+    },
+    {
+      "gridPos": {
+        "h": 5,
+        "w": 10,
+        "x": 14,
+        "y": 32
+      },
+      "id": 28,
+      "options": {
         "content": "**[Workspace proxies](/d/slo-wsproxy?${__url_time_range})**  \nRegional entry points for workspace apps, web terminal, SSH and DERP  \nDepends on: [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range}), [Kubernetes (pods and nodes)](/d/slo-kubernetes?${__url_time_range})  \n[Logs](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28net.workspace-proxy%7Cworkspaceapps%7Cproxy_token_provider%7Cproxyhealth%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)",
         "mode": "markdown"
       },
@@ -1437,7 +1550,7 @@
         "x": 0,
         "y": 37
       },
-      "id": 27,
+      "id": 29,
       "panels": [],
       "title": "Platform",
       "type": "row"
@@ -1506,7 +1619,7 @@
         "x": 0,
         "y": 38
       },
-      "id": 28,
+      "id": 30,
       "options": {
         "colorMode": "value",
         "graphMode": "none",
@@ -1546,7 +1659,7 @@
         "x": 2,
         "y": 38
       },
-      "id": 29,
+      "id": 31,
       "options": {
         "content": "**[Kubernetes (pods and nodes)](/d/slo-kubernetes?${__url_time_range})**  \nWhere coderd, provisioners, proxies and workspaces actually run  \n[Logs](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Bsource%3D%5C%22kubernetes-events%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)",
         "mode": "markdown"
@@ -1619,7 +1732,7 @@
         "x": 12,
         "y": 38
       },
-      "id": 30,
+      "id": 32,
       "options": {
         "colorMode": "value",
         "graphMode": "none",
@@ -1659,7 +1772,7 @@
         "x": 14,
         "y": 38
       },
-      "id": 31,
+      "id": 33,
       "options": {
         "content": "**[Amazon RDS (Postgres host)](/d/slo-rds?${__url_time_range})**  \nThe instance underneath Postgres: CPU, memory, storage, IOPS and failover  \n[Logs](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Bsource%3D%5C%22rds%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)",
         "mode": "markdown"
