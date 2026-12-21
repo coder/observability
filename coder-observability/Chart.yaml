@@ -37,6 +37,12 @@ dependencies:
     condition: alloy.enabled
     repository: https://grafana.github.io/helm-charts
     version: '~1.13.1'
+  # Second Alloy: a singleton that polls CloudWatch Logs. The one above runs on every node.
+  - name: alloy
+    alias: cloudwatchLogs
+    condition: cloudwatchLogs.enabled
+    repository: https://grafana.github.io/helm-charts
+    version: '~1.13.1'
   - name: prometheus-yet-another-cloudwatch-exporter
     alias: cloudwatch-exporter
     condition: cloudwatch-exporter.enabled

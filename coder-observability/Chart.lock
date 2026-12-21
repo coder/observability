@@ -23,8 +23,11 @@ dependencies:
 - name: alloy
   repository: https://grafana.github.io/helm-charts
   version: 1.13.1
+- name: alloy
+  repository: https://grafana.github.io/helm-charts
+  version: 1.13.1
 - name: prometheus-yet-another-cloudwatch-exporter
   repository: https://prometheus-community.github.io/helm-charts
   version: 0.50.0
-digest: sha256:fb6b47b36623756439f014fbea94bc4f73d651678bc46988d53e80e59907118b
-generated: "2026-11-24T10:26:39.401558-05:00"
+digest: sha256:679f50f60221665de4b29a4fdb374547e7276f5bcbdea3d7d908a9c98b543e9a
+generated: "2026-12-03T10:23:24.394896-05:00"

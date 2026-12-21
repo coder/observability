@@ -1,0 +1,79 @@
+{{- $c := .Values.cloudwatchLogs }}
+{{- if and $c.enabled .Values.loki.enabled }}
+---
+kind: ConfigMap
+apiVersion: v1
+metadata:
+  name: {{ $c.alloy.configMap.name }}
+  namespace: {{ .Release.Namespace }}
+data:
+  {{ $c.alloy.configMap.key }}: |-
+    // Checkpoints for every receiver below, kept on the StatefulSet's volume so a restart resumes where it stopped.
+    otelcol.storage.file "state" { }
+
+    loki.write "loki" {
+      endpoint {
+        url = "http://{{ include "loki.fullname" .Subcharts.loki }}-gateway.{{ .Release.Namespace }}.{{ .Values.global.zone }}/loki/api/v1/push"
+      }
+    }
+    {{- range $name, $p := $c.pipelines }}
+
+    // Pipeline "{{ $name }}": polls log groups under {{ $p.logGroupPrefix }}. The part of the group name after the
+    // prefix becomes the {{ $p.groupLabel }} label so sources such as RDS instances can be told apart.
+    otelcol.receiver.awscloudwatch {{ $name | quote }} {
+      region  = {{ $c.region | quote }}
+      storage = otelcol.storage.file.state.handler
+      logs {
+        poll_interval = {{ $c.pollInterval | quote }}
+        groups {
+          autodiscover {
+            prefix = {{ $p.logGroupPrefix | quote }}
+          }
+        }
+      }
+      output {
+        logs = [otelcol.processor.transform.{{ $name }}.input]
+      }
+    }
+
+    // otelcol.exporter.loki turns only the resource attributes listed in this hint into labels, and loki.format = "raw"
+    // makes it emit just the log body instead of a JSON wrapper.
+    otelcol.processor.transform {{ $name | quote }} {
+      error_mode = "ignore"
+      log_statements {
+        context = "resource"
+        statements = [
+          "set(resource.attributes[\"loki.resource.labels\"], \"cloudwatch.log.group.name, aws.region\")",
+          "set(resource.attributes[\"loki.format\"], \"raw\")",
+        ]
+      }
+      output {
+        logs = [otelcol.exporter.loki.{{ $name }}.input]
+      }
+    }
+
+    otelcol.exporter.loki {{ $name | quote }} {
+      forward_to = [loki.process.{{ $name }}.receiver]
+    }
+
+    loki.process {{ $name | quote }} {
+      stage.static_labels {
+        values = { source = {{ $p.source | quote }} }
+      }
+      stage.label_drop {
+        values = ["exporter"]
+      }
+      forward_to = [loki.relabel.{{ $name }}.receiver]
+    }
+
+    loki.relabel {{ $name | quote }} {
+      rule {
+        source_labels = ["cloudwatch_log_group_name"]
+        regex         = {{ printf "%s/([^/]+)/.*" ($p.logGroupPrefix | trimSuffix "/" | regexQuoteMeta) | quote }}
+        target_label  = {{ $p.groupLabel | quote }}
+        replacement   = "$1"
+      }
+      forward_to = [loki.write.loki.receiver]
+    }
+    {{- end }}
+{{- end }}

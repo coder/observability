@@ -724,6 +724,75 @@ cloudwatch-exporter:
           metrics:
             - {name: VolumeQueueLength, statistics: [Average]}
 
+# cloudwatchLogs -- a second, single-instance Alloy that polls CloudWatch Logs and ships them to Loki. Off by default.
+# It is separate from `alloy` because that one runs on every node and would ship each log once per node, and
+# `otelcol.receiver.awscloudwatch` does not support clustering. Each entry under `pipelines` becomes one receiver ->
+# Loki chain in this Alloy; add an entry for another set of log groups instead of deploying another collector.
+# It is a StatefulSet with a volume so the receiver's poll checkpoints survive restarts, and so a rollout stops the old
+# pod before starting the new one (a Deployment would poll from two pods at once during an upgrade).
+# The RDS instance must export its logs to CloudWatch (`postgresql`, `upgrade`); this does not turn that on.
+# AWS access works like `cloudwatch-exporter` (IRSA annotation, or Pod Identity for the `cloudwatch-logs-collector`
+# service account). The role needs logs:DescribeLogGroups, logs:DescribeLogStreams and logs:FilterLogEvents.
+# It uses `otelcol.receiver.awscloudwatch`, which is experimental in Alloy, hence `alloy.stabilityLevel`.
+cloudwatchLogs:
+  enabled: false
+  fullnameOverride: cloudwatch-logs-collector
+  # Read by the chart's own config template, not by the subchart.
+  region: us-east-1
+  # cloudwatchLogs.pollInterval -- how often each pipeline polls. CloudWatch can make events visible after the receiver
+  # has polled past their timestamp, and the receiver then drops them (opentelemetry-collector-contrib#52886); a longer
+  # interval makes that less likely.
+  pollInterval: 5m
+  # cloudwatchLogs.pipelines -- one receiver -> Loki chain per entry; the key names its components.
+  pipelines:
+    rds:
+      # Log groups under this prefix are polled.
+      logGroupPrefix: /aws/rds/instance
+      # Added to every line as the `source` label.
+      source: rds
+      # The first path segment after the prefix (the instance name) becomes this label.
+      groupLabel: db_instance
+  alloy:
+    stabilityLevel: experimental
+    enableReporting: false
+    # Where the receiver's checkpoints live; backed by the volume claim below.
+    storagePath: /var/lib/alloy
+    mounts:
+      extra:
+        - name: storage
+          mountPath: /var/lib/alloy
+    configMap:
+      name: cloudwatch-logs-config
+      key: config.river
+      create: false
+    resources:
+      requests:
+        cpu: 50m
+        memory: 128Mi
+  controller:
+    type: statefulset
+    replicas: 1
+    podAnnotations:
+      prometheus.io/scrape: "true"
+      prometheus.io/port: "12345"
+    volumeClaimTemplates:
+      - metadata:
+          name: storage
+        spec:
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 1Gi
+  serviceAccount:
+    create: true
+    name: cloudwatch-logs-collector
+    annotations: {}
+  # No RBAC or CRDs: no pipeline here uses the Kubernetes API.
+  rbac:
+    create: false
+  crds:
+    create: false
+
 pyroscope:
   enabled: false
   alloy:
