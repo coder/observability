@@ -787,7 +787,7 @@ cloudwatchLogs:
     create: true
     name: cloudwatch-logs-collector
     annotations: {}
-  # It never talks to the Kubernetes API.
+  # No RBAC or CRDs: no pipeline here uses the Kubernetes API.
   rbac:
     create: false
   crds:
