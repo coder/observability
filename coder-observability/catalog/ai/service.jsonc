@@ -38,6 +38,13 @@
       "note": "Buckets are 0.5, 2, 5, 15, 30, 60, 120s. LLM responses are slow by nature; T=15s, tolerating 60s."
     },
     {
+      "id": "circuit-breaker",
+      "category": "extra",
+      "title": "Circuit breaker rejections per second",
+      "query": "sum(rate(coder_ai_gateway_circuit_breaker_rejects_total[$__rate_interval])) or vector(0)",
+      "note": "Non-zero means a provider is failing and traffic is being shed on purpose. The counter has no series until the first rejection."
+    },
+    {
       "id": "key-pool",
       "category": "extra",
       "title": "Key pool exhaustions per 5m",
@@ -52,24 +59,18 @@
       "query": "sum by (provider) (coder_ai_gateway_interceptions_inflight)"
     },
     {
-      "id": "circuit-breaker",
-      "category": "extra",
-      "title": "Circuit breaker rejections per second",
-      "query": "sum(rate(coder_ai_gateway_circuit_breaker_rejects_total[$__rate_interval])) or vector(0)",
-      "note": "Non-zero means a provider is failing and traffic is being shed on purpose. The counter has no series until the first rejection."
-    },
-    {
       "id": "proxy-inflight",
       "category": "extra",
       "title": "Proxy (MITM) requests in flight",
-      "query": "sum(coder_ai_gateway_proxy_inflight_mitm_requests)",
-      "note": "Requests currently passing through the AI Gateway proxy. Empty when the proxy is not enabled."
+      "query": "sum(coder_ai_gateway_proxy_inflight_mitm_requests) or vector(0)",
+      "note": "Requests currently passing through the AI Gateway proxy. The gauge has no series until the first proxied request, so `or vector(0)` reads 0 when the proxy is idle."
     },
     {
       "id": "proxy-requests",
       "category": "extra",
       "title": "Proxy (MITM) requests per second",
-      "query": "sum(rate(coder_ai_gateway_proxy_mitm_requests_total[$__rate_interval]))"
+      "query": "sum(rate(coder_ai_gateway_proxy_mitm_requests_total[$__rate_interval])) or vector(0)",
+      "note": "Zero when nothing is using the proxy; the counter has no series until the first request."
     }
   ],
 

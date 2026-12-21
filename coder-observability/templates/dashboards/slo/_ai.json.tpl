@@ -413,6 +413,74 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
+      "description": "Non-zero means a provider is failing and traffic is being shed on purpose. The counter has no series until the first rejection.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "lineWidth": 2,
+            "showPoints": "never",
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 15
+      },
+      "id": 7,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(rate(coder_ai_gateway_circuit_breaker_rejects_total[$__rate_interval])) or vector(0)",
+          "legendFormat": "actual",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Circuit breaker rejections per second",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "description": "A count, not a ratio: any value at or above 1 means we ran out of provider keys. The counter has no series until the first exhaustion, so `or vector(0)` makes the quiet case read 0 instead of no data.",
       "fieldConfig": {
         "defaults": {
@@ -477,10 +545,10 @@
       "gridPos": {
         "h": 8,
         "w": 8,
-        "x": 0,
+        "x": 8,
         "y": 15
       },
-      "id": 7,
+      "id": 8,
       "options": {
         "legend": {
           "calcs": [
@@ -555,10 +623,10 @@
       "gridPos": {
         "h": 8,
         "w": 8,
-        "x": 8,
-        "y": 15
+        "x": 0,
+        "y": 23
       },
-      "id": 8,
+      "id": 9,
       "options": {
         "legend": {
           "calcs": [
@@ -593,75 +661,7 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "Non-zero means a provider is failing and traffic is being shed on purpose. The counter has no series until the first rejection.",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "fillOpacity": 0,
-            "lineWidth": 2,
-            "showPoints": "never",
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "text",
-                "value": null
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 0,
-        "y": 23
-      },
-      "id": 9,
-      "options": {
-        "legend": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "displayMode": "table",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "none"
-        }
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "sum(rate(coder_ai_gateway_circuit_breaker_rejects_total[$__rate_interval])) or vector(0)",
-          "legendFormat": "actual",
-          "range": true,
-          "refId": "A"
-        }
-      ],
-      "title": "Circuit breaker rejections per second",
-      "type": "timeseries"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "description": "Requests currently passing through the AI Gateway proxy. Empty when the proxy is not enabled.",
+      "description": "Requests currently passing through the AI Gateway proxy. The gauge has no series until the first proxied request, so `or vector(0)` reads 0 when the proxy is idle.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -715,7 +715,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(coder_ai_gateway_proxy_inflight_mitm_requests)",
+          "expr": "sum(coder_ai_gateway_proxy_inflight_mitm_requests) or vector(0)",
           "legendFormat": "actual",
           "range": true,
           "refId": "A"
@@ -729,7 +729,7 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "",
+      "description": "Zero when nothing is using the proxy; the counter has no series until the first request.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -783,7 +783,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(rate(coder_ai_gateway_proxy_mitm_requests_total[$__rate_interval]))",
+          "expr": "sum(rate(coder_ai_gateway_proxy_mitm_requests_total[$__rate_interval])) or vector(0)",
           "legendFormat": "actual",
           "range": true,
           "refId": "A"
