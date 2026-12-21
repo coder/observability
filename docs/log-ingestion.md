@@ -64,18 +64,28 @@ instance (`postgresql`, `upgrade`; slow queries need `log_min_duration_statement
 
 ### Built-in poller
 
-Set `cloudwatchLogs.enabled: true` to run a second, single-replica Alloy that polls CloudWatch Logs
+Set `cloudwatchLogs.enabled: true` to run a second, single-instance Alloy that polls CloudWatch Logs
 (`otelcol.receiver.awscloudwatch`) and pushes to Loki. It is separate from the per-node collector
-because that one runs on every node and would ship each log once per node.
+because that one runs on every node and would ship each log once per node, and the receiver does not
+support clustering. It runs as a StatefulSet with a 1Gi volume (`cloudwatchLogs.controller.volumeClaimTemplates`)
+that holds the receiver's checkpoints, so a restart resumes where it stopped, and a rollout stops the old
+pod before starting the new one.
 
-- It discovers log groups under `cloudwatchLogs.logGroupPrefix` (default `/aws/rds/instance`) in
-  `cloudwatchLogs.region`, every `cloudwatchLogs.pollInterval`.
-- Lines get `source="rds"` and a `db_instance` label taken from the log group name.
+- Each entry under `cloudwatchLogs.pipelines` is one source. The default `rds` entry discovers log groups
+  under `logGroupPrefix` (default `/aws/rds/instance`) in `cloudwatchLogs.region`, every
+  `cloudwatchLogs.pollInterval`. Lines get `source="rds"` and a `db_instance` label taken from the part of
+  the log group name after the prefix. Add another entry, with its own prefix, `source` and `groupLabel`, to
+  collect other log groups with the same Alloy instead of deploying another one.
 - Give the `cloudwatch-logs-collector` service account an IRSA role annotation, or associate it with a
   role through EKS Pod Identity. The role needs `logs:DescribeLogGroups`, `logs:DescribeLogStreams`
   and `logs:FilterLogEvents`.
-- The receiver is experimental in Alloy, and the poller has no persistent checkpoint storage
-  configured, so after a restart it may skip or repeat lines.
+- The receiver is experimental in Alloy. Upstream also has a known bug: it permanently drops events that
+  CloudWatch makes visible after the receiver has polled past their timestamp
+  ([opentelemetry-collector-contrib#52886](https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/52886)).
+  A shorter `pollInterval` makes that more likely, so the default is `5m`.
+- If the volume is lost, the receiver has no checkpoint and starts again from its configured `start_from` or
+  `initial_lookback` (neither is set here), which can re-ingest what CloudWatch still retains. Keep the claim
+  when you uninstall and reinstall.
 
 ### Push-based alternatives
 
