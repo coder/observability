@@ -79,6 +79,53 @@
       "title": "Per-query p95 (only with --prometheus-collect-db-metrics)",
       "query": "topk(10, histogram_quantile(0.95, sum by (le, query) (rate(coderd_db_query_latencies_seconds_bucket{@coderd@}[$__rate_interval]))))",
       "note": "Off by default and high cardinality. Empty means the flag is off, not that queries are fast."
+    },
+    {
+      "id": "cache-hit",
+      "category": "extra",
+      "title": "Buffer cache hit ratio",
+      "query": "sum(rate(pg_stat_database_blks_hit{@postgres@}[$__rate_interval])) / (sum(rate(pg_stat_database_blks_hit{@postgres@}[$__rate_interval])) + sum(rate(pg_stat_database_blks_read{@postgres@}[$__rate_interval])))",
+      "note": "Reads served from memory. Falling below about 0.95 means the working set no longer fits and queries are going to disk."
+    },
+    {
+      "id": "deadlocks",
+      "category": "extra",
+      "title": "Deadlocks per 5m",
+      "query": "sum(increase(pg_stat_database_deadlocks{@postgres@}[5m])) or vector(0)",
+      "threshold": 1,
+      "note": "Each one aborts a transaction. Non-zero is normal only in bursts; a steady stream means two code paths lock rows in opposite order."
+    },
+    {
+      "id": "longest-tx",
+      "category": "extra",
+      "title": "Longest running transaction (seconds)",
+      "unit": "s",
+      "query": "max(pg_stat_activity_max_tx_duration{@postgres@})",
+      "note": "A transaction held open blocks vacuum and keeps locks. Minutes is a bug somewhere; hours will bloat tables."
+    },
+    {
+      "id": "long-running",
+      "category": "extra",
+      "title": "Long-running transactions",
+      "query": "max(pg_long_running_transactions{@postgres@})",
+      "threshold": 0
+    },
+    {
+      "id": "locks",
+      "category": "extra",
+      "title": "Locks held by mode",
+      "legend": "{{mode}}",
+      "query": "sum by (mode) (pg_locks_count{@postgres@})",
+      "note": "A growing exclusive or access-exclusive count is a migration or schema change blocking traffic."
+    },
+    {
+      "id": "replication-lag",
+      "category": "extra",
+      "title": "Replica lag (seconds)",
+      "unit": "s",
+      "query": "max(pg_replication_lag_seconds{@postgres@})",
+      "threshold": 30,
+      "note": "Reads 0 on a primary. Only meaningful when the exporter points at a read replica."
     }
   ],
 

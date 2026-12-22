@@ -566,6 +566,11 @@ grafana:
       configMap: coder-dashboard-agent-boundaries
       readOnly: false
       optional: true
+    - name: coder-dashboard-derp
+      mountPath: /var/lib/grafana/dashboards/coder/7
+      configMap: coder-dashboard-derp
+      readOnly: false
+      optional: true
     # generated from coder-observability/catalog by `make gen/slo`; one ConfigMap holds every SLO dashboard
     - name: coder-dashboard-slo
       mountPath: /var/lib/grafana/dashboards/slo

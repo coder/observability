@@ -1219,6 +1219,75 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
+      "description": "Workspace proxies, DERP and terminal traffic are network-heavy. Only the node's primary interfaces are counted, so pod and CNI interfaces do not double count. Cloud NICs report no link speed, so this cannot be a ratio: compare with the instance type's documented bandwidth (and its lower baseline) by hand.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "lineWidth": 2,
+            "showPoints": "never",
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "unit": "Bps"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 8,
+        "x": 0,
+        "y": 41
+      },
+      "id": 11,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (node) (rate(node_network_transmit_bytes_total{device=~\"(ens|enp|eth)[a-z0-9]*\"}[$__rate_interval]) + rate(node_network_receive_bytes_total{device=~\"(ens|enp|eth)[a-z0-9]*\"}[$__rate_interval]))",
+          "legendFormat": "{{`{{node}}`}}",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Node network throughput (bytes per second, both directions)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "description": "Warn at 70%, critical at 85%. Only namespaces with a ResourceQuota appear. A workspace namespace at its quota fails builds with 'exceeded quota'.",
       "fieldConfig": {
         "defaults": {
@@ -1319,10 +1388,10 @@
       "gridPos": {
         "h": 10,
         "w": 8,
-        "x": 0,
+        "x": 8,
         "y": 41
       },
-      "id": 11,
+      "id": 12,
       "options": {
         "legend": {
           "calcs": [
@@ -1405,12 +1474,12 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 10,
+        "h": 8,
         "w": 8,
-        "x": 8,
-        "y": 41
+        "x": 0,
+        "y": 51
       },
-      "id": 12,
+      "id": 13,
       "options": {
         "legend": {
           "calcs": [
@@ -1475,10 +1544,10 @@
       "gridPos": {
         "h": 8,
         "w": 8,
-        "x": 0,
+        "x": 8,
         "y": 51
       },
-      "id": 13,
+      "id": 14,
       "options": {
         "legend": {
           "calcs": [
@@ -1577,10 +1646,10 @@
       "gridPos": {
         "h": 8,
         "w": 8,
-        "x": 8,
-        "y": 51
+        "x": 0,
+        "y": 59
       },
-      "id": 14,
+      "id": 15,
       "options": {
         "legend": {
           "calcs": [
@@ -1689,10 +1758,10 @@
       "gridPos": {
         "h": 8,
         "w": 8,
-        "x": 0,
+        "x": 8,
         "y": 59
       },
-      "id": 15,
+      "id": 16,
       "options": {
         "legend": {
           "calcs": [
@@ -1767,10 +1836,10 @@
       "gridPos": {
         "h": 8,
         "w": 8,
-        "x": 8,
-        "y": 59
+        "x": 0,
+        "y": 67
       },
-      "id": 16,
+      "id": 17,
       "options": {
         "legend": {
           "calcs": [
@@ -1835,10 +1904,10 @@
       "gridPos": {
         "h": 8,
         "w": 8,
-        "x": 0,
+        "x": 8,
         "y": 67
       },
-      "id": 17,
+      "id": 18,
       "options": {
         "legend": {
           "calcs": [
@@ -1903,10 +1972,10 @@
       "gridPos": {
         "h": 8,
         "w": 8,
-        "x": 8,
-        "y": 67
+        "x": 0,
+        "y": 75
       },
-      "id": 18,
+      "id": 19,
       "options": {
         "legend": {
           "calcs": [
@@ -1971,10 +2040,10 @@
       "gridPos": {
         "h": 8,
         "w": 8,
-        "x": 0,
+        "x": 8,
         "y": 75
       },
-      "id": 19,
+      "id": 20,
       "options": {
         "legend": {
           "calcs": [
@@ -2039,10 +2108,10 @@
       "gridPos": {
         "h": 8,
         "w": 8,
-        "x": 8,
-        "y": 75
+        "x": 0,
+        "y": 83
       },
-      "id": 20,
+      "id": 21,
       "options": {
         "legend": {
           "calcs": [
@@ -2079,7 +2148,7 @@
         "x": 16,
         "y": 3
       },
-      "id": 21,
+      "id": 22,
       "options": {
         "content": "### What you are looking at\nWhere coderd, provisioners, proxies and workspaces actually run.\n\nAre the pods running Coder healthy, and do the nodes have headroom?\n\nSLO target **99.5%**.\n\n- **apdex**: n/a. Pod and node health has no request latency.\n\n### Next step\n- Provisioning if workspace pods fail to start.\n\n**Affects:** [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range}), [Provisioning (provisionerd + terraform)](/d/slo-provisioning?${__url_time_range}), [Workspace proxies](/d/slo-wsproxy?${__url_time_range}), [Workspace agents](/d/slo-agents?${__url_time_range})\n\n**Logs:** [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Bsource%3D%5C%22kubernetes-events%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors only](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Bsource%3D%5C%22kubernetes-events%5C%22%7D+%7C%3D+%5C%22type%3DWarning%5C%22%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n\n**Deep dives:** [Node Exporter Full](/d/rYdddlPWk?${__url_time_range})\n\n### What failure looks like\n- Restarts or OOMKilled on coderd: limits too low, or a memory leak.\n- Throttling high with CPU under the limit on average: bursty load against a tight CPU limit.\n- Nodes near full: pods will go Pending and builds will fail to schedule.\n- Workspace pods exceed started workspaces and stay there: orphaned pods. List the pods in the workspaces namespace and compare with the workspaces list; delete the leaked pods and file the build that leaked them.\n",
         "mode": "markdown"
@@ -2093,9 +2162,9 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 83
+        "y": 91
       },
-      "id": 22,
+      "id": 23,
       "panels": [],
       "title": "Logs",
       "type": "row"
@@ -2109,9 +2178,9 @@
         "h": 10,
         "w": 24,
         "x": 0,
-        "y": 84
+        "y": 92
       },
-      "id": 23,
+      "id": 24,
       "options": {
         "enableLogDetails": true,
         "showTime": false,

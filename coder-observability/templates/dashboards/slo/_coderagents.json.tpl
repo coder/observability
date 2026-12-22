@@ -840,13 +840,219 @@
       "type": "timeseries"
     },
     {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Where a turn spends its time: acquiring an agent, connecting MCP servers, waiting on the provider, streaming and committing. A slow stage names the next place to look.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "lineWidth": 2,
+            "showPoints": "never",
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 33
+      },
+      "id": 12,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le, stage) (rate(coderd_chatd_stage_duration_seconds_bucket{ {{ include "coderd-selector" . }} }[$__rate_interval])))",
+          "legendFormat": "{{`{{stage}}`}}",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Turn stage duration p95 (seconds)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "The provider-facing part only: time to attempt a call and time to stream the answer.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "lineWidth": 2,
+            "showPoints": "never",
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 41
+      },
+      "id": 13,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le, stage) (rate(coderd_chatd_model_stage_duration_seconds_bucket{ {{ include "coderd-selector" . }} }[$__rate_interval])))",
+          "legendFormat": "{{`{{stage}}`}}",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Model stage duration p95 (seconds)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "lineWidth": 2,
+            "showPoints": "never",
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 41
+      },
+      "id": 14,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(rate(coderd_chatd_steps_total{ {{ include "coderd-selector" . }} }[$__rate_interval]))",
+          "legendFormat": "actual",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Model steps per second",
+      "type": "timeseries"
+    },
+    {
       "gridPos": {
         "h": 24,
         "w": 8,
         "x": 16,
         "y": 7
       },
-      "id": 12,
+      "id": 15,
       "options": {
         "content": "### What you are looking at\nRuns Coder Agents chats: each turn sends the conversation to an LLM provider, streams the answer back and runs the tools the model asks for. Depends on third-party LLM providers.\n\nDo chats get an answer started quickly and finish without errors, and is there room to run more agents?\n\nSLO target **99.5%**.\n\n\n### Next step\n- Coder Control Plane for API errors and saturation.\n- AI Gateway if chats go through it.\n- Logs below for provider errors.\n\n**Depends on:** [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range})\n\n**Logs:** [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28chatd%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors only](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28chatd%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n\n### What failure looks like\n- Turn errors climbing: the provider is failing or credentials are wrong. Check TTFT and the logs for provider errors.\n- TTFT climbing for one model: that provider or model is slow; for all models: network or coderd is overloaded.\n- Agents waiting for capacity: chats are queued behind the limit on concurrent agents.\n- Tool errors for one tool in every chat: the tool or the workspace agent behind it is broken.\n- No data at all: Coder Agents are not in use, or coderd is not scraped.\n",
         "mode": "markdown"
@@ -860,9 +1066,9 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 41
+        "y": 49
       },
-      "id": 13,
+      "id": 16,
       "panels": [],
       "title": "Logs",
       "type": "row"
@@ -876,9 +1082,9 @@
         "h": 10,
         "w": 24,
         "x": 0,
-        "y": 42
+        "y": 50
       },
-      "id": 14,
+      "id": 17,
       "options": {
         "enableLogDetails": true,
         "showTime": false,

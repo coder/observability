@@ -11,14 +11,18 @@ metadata:
 data:
   slo-overview.json: |- {{- include "slo-overview-dashboard.json" . | trim | nindent 4 }}
   slo-catalog.json: |- {{- include "slo-catalog-dashboard.json" . | trim | nindent 4 }}
+  slo-agentrelay.json: |- {{- include "slo-agentrelay-dashboard.json" . | trim | nindent 4 }}
   slo-agents.json: |- {{- include "slo-agents-dashboard.json" . | trim | nindent 4 }}
   slo-ai.json: |- {{- include "slo-ai-dashboard.json" . | trim | nindent 4 }}
   slo-auth.json: |- {{- include "slo-auth-dashboard.json" . | trim | nindent 4 }}
   slo-coderagents.json: |- {{- include "slo-coderagents-dashboard.json" . | trim | nindent 4 }}
   slo-coderd.json: |- {{- include "slo-coderd-dashboard.json" . | trim | nindent 4 }}
+  slo-entrypath.json: |- {{- include "slo-entrypath-dashboard.json" . | trim | nindent 4 }}
+  slo-goruntime.json: |- {{- include "slo-goruntime-dashboard.json" . | trim | nindent 4 }}
   slo-kubernetes.json: |- {{- include "slo-kubernetes-dashboard.json" . | trim | nindent 4 }}
   slo-licensing.json: |- {{- include "slo-licensing-dashboard.json" . | trim | nindent 4 }}
   slo-notifications.json: |- {{- include "slo-notifications-dashboard.json" . | trim | nindent 4 }}
+  slo-ops.json: |- {{- include "slo-ops-dashboard.json" . | trim | nindent 4 }}
   slo-postgres.json: |- {{- include "slo-postgres-dashboard.json" . | trim | nindent 4 }}
   slo-prebuilds.json: |- {{- include "slo-prebuilds-dashboard.json" . | trim | nindent 4 }}
   slo-provisioning.json: |- {{- include "slo-provisioning-dashboard.json" . | trim | nindent 4 }}

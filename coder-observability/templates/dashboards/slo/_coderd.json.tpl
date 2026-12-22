@@ -412,6 +412,88 @@
       "type": "stat"
     },
     {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Entry path (load balancer and egress). Success ratio: ALB target responses that were not 5xx. Red when below the SLO target of 99.5%. Click to open.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "links": [
+            {
+              "title": "Open Entry path (load balancer and egress)",
+              "url": "/d/slo-entrypath?${__url_time_range}"
+            }
+          ],
+          "mappings": [
+            {
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "color": "transparent",
+                  "text": "n/a"
+                }
+              },
+              "type": "special"
+            }
+          ],
+          "noValue": "n/a",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "semi-dark-red",
+                "value": null
+              },
+              {
+                "color": "semi-dark-green",
+                "value": 0.995
+              }
+            ]
+          },
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 4,
+        "x": 16,
+        "y": 3
+      },
+      "id": 7,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "min(1 - ((sum(rate(aws_applicationelb_httpcode_target_5xx_count_sum[$__range]))) or (sum(rate(aws_applicationelb_request_count_sum[$__range]))) * 0) / (sum(rate(aws_applicationelb_request_count_sum[$__range]))))",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "Entry path",
+      "type": "stat"
+    },
+    {
       "collapsed": false,
       "gridPos": {
         "h": 1,
@@ -419,7 +501,7 @@
         "x": 0,
         "y": 6
       },
-      "id": 7,
+      "id": 8,
       "panels": [],
       "title": "Service level indicators",
       "type": "row"
@@ -499,7 +581,7 @@
         "x": 0,
         "y": 7
       },
-      "id": 8,
+      "id": 9,
       "options": {
         "legend": {
           "calcs": [
@@ -614,7 +696,7 @@
         "x": 8,
         "y": 7
       },
-      "id": 9,
+      "id": 10,
       "options": {
         "legend": {
           "calcs": [
@@ -762,7 +844,7 @@
         "x": 0,
         "y": 15
       },
-      "id": 10,
+      "id": 11,
       "options": {
         "legend": {
           "calcs": [
@@ -920,7 +1002,7 @@
         "x": 8,
         "y": 15
       },
-      "id": 11,
+      "id": 12,
       "options": {
         "legend": {
           "calcs": [
@@ -1008,7 +1090,7 @@
         "x": 0,
         "y": 25
       },
-      "id": 12,
+      "id": 13,
       "options": {
         "legend": {
           "calcs": [
@@ -1076,7 +1158,7 @@
         "x": 8,
         "y": 25
       },
-      "id": 13,
+      "id": 14,
       "options": {
         "legend": {
           "calcs": [
@@ -1107,263 +1189,15 @@
       "type": "timeseries"
     },
     {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "description": "5xx returned by coderd as seen by the ALB. If this is high while the API success ratio above is fine, the problem is between the ALB and the pods.",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "fillOpacity": 0,
-            "lineWidth": 2,
-            "showPoints": "never",
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "text",
-                "value": null
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
       "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 0,
-        "y": 33
-      },
-      "id": 14,
-      "options": {
-        "legend": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "displayMode": "table",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "none"
-        }
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "sum(rate(aws_applicationelb_httpcode_target_5xx_count_sum[$__rate_interval])) / sum(rate(aws_applicationelb_request_count_sum[$__rate_interval]))",
-          "legendFormat": "actual",
-          "range": true,
-          "refId": "A"
-        }
-      ],
-      "title": "Load balancer: ALB target 5xx ratio",
-      "type": "timeseries"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "description": "",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "fillOpacity": 0,
-            "lineWidth": 2,
-            "showPoints": "never",
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "text",
-                "value": null
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 8,
-        "y": 33
-      },
-      "id": 15,
-      "options": {
-        "legend": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "displayMode": "table",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "none"
-        }
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "max(aws_applicationelb_target_response_time_p95)",
-          "legendFormat": "actual",
-          "range": true,
-          "refId": "A"
-        }
-      ],
-      "title": "Load balancer: ALB target response time p95 (seconds)",
-      "type": "timeseries"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "description": "Targets the NLB has marked unhealthy. Anything above zero means fewer coderd pods are taking traffic.",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "fillOpacity": 0,
-            "lineWidth": 2,
-            "showPoints": "never",
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "text",
-                "value": null
-              },
-              {
-                "color": "yellow",
-                "value": 0
-              }
-            ]
-          }
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "threshold"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "fixedColor": "orange",
-                  "mode": "fixed"
-                }
-              },
-              {
-                "id": "custom.lineStyle",
-                "value": {
-                  "dash": [
-                    10,
-                    10
-                  ],
-                  "fill": "dash"
-                }
-              },
-              {
-                "id": "custom.lineWidth",
-                "value": 1
-              }
-            ]
-          }
-        ]
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 0,
-        "y": 41
-      },
-      "id": 16,
-      "options": {
-        "legend": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "displayMode": "table",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "none"
-        }
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "max(aws_networkelb_un_healthy_host_count_average)",
-          "legendFormat": "actual",
-          "range": true,
-          "refId": "A"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "vector(0)",
-          "legendFormat": "threshold",
-          "range": true,
-          "refId": "B"
-        }
-      ],
-      "title": "Load balancer: NLB unhealthy hosts",
-      "type": "timeseries"
-    },
-    {
-      "gridPos": {
-        "h": 31,
+        "h": 32,
         "w": 8,
         "x": 16,
         "y": 7
       },
-      "id": 17,
+      "id": 15,
       "options": {
-        "content": "### What you are looking at\nAPI, web UI, workspace app proxy, and the background loops (job reaper, autobuild, dbpurge, notifications, prebuilds, key rotation). Stateless; replicas coordinate only through Postgres and pubsub.\n\nIs the API answering correctly (errors) and quickly (apdex), and are the pods running out of room (saturation)?\n\nSLO target **99.5%**.\n\n\n### Next step\n- Postgres is the first suspect for slow or failing requests.\n- Pubsub for 'works on one replica, not another' symptoms.\n- Logs below, filtered to level=error.\n\n**Depends on:** [PostgreSQL](/d/slo-postgres?${__url_time_range}), [Pubsub (embedded NATS / Postgres)](/d/slo-pubsub?${__url_time_range}), [Auth: OIDC and external auth](/d/slo-auth?${__url_time_range}), [Kubernetes (pods and nodes)](/d/slo-kubernetes?${__url_time_range})\n\n**Affects:** [Provisioning (provisionerd + terraform)](/d/slo-provisioning?${__url_time_range}), [Workspace proxies](/d/slo-wsproxy?${__url_time_range}), [Tailnet, coordinator and DERP](/d/slo-tailnet?${__url_time_range}), [Workspace agents](/d/slo-agents?${__url_time_range}), [Notifications](/d/slo-notifications?${__url_time_range}), [Prebuilds](/d/slo-prebuilds?${__url_time_range}), [AI Gateway](/d/slo-ai?${__url_time_range}), [Coder Agents (chat)](/d/slo-coderagents?${__url_time_range}), [Licensing and entitlements](/d/slo-licensing?${__url_time_range})\n\n**Logs:** [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28coderd%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors only](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28coderd%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n\n**Deep dives:** [Coder Control Plane](/d/coderd?${__url_time_range}), [Coder Status](/d/coder-status?${__url_time_range})\n\n**Runbook:** `runbooks/coderd.md`\n\n### What failure looks like\n- 5xx climbing while latency is flat: a dependency is failing hard. Check the dependency tiles above.\n- Latency climbing with CPU flat: waiting on Postgres or pubsub, not on coderd itself.\n- CPU or memory near limit: too few replicas, or one hot path (see concurrent requests by path).\n- Restarts after 'pubsub Watchdog timed out': pubsub is broken; coderd exits on purpose.\n",
+        "content": "### What you are looking at\nAPI, web UI, workspace app proxy, and the background loops (job reaper, autobuild, dbpurge, notifications, prebuilds, key rotation). Stateless; replicas coordinate only through Postgres and pubsub.\n\nIs the API answering correctly (errors) and quickly (apdex), and are the pods running out of room (saturation)?\n\nSLO target **99.5%**.\n\n\n### Next step\n- Postgres is the first suspect for slow or failing requests.\n- Pubsub for 'works on one replica, not another' symptoms.\n- Logs below, filtered to level=error.\n\n**Depends on:** [PostgreSQL](/d/slo-postgres?${__url_time_range}), [Pubsub (embedded NATS / Postgres)](/d/slo-pubsub?${__url_time_range}), [Auth: OIDC and external auth](/d/slo-auth?${__url_time_range}), [Kubernetes (pods and nodes)](/d/slo-kubernetes?${__url_time_range}), [Entry path (load balancer and egress)](/d/slo-entrypath?${__url_time_range})\n\n**Affects:** [Provisioning (provisionerd + terraform)](/d/slo-provisioning?${__url_time_range}), [Workspace proxies](/d/slo-wsproxy?${__url_time_range}), [Tailnet, coordinator and DERP](/d/slo-tailnet?${__url_time_range}), [Workspace agents](/d/slo-agents?${__url_time_range}), [Notifications](/d/slo-notifications?${__url_time_range}), [Prebuilds](/d/slo-prebuilds?${__url_time_range}), [AI Gateway](/d/slo-ai?${__url_time_range}), [Coder Agents (chat)](/d/slo-coderagents?${__url_time_range}), [Go runtime (coderd and provisioners)](/d/slo-goruntime?${__url_time_range}), [Agent relay](/d/slo-agentrelay?${__url_time_range}), [Licensing and entitlements](/d/slo-licensing?${__url_time_range})\n\n**Logs:** [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28coderd%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors only](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28coderd%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n\n**Deep dives:** [Coder Control Plane](/d/coderd?${__url_time_range}), [Coder Status](/d/coder-status?${__url_time_range})\n\n**Runbook:** `runbooks/coderd.md`\n\n### What failure looks like\n- 5xx climbing while latency is flat: a dependency is failing hard. Check the dependency tiles above.\n- Latency climbing with CPU flat: waiting on Postgres or pubsub, not on coderd itself.\n- CPU or memory near limit: too few replicas, or one hot path (see concurrent requests by path).\n- Restarts after 'pubsub Watchdog timed out': pubsub is broken; coderd exits on purpose.\n",
         "mode": "markdown"
       },
       "title": "Guide",
@@ -1375,9 +1209,9 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 49
+        "y": 39
       },
-      "id": 18,
+      "id": 16,
       "panels": [],
       "title": "Logs",
       "type": "row"
@@ -1391,9 +1225,9 @@
         "h": 10,
         "w": 24,
         "x": 0,
-        "y": 50
+        "y": 40
       },
-      "id": 19,
+      "id": 17,
       "options": {
         "enableLogDetails": true,
         "showTime": false,

@@ -10,13 +10,14 @@
   "tier": "dependency",
   "description": "Turns a workspace build request into infrastructure. Job queue lives in Postgres, wake-ups come through pubsub, work is done by terraform on a provisioner host.",
 
-  "dependsOn": ["coderd", "kubernetes"],
-  "usedBy": ["prebuilds"],
+  "dependsOn": ["coderd", "kubernetes", "entrypath"],
+  "usedBy": ["prebuilds", "agentrelay"],
 
   "loggers": ["provisionerd", "inmem-provisionerd", "ext-provisionerd", "terraform", "executor", "acquirer"],
   "existingDashboards": [
     { "title": "Coder Provisioners", "url": "/d/provisionerd" },
-    { "title": "Coder Workspaces", "url": "/d/workspaces" }
+    { "title": "Coder Workspaces", "url": "/d/workspaces" },
+    { "title": "Kubernetes: workspace pods by node", "url": "/d/slo-kubernetes" }
   ],
   "runbook": "provisionerd",
 
@@ -104,27 +105,11 @@
       "query": "sum by (provisioner) (increase(coderd_provisionerd_job_timings_seconds_count{status=\"failed\"}[$__rate_interval]))"
     },
     {
-      "id": "workspace-pods-by-node",
-      "category": "extra",
-      "title": "Workspace pods by node",
-      "legend": "{{node}}",
-      "query": "count by (node) (kube_pod_info{@workspaces@})",
-      "note": "Where workspaces are running. A node holding most of them is a placement problem. Failures by node need the build job to record its target, which Coder does not expose yet."
-    },
-    {
       "id": "external-daemons",
       "category": "extra",
       "title": "External provisioners reporting metrics",
       "query": "count(up{job=~\".*coder-provisioner.*\"} == 1) or vector(0)",
       "note": "Zero means external provisioners are not being scraped: run them with --prometheus-enable and annotate the pods with prometheus.io/scrape=true. Compare with the daemons-connected panel."
-    },
-    // CloudWatch via the cloudwatch-exporter; empty when the account has no NAT gateway.
-    {
-      "id": "nat-port-errors",
-      "category": "extra",
-      "title": "NAT gateway port allocation errors ratio",
-      "query": "sum(rate(aws_natgateway_error_port_allocation_sum[$__rate_interval])) / sum(rate(aws_natgateway_connection_attempt_count_sum[$__rate_interval]))",
-      "note": "Port exhaustion is a classic cause of sporadic outbound failures from terraform runs and workspaces (registry downloads, git clones)."
     }
   ],
 

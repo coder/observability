@@ -492,90 +492,6 @@
     },
     {
       "datasource": {
-        "type": "grafana-testdata-datasource",
-        "uid": "testdata"
-      },
-      "description": "Warn at 70%, critical at 85%. Cloud instances often under-report link speed, or enforce a lower baseline than the NIC. Prefer the instance type's documented bandwidth where known.\n\nMOCK: synthetic data until the source is wired up. Real query:\n(max by (node) (rate(node_network_transmit_bytes_total{device!~\"lo|veth.*|cali.*\"}[$__rate_interval]) + rate(node_network_receive_bytes_total{device!~\"lo|veth.*|cali.*\"}[$__rate_interval]))) / (max by (node) (node_network_speed_bytes{device!~\"lo|veth.*|cali.*\"}))",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "fillOpacity": 0,
-            "lineWidth": 2,
-            "showPoints": "never",
-            "thresholdsStyle": {
-              "mode": "dashed"
-            }
-          },
-          "max": 1,
-          "min": 0,
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 0.7
-              },
-              {
-                "color": "red",
-                "value": 0.85
-              }
-            ]
-          },
-          "unit": "percentunit"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 0,
-        "y": 15
-      },
-      "id": 8,
-      "options": {
-        "legend": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "displayMode": "table",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "none"
-        }
-      },
-      "targets": [
-        {
-          "alias": "actual",
-          "datasource": {
-            "type": "grafana-testdata-datasource",
-            "uid": "testdata"
-          },
-          "max": 0.9,
-          "min": 0.2,
-          "noise": 0.01,
-          "refId": "A",
-          "scenarioId": "random_walk",
-          "seriesCount": 1,
-          "spread": 0.05,
-          "startValue": 0.5
-        }
-      ],
-      "title": "[MOCK] Node network throughput / link speed",
-      "type": "timeseries"
-    },
-    {
-      "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
@@ -610,10 +526,10 @@
       "gridPos": {
         "h": 8,
         "w": 8,
-        "x": 8,
+        "x": 0,
         "y": 15
       },
-      "id": 9,
+      "id": 8,
       "options": {
         "legend": {
           "calcs": [
@@ -678,10 +594,10 @@
       "gridPos": {
         "h": 8,
         "w": 8,
-        "x": 0,
-        "y": 23
+        "x": 8,
+        "y": 15
       },
-      "id": 10,
+      "id": 9,
       "options": {
         "legend": {
           "calcs": [
@@ -746,10 +662,10 @@
       "gridPos": {
         "h": 8,
         "w": 8,
-        "x": 8,
+        "x": 0,
         "y": 23
       },
-      "id": 11,
+      "id": 10,
       "options": {
         "legend": {
           "calcs": [
@@ -814,10 +730,10 @@
       "gridPos": {
         "h": 8,
         "w": 8,
-        "x": 0,
-        "y": 31
+        "x": 8,
+        "y": 23
       },
-      "id": 12,
+      "id": 11,
       "options": {
         "legend": {
           "calcs": [
@@ -854,14 +770,14 @@
     },
     {
       "gridPos": {
-        "h": 23,
+        "h": 25,
         "w": 8,
         "x": 16,
         "y": 7
       },
-      "id": 13,
+      "id": 12,
       "options": {
-        "content": "### What you are looking at\nRegional entry points for workspace apps, web terminal, SSH and DERP. Register with coderd; health-checked by coderd.\n\nAre the regional proxies registered and healthy, and do they have network and CPU headroom for the traffic they carry?\n\nSLO target **99.5%**.\n\n\nPanels marked **[MOCK]** show synthetic data; the source is not scraped yet.\n\n### Next step\n- Tailnet for DERP health.\n- Kubernetes for the proxy's node and pod state.\n\n**Depends on:** [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range}), [Kubernetes (pods and nodes)](/d/slo-kubernetes?${__url_time_range})\n\n**Logs:** [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28net.workspace-proxy%7Cworkspaceapps%7Cproxy_token_provider%7Cproxyhealth%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors only](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28net.workspace-proxy%7Cworkspaceapps%7Cproxy_token_provider%7Cproxyhealth%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n\n### What failure looks like\n- Health check failing: proxy lost registration or cannot be reached from coderd.\n- Bandwidth near the node limit: terminal/app throughput is being throttled; scale out or move to a bigger instance.\n- Apps broken, API fine: proxy cannot reach agents, or wildcard DNS/TLS is wrong.\n- Registered but never selected: latency check from users to that region is bad.\n",
+        "content": "### What you are looking at\nRegional entry points for workspace apps, web terminal, SSH and DERP. Register with coderd; health-checked by coderd.\n\nAre the regional proxies registered and healthy, and do they have network and CPU headroom for the traffic they carry?\n\nSLO target **99.5%**.\n\n- **saturation**: n/a. A proxy's limits are its node's network, CPU and memory, which the Kubernetes dashboard shows per node (including node network throughput).\n\nPanels marked **[MOCK]** show synthetic data; the source is not scraped yet.\n\n### Next step\n- Tailnet for DERP health.\n- Kubernetes for the proxy's node and pod state.\n\n**Depends on:** [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range}), [Kubernetes (pods and nodes)](/d/slo-kubernetes?${__url_time_range})\n\n**Logs:** [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28net.workspace-proxy%7Cworkspaceapps%7Cproxy_token_provider%7Cproxyhealth%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors only](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28net.workspace-proxy%7Cworkspaceapps%7Cproxy_token_provider%7Cproxyhealth%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n\n### What failure looks like\n- Health check failing: proxy lost registration or cannot be reached from coderd.\n- Bandwidth near the node limit: terminal/app throughput is being throttled; scale out or move to a bigger instance.\n- Apps broken, API fine: proxy cannot reach agents, or wildcard DNS/TLS is wrong.\n- Registered but never selected: latency check from users to that region is bad.\n",
         "mode": "markdown"
       },
       "title": "Guide",
@@ -873,9 +789,9 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 39
+        "y": 32
       },
-      "id": 14,
+      "id": 13,
       "panels": [],
       "title": "Logs",
       "type": "row"
@@ -889,9 +805,9 @@
         "h": 10,
         "w": 24,
         "x": 0,
-        "y": 40
+        "y": 33
       },
-      "id": 15,
+      "id": 14,
       "options": {
         "enableLogDetails": true,
         "showTime": false,

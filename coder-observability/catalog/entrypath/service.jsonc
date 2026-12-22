@@ -1,0 +1,68 @@
+{
+  "name": "entrypath",
+  "title": "Entry path (load balancer and egress)",
+  "shortName": "Entry path",
+  "uid": "slo-entrypath",
+  // How traffic gets to coderd and how workspaces and terraform get out. All of it is AWS, read
+  // from CloudWatch through the cloudwatch-exporter, so every panel is empty when the account has
+  // no ALB, NLB or NAT gateway, or the exporter is off. They cover every load balancer in the
+  // exporter's regions; narrow them with a tag or the `dimension_LoadBalancer` label if the
+  // account has others. TLS certificates and scrape health live on the operations dashboard.
+  "tier": "dependency",
+  "description": "Load balancers in front of coderd and the NAT gateway workspaces and terraform use to reach the internet.",
+
+  "dependsOn": [],
+  "usedBy": ["coderd", "provisioning"],
+
+  "notApplicable": {
+    "apdex": "CloudWatch publishes percentiles, not histogram buckets, so latency is the p95 panel below.",
+    "saturation": "The load balancer scales itself; the limits that matter are NAT port exhaustion (below) and the AWS service quotas, which are not collected yet."
+  },
+
+  "loggers": [],
+  "existingDashboards": [],
+  "runbook": null,
+
+  "slis": [
+    {
+      "id": "alb-5xx",
+      "category": "errors",
+      "title": "ALB target responses that were not 5xx",
+      "bad": "sum(rate(aws_applicationelb_httpcode_target_5xx_count_sum[$__rate_interval]))",
+      "total": "sum(rate(aws_applicationelb_request_count_sum[$__rate_interval]))",
+      "note": "5xx returned by coderd as seen by the ALB. If this is high while the coderd API success ratio is fine, the problem is between the ALB and the pods."
+    },
+    {
+      "id": "alb-latency",
+      "category": "extra",
+      "title": "ALB target response time p95 (seconds)",
+      "unit": "s",
+      "query": "max(aws_applicationelb_target_response_time_p95)"
+    },
+    {
+      "id": "nlb-unhealthy",
+      "category": "extra",
+      "title": "NLB unhealthy hosts",
+      "query": "max(aws_networkelb_un_healthy_host_count_average)",
+      "threshold": 0,
+      "note": "Targets the NLB has marked unhealthy. Anything above zero means fewer coderd pods are taking traffic."
+    },
+    {
+      "id": "nat-port-errors",
+      "category": "extra",
+      "title": "NAT gateway port allocation errors ratio",
+      "query": "sum(rate(aws_natgateway_error_port_allocation_sum[$__rate_interval])) / sum(rate(aws_natgateway_connection_attempt_count_sum[$__rate_interval]))",
+      "note": "Port exhaustion is a classic cause of sporadic outbound failures from terraform runs and workspaces (registry downloads, git clones)."
+    }
+  ],
+
+  "help": {
+    "what": "Can users reach coderd through the load balancer, and can workspaces and terraform reach the internet?",
+    "failures": [
+      "ALB 5xx high with a healthy coderd: the problem is between the ALB and the pods (target health, security groups, deregistration delay).",
+      "NLB unhealthy hosts above zero: fewer coderd pods are taking traffic; check pod readiness.",
+      "NAT port allocation errors: many workspaces or builds are opening connections to the same destination; add NAT gateways or reduce connection churn."
+    ],
+    "next": ["Kubernetes for the pods behind the load balancer.", "coderd for the API's own error ratio."]
+  }
+}

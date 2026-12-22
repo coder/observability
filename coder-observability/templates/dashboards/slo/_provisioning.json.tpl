@@ -248,6 +248,88 @@
       "type": "stat"
     },
     {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Entry path (load balancer and egress). Success ratio: ALB target responses that were not 5xx. Red when below the SLO target of 99.5%. Click to open.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "links": [
+            {
+              "title": "Open Entry path (load balancer and egress)",
+              "url": "/d/slo-entrypath?${__url_time_range}"
+            }
+          ],
+          "mappings": [
+            {
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "color": "transparent",
+                  "text": "n/a"
+                }
+              },
+              "type": "special"
+            }
+          ],
+          "noValue": "n/a",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "semi-dark-red",
+                "value": null
+              },
+              {
+                "color": "semi-dark-green",
+                "value": 0.995
+              }
+            ]
+          },
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 4,
+        "x": 8,
+        "y": 3
+      },
+      "id": 5,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "min(1 - ((sum(rate(aws_applicationelb_httpcode_target_5xx_count_sum[$__range]))) or (sum(rate(aws_applicationelb_request_count_sum[$__range]))) * 0) / (sum(rate(aws_applicationelb_request_count_sum[$__range]))))",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "Entry path",
+      "type": "stat"
+    },
+    {
       "collapsed": false,
       "gridPos": {
         "h": 1,
@@ -255,7 +337,7 @@
         "x": 0,
         "y": 6
       },
-      "id": 5,
+      "id": 6,
       "panels": [],
       "title": "Service level indicators",
       "type": "row"
@@ -335,7 +417,7 @@
         "x": 0,
         "y": 7
       },
-      "id": 6,
+      "id": 7,
       "options": {
         "legend": {
           "calcs": [
@@ -450,7 +532,7 @@
         "x": 8,
         "y": 7
       },
-      "id": 7,
+      "id": 8,
       "options": {
         "legend": {
           "calcs": [
@@ -598,7 +680,7 @@
         "x": 0,
         "y": 15
       },
-      "id": 8,
+      "id": 9,
       "options": {
         "legend": {
           "calcs": [
@@ -686,7 +768,7 @@
         "x": 8,
         "y": 15
       },
-      "id": 9,
+      "id": 10,
       "options": {
         "legend": {
           "calcs": [
@@ -754,7 +836,7 @@
         "x": 0,
         "y": 25
       },
-      "id": 10,
+      "id": 11,
       "options": {
         "legend": {
           "calcs": [
@@ -823,7 +905,7 @@
         "x": 8,
         "y": 25
       },
-      "id": 11,
+      "id": 12,
       "options": {
         "legend": {
           "calcs": [
@@ -891,7 +973,7 @@
         "x": 0,
         "y": 33
       },
-      "id": 12,
+      "id": 13,
       "options": {
         "legend": {
           "calcs": [
@@ -959,7 +1041,7 @@
         "x": 8,
         "y": 33
       },
-      "id": 13,
+      "id": 14,
       "options": {
         "legend": {
           "calcs": [
@@ -1027,7 +1109,7 @@
         "x": 0,
         "y": 41
       },
-      "id": 14,
+      "id": 15,
       "options": {
         "legend": {
           "calcs": [
@@ -1095,7 +1177,7 @@
         "x": 8,
         "y": 41
       },
-      "id": 15,
+      "id": 16,
       "options": {
         "legend": {
           "calcs": [
@@ -1123,74 +1205,6 @@
         }
       ],
       "title": "Failed jobs by provisioner type",
-      "type": "timeseries"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "description": "Where workspaces are running. A node holding most of them is a placement problem. Failures by node need the build job to record its target, which Coder does not expose yet.",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "fillOpacity": 0,
-            "lineWidth": 2,
-            "showPoints": "never",
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "text",
-                "value": null
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 0,
-        "y": 49
-      },
-      "id": 16,
-      "options": {
-        "legend": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "displayMode": "table",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "none"
-        }
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "count by (node) (kube_pod_info{ {{ include "workspaces-selector" . }} })",
-          "legendFormat": "{{`{{node}}`}}",
-          "range": true,
-          "refId": "A"
-        }
-      ],
-      "title": "Workspace pods by node",
       "type": "timeseries"
     },
     {
@@ -1228,7 +1242,7 @@
       "gridPos": {
         "h": 8,
         "w": 8,
-        "x": 8,
+        "x": 0,
         "y": 49
       },
       "id": 17,
@@ -1262,83 +1276,15 @@
       "type": "timeseries"
     },
     {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "description": "Port exhaustion is a classic cause of sporadic outbound failures from terraform runs and workspaces (registry downloads, git clones).",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "fillOpacity": 0,
-            "lineWidth": 2,
-            "showPoints": "never",
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "text",
-                "value": null
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
       "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 0,
-        "y": 57
-      },
-      "id": 18,
-      "options": {
-        "legend": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "displayMode": "table",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "none"
-        }
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "sum(rate(aws_natgateway_error_port_allocation_sum[$__rate_interval])) / sum(rate(aws_natgateway_connection_attempt_count_sum[$__rate_interval]))",
-          "legendFormat": "actual",
-          "range": true,
-          "refId": "A"
-        }
-      ],
-      "title": "NAT gateway port allocation errors ratio",
-      "type": "timeseries"
-    },
-    {
-      "gridPos": {
-        "h": 29,
+        "h": 30,
         "w": 8,
         "x": 16,
         "y": 7
       },
-      "id": 19,
+      "id": 18,
       "options": {
-        "content": "### What you are looking at\nTurns a workspace build request into infrastructure. Job queue lives in Postgres, wake-ups come through pubsub, work is done by terraform on a provisioner host.\n\nDo builds start promptly, finish successfully, and are there enough provisioners to do the work?\n\nSLO target **99.5%**.\n\n\n### Next step\n- Kubernetes for target infrastructure errors from terraform.\n- Pubsub if jobs sit pending with idle daemons.\n- Postgres if the queue query itself is slow.\n\n**Depends on:** [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range}), [Kubernetes (pods and nodes)](/d/slo-kubernetes?${__url_time_range})\n\n**Affects:** [Prebuilds](/d/slo-prebuilds?${__url_time_range})\n\n**Logs:** [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28provisionerd%7Cinmem-provisionerd%7Cext-provisionerd%7Cterraform%7Cexecutor%7Cacquirer%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors only](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28provisionerd%7Cinmem-provisionerd%7Cext-provisionerd%7Cterraform%7Cexecutor%7Cacquirer%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n\n**Deep dives:** [Coder Provisioners](/d/provisionerd?${__url_time_range}), [Coder Workspaces](/d/workspaces?${__url_time_range})\n\n**Runbook:** `runbooks/provisionerd.md`\n\n### What failure looks like\n- Queue wait climbing while daemons are saturated: add provisioners.\n- Queue wait climbing while daemons are idle: tag mismatch, jobs have no matching provisioner. Pending 30 minutes means the job reaper will fail them.\n- Failures spiking across many templates: terraform registry, cloud credentials, or the target cluster are broken.\n- Daemons drop to zero: external provisioner pods died or lost their key (see 'not authorized to dial coderd').\n",
+        "content": "### What you are looking at\nTurns a workspace build request into infrastructure. Job queue lives in Postgres, wake-ups come through pubsub, work is done by terraform on a provisioner host.\n\nDo builds start promptly, finish successfully, and are there enough provisioners to do the work?\n\nSLO target **99.5%**.\n\n\n### Next step\n- Kubernetes for target infrastructure errors from terraform.\n- Pubsub if jobs sit pending with idle daemons.\n- Postgres if the queue query itself is slow.\n\n**Depends on:** [Coder Control Plane (coderd)](/d/slo-coderd?${__url_time_range}), [Kubernetes (pods and nodes)](/d/slo-kubernetes?${__url_time_range}), [Entry path (load balancer and egress)](/d/slo-entrypath?${__url_time_range})\n\n**Affects:** [Prebuilds](/d/slo-prebuilds?${__url_time_range}), [Agent relay](/d/slo-agentrelay?${__url_time_range})\n\n**Logs:** [all](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28provisionerd%7Cinmem-provisionerd%7Cext-provisionerd%7Cterraform%7Cexecutor%7Cacquirer%29.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D), [errors only](/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Blogger%3D~%5C%22.%2A%28provisionerd%7Cinmem-provisionerd%7Cext-provisionerd%7Cterraform%7Cexecutor%7Cacquirer%29.%2A%5C%22%2C+level%3D~%5C%22%28%3Fi%29err.%2A%5C%22%7D%22%2C%22queryType%22%3A%22range%22%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D)\n\n**Deep dives:** [Coder Provisioners](/d/provisionerd?${__url_time_range}), [Coder Workspaces](/d/workspaces?${__url_time_range}), [Kubernetes: workspace pods by node](/d/slo-kubernetes?${__url_time_range})\n\n**Runbook:** `runbooks/provisionerd.md`\n\n### What failure looks like\n- Queue wait climbing while daemons are saturated: add provisioners.\n- Queue wait climbing while daemons are idle: tag mismatch, jobs have no matching provisioner. Pending 30 minutes means the job reaper will fail them.\n- Failures spiking across many templates: terraform registry, cloud credentials, or the target cluster are broken.\n- Daemons drop to zero: external provisioner pods died or lost their key (see 'not authorized to dial coderd').\n",
         "mode": "markdown"
       },
       "title": "Guide",
@@ -1350,9 +1296,9 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 65
+        "y": 57
       },
-      "id": 20,
+      "id": 19,
       "panels": [],
       "title": "Logs",
       "type": "row"
@@ -1366,9 +1312,9 @@
         "h": 10,
         "w": 24,
         "x": 0,
-        "y": 66
+        "y": 58
       },
-      "id": 21,
+      "id": 20,
       "options": {
         "enableLogDetails": true,
         "showTime": false,

@@ -8,8 +8,7 @@
   // `coder wsproxy server --prometheus-enable` and scrape each proxy with a cluster/region
   // external label.
   // Proxies are network-heavy (apps, terminal, SSH, DERP), so node bandwidth is a
-  // first-class saturation signal. CPU, memory and DERP connection counts are not repeated
-  // here: they are the Kubernetes and Tailnet dashboards' job.
+  // first-class saturation signal, shown per node on the Kubernetes dashboard with CPU and memory.
   "tier": "dependency",
   "description": "Regional entry points for workspace apps, web terminal, SSH and DERP. Register with coderd; health-checked by coderd.",
 
@@ -19,6 +18,8 @@
   "loggers": ["net.workspace-proxy", "workspaceapps", "proxy_token_provider", "proxyhealth"],
   "existingDashboards": [],
   "runbook": null,
+
+  "notApplicable": { "saturation": "A proxy's limits are its node's network, CPU and memory, which the Kubernetes dashboard shows per node (including node network throughput)." },
 
   "slis": [
     {
@@ -37,15 +38,6 @@
       "selector": "@coderd@",
       "t": 0.5, "tolerating": 1,
       "note": "How fast coderd's own health check gets an answer from a proxy. It measures the path between coderd and the proxies, not what users see; the proxies' own request latency needs their metrics scraped. Buckets exist at 0.5 and 1 second."
-    },
-    {
-      "id": "bandwidth",
-      "category": "saturation",
-      "mock": true,
-      "title": "Node network throughput / link speed",
-      "used": "max by (node) (rate(node_network_transmit_bytes_total{device!~\"lo|veth.*|cali.*\"}[$__rate_interval]) + rate(node_network_receive_bytes_total{device!~\"lo|veth.*|cali.*\"}[$__rate_interval]))",
-      "limit": "max by (node) (node_network_speed_bytes{device!~\"lo|veth.*|cali.*\"})",
-      "note": "Cloud instances often under-report link speed, or enforce a lower baseline than the NIC. Prefer the instance type's documented bandwidth where known."
     },
     {
       "id": "health-latency-p95",

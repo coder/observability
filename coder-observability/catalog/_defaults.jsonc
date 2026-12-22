@@ -59,7 +59,9 @@
     "provisionerd": "{{ include \"provisionerd-selector\" . }}",
     "workspaces": "{{ include \"workspaces-selector\" . }}",
     // postgres_exporter: the release namespace unless global.postgres.exporter.selector says otherwise.
-    "postgres": "{{ include \"postgres-selector\" . }}"
+    "postgres": "{{ include \"postgres-selector\" . }}",
+    // The agent relay is a separate deployment; match its scrape job.
+    "agentrelay": "job=~\".*agent-relay.*\""
   },
 
   "links": {

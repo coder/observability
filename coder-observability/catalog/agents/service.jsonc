@@ -28,6 +28,15 @@
       "note": "Includes agents of stopped workspaces if they still report. Verify against coderd_agents_up semantics before using as an SLO."
     },
     {
+      "id": "sessions",
+      "category": "errors",
+      "title": "Agent sessions that did not error",
+      "bad": "sum(rate(agent_sessions_errors_total{@coderd@}[$__rate_interval]))",
+      "total": "sum(rate(agent_sessions_total{@coderd@}[$__rate_interval]))",
+      "minRate": 0.001,
+      "note": "SSH, web terminal, VS Code and JetBrains sessions the agents report: the closest thing to 'can people actually connect'. Needs --prometheus-collect-agent-stats."
+    },
+    {
       "id": "first-connect-apdex",
       "category": "apdex",
       "title": "First-connection time apdex",
@@ -61,6 +70,35 @@
       "category": "extra",
       "title": "Startup script duration p95 (needs agent stats)",
       "query": "quantile(0.95, coderd_agentstats_startup_script_seconds{@coderd@})"
+    },
+    {
+      "id": "ssh-failed",
+      "category": "extra",
+      "title": "Failed SSH connections per 5m",
+      "query": "sum(increase(agent_ssh_server_failed_connections_total{@coderd@}[5m])) or vector(0)",
+      "note": "Needs --prometheus-collect-agent-stats."
+    },
+    {
+      "id": "metadata-flush",
+      "category": "extra",
+      "title": "Metadata flush duration p95 (seconds)",
+      "unit": "s",
+      "query": "histogram_quantile(0.95, sum by (le) (rate(coderd_agentapi_metadata_flush_duration_seconds_bucket{@coderd@}[$__rate_interval])))"
+    },
+    {
+      "id": "metadata-publish-errors",
+      "category": "extra",
+      "title": "Metadata publish errors per 5m",
+      "query": "sum(increase(coderd_agentapi_metadata_publish_errors_total{@coderd@}[5m])) or vector(0)",
+      "threshold": 1
+    },
+    {
+      "id": "boundary-drops",
+      "category": "extra",
+      "title": "Agent boundary log batches dropped per 5m",
+      "query": "sum(increase(agent_boundary_log_proxy_batches_dropped_total{@coderd@}[5m])) or vector(0)",
+      "threshold": 1,
+      "note": "Boundary audit logs the agent could not forward. Drops are lost audit trail."
     }
   ],
 

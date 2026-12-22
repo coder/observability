@@ -1,0 +1,109 @@
+{
+  "name": "goruntime",
+  "title": "Go runtime (coderd and provisioners)",
+  "shortName": "Go runtime",
+  "uid": "slo-goruntime",
+  // coderd, provisioner daemons and workspace proxies are Go programs and share the same
+  // runtime metrics (go_*, process_*). Goroutine leaks, file descriptor exhaustion and heap
+  // growth show up here long before they show up as errors on the service dashboards.
+  "tier": "platform",
+  "description": "Process-level health of the Go programs: goroutines, memory, garbage collection and file descriptors.",
+
+  "dependsOn": ["coderd"],
+  "usedBy": [],
+
+  "notApplicable": {
+    "apdex": "Garbage-collection pauses are published as a summary, which cannot be turned into an apdex."
+  },
+
+  "loggers": [],
+  "existingDashboards": [],
+  "runbook": null,
+
+  "slis": [
+    {
+      "id": "restarts",
+      "category": "errors",
+      "title": "coderd pods that did not restart in the last hour",
+      "bad": "count(increase(kube_pod_container_status_restarts_total{@coderd@, container=\"coder\"}[1h]) > 0) or vector(0)",
+      "total": "count(kube_pod_container_status_restarts_total{@coderd@, container=\"coder\"})",
+      "note": "A runtime has no requests of its own; the failure it can have is dying. Panics, out-of-memory kills and 'too many open files' all end in a restart. Deliberate exits (pubsub watchdog) count too."
+    },
+    {
+      "id": "fds",
+      "category": "saturation",
+      "title": "Open file descriptors / limit (coderd)",
+      "used": "max by (pod) (process_open_fds{@coderd@})",
+      "limit": "max by (pod) (process_max_fds{@coderd@})",
+      "legend": "{{pod}}",
+      "note": "Every agent connection, database connection and workspace app proxy uses descriptors. Running out fails new connections with 'too many open files'."
+    },
+    {
+      "id": "provisioner-fds",
+      "category": "saturation",
+      "title": "Open file descriptors / limit (provisioners)",
+      "used": "max by (pod) (process_open_fds{@provisionerd@})",
+      "limit": "max by (pod) (process_max_fds{@provisionerd@})",
+      "legend": "{{pod}}"
+    },
+    {
+      "id": "goroutines",
+      "category": "extra",
+      "title": "Goroutines per coderd pod",
+      "legend": "{{pod}}",
+      "query": "max by (pod) (go_goroutines{@coderd@})",
+      "note": "Growth that never comes back down after load drops is a goroutine leak. Expect one to a few thousand per replica under load."
+    },
+    {
+      "id": "provisioner-goroutines",
+      "category": "extra",
+      "title": "Goroutines per provisioner pod",
+      "legend": "{{pod}}",
+      "query": "max by (pod) (go_goroutines{@provisionerd@})"
+    },
+    {
+      "id": "heap",
+      "category": "extra",
+      "title": "Heap in use per coderd pod",
+      "legend": "{{pod}}",
+      "unit": "bytes",
+      "query": "max by (pod) (go_memstats_heap_inuse_bytes{@coderd@})",
+      "note": "Compare with the pod memory limit on the coderd dashboard; a sawtooth is normal, a rising floor is a leak."
+    },
+    {
+      "id": "rss",
+      "category": "extra",
+      "title": "Resident memory per coderd pod",
+      "legend": "{{pod}}",
+      "unit": "bytes",
+      "query": "max by (pod) (process_resident_memory_bytes{@coderd@})"
+    },
+    {
+      "id": "threads",
+      "category": "extra",
+      "title": "OS threads per coderd pod",
+      "legend": "{{pod}}",
+      "query": "max by (pod) (go_threads{@coderd@})",
+      "note": "Threads blocked in syscalls (slow disk, DNS) pile up here."
+    },
+    {
+      "id": "file-cache",
+      "category": "extra",
+      "title": "File cache: open files and size (coderd)",
+      "legend": "{{pod}}",
+      "unit": "bytes",
+      "query": "max by (pod) (coderd_file_cache_open_files_size_bytes_current{@coderd@})",
+      "note": "Template and plan archives coderd keeps open for builds. Growth tracks concurrent builds."
+    }
+  ],
+
+  "help": {
+    "what": "Are the Go processes healthy: no leaked goroutines, no memory growth, no descriptors running out?",
+    "failures": [
+      "File descriptors near the limit: connection leak, or far more agents than the limit allows; raise the limit or add replicas.",
+      "Goroutines climbing with load flat: leak; restart is a mitigation, a heap or goroutine profile is the diagnosis.",
+      "Heap floor rising between GCs: memory leak; compare with the coderd memory panel and OOM kills."
+    ],
+    "next": ["coderd for the service-level effect.", "Pyroscope profiles when they are enabled."]
+  }
+}

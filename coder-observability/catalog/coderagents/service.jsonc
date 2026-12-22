@@ -72,6 +72,30 @@
       "title": "Model stream retries",
       "query": "sum(increase(coderd_chatd_stream_retries_total{@coderd@}[$__rate_interval])) or vector(0)",
       "note": "The provider stream dropped and the turn was retried. The counter has no series until the first retry."
+    },
+    {
+      "id": "stage-duration",
+      "category": "extra",
+      "title": "Turn stage duration p95 (seconds)",
+      "legend": "{{stage}}",
+      "unit": "s",
+      "query": "histogram_quantile(0.95, sum by (le, stage) (rate(coderd_chatd_stage_duration_seconds_bucket{@coderd@}[$__rate_interval])))",
+      "note": "Where a turn spends its time: acquiring an agent, connecting MCP servers, waiting on the provider, streaming and committing. A slow stage names the next place to look."
+    },
+    {
+      "id": "model-stage-duration",
+      "category": "extra",
+      "title": "Model stage duration p95 (seconds)",
+      "legend": "{{stage}}",
+      "unit": "s",
+      "query": "histogram_quantile(0.95, sum by (le, stage) (rate(coderd_chatd_model_stage_duration_seconds_bucket{@coderd@}[$__rate_interval])))",
+      "note": "The provider-facing part only: time to attempt a call and time to stream the answer."
+    },
+    {
+      "id": "steps",
+      "category": "extra",
+      "title": "Model steps per second",
+      "query": "sum(rate(coderd_chatd_steps_total{@coderd@}[$__rate_interval]))"
     }
   ],
 

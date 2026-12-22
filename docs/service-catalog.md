@@ -19,9 +19,15 @@ coderd ─┬─ postgres ──── rds ──── aws
         ├─ auth (OIDC, external auth)
         ├─ notifications ─ postgres
         ├─ prebuilds ─ postgres, provisioning
-        ├─ ai (AI Gateway, Coder Agents) ─ postgres, pubsub
+        ├─ ai (AI Gateway) ─ postgres, pubsub
+        ├─ coderagents (chat) ─ ai provider
+        ├─ agentrelay ─ provisioning
+        ├─ goruntime (process health of coderd)
         ├─ licensing ─ postgres
+        ├─ entrypath (ALB, NLB, NAT) ─ aws
         └─ kubernetes ─ aws
+
+ops (certificates, scrape health) stands alone: it is what keeps the platform observable, not part of the request path.
 ```
 
 ## Services
@@ -37,7 +43,12 @@ coderd ─┬─ postgres ──── rds ──── aws
 | auth | `slo-auth` | live | `externalauth`, `idp-sync` |
 | notifications | `slo-notifications` | live | `notifications` |
 | prebuilds | `slo-prebuilds` | live | `prebuilds` |
-| ai | `slo-ai` | live when enabled | `aibridged`, `ai-gateway`, `chatd` |
+| ai | `slo-ai` | live when enabled | `aibridged`, `ai-gateway` |
+| coderagents | `slo-coderagents` | live when enabled | `chatd` |
+| agentrelay | `slo-agentrelay` | live; many series appear on first event | `agent-relay`, `relay` |
+| goruntime | `slo-goruntime` | live | none |
+| entrypath | `slo-entrypath` | needs the CloudWatch exporter | none |
+| ops | `slo-ops` | live (certificates need cert-manager) | none |
 | licensing | `slo-licensing` | live | `quota_committer` |
 | wsproxy | `slo-wsproxy` | health live, rest **mock** | `net.workspace-proxy`, `proxyhealth` |
 | rds | `slo-rds` | **mock** | none |
@@ -66,4 +77,4 @@ Left out on purpose: telemetry (outbound, non-fatal), dbcrypt (offline operation
 
 ## Known issues in this repo found along the way
 
-- The DERP dashboard (`_dashboards_derp.json.tpl`, `configmap-dashboards-derp.yaml`) is rendered but has no entry in `grafana.extraConfigmapMounts`, so it never appears in Grafana.
+- The DERP dashboard (`_dashboards_derp.json.tpl`, `configmap-dashboards-derp.yaml`) was rendered but never mounted; it now is, and the Tailnet dashboard links to it.

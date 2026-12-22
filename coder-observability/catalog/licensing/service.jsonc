@@ -40,6 +40,37 @@
       "title": "License warnings",
       "query": "sum(coderd_license_warnings{@coderd@})",
       "threshold": 0
+    },
+    {
+      "id": "active-users",
+      "category": "extra",
+      "title": "Active users (last hour) and total users",
+      "legend": "{{kind}}",
+      "query": "label_replace(max(coderd_api_active_users_duration_hour{@coderd@}), \"kind\", \"active in the last hour\", \"\", \"\") or label_replace(max(coderd_api_total_user_count{@coderd@}), \"kind\", \"total users\", \"\", \"\")",
+      "note": "Context for every ratio on the other dashboards: one percent of 195 users is two people."
+    },
+    {
+      "id": "usage-pending",
+      "category": "extra",
+      "title": "Usage events waiting to be published",
+      "query": "sum(coderd_usage_events_pending{@coderd@})",
+      "note": "Usage events (for example AI seats) are batched and sent to Coder's licensing service. A backlog that only grows means publishing is failing."
+    },
+    {
+      "id": "usage-oldest",
+      "category": "extra",
+      "title": "Age of the oldest unpublished usage event (seconds)",
+      "unit": "s",
+      "query": "max(coderd_usage_events_pending_oldest_age_seconds{@coderd@})",
+      "threshold": 3600,
+      "note": "Events that stay pending long enough expire and are lost from usage reporting."
+    },
+    {
+      "id": "usage-errors",
+      "category": "extra",
+      "title": "Usage event publish errors per 5m",
+      "query": "sum(increase(coderd_usage_events_publish_send_errors_total{@coderd@}[5m])) or vector(0)",
+      "threshold": 1
     }
   ],
 

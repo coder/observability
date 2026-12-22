@@ -1,0 +1,87 @@
+{
+  "name": "ops",
+  "title": "Platform operations",
+  "shortName": "Operations",
+  "uid": "slo-ops",
+  // Not the Coder application: the operational pieces that must keep working for it to run.
+  // Certificates come from cert-manager (certmanager_* metrics) and scrape health from the
+  // `up` series Prometheus writes for every target, so "not scraped" and "idle" stop looking
+  // the same on the other dashboards.
+  "tier": "platform",
+  "description": "Everything that keeps Coder running but is not Coder: TLS certificates and whether our own monitoring can see its targets.",
+
+  "dependsOn": [],
+  "usedBy": [],
+
+  "notApplicable": {
+    "apdex": "Neither certificates nor scraping have a latency users feel.",
+    "saturation": "Nothing here has a capacity limit; certificate headroom is the time left, shown below."
+  },
+
+  "loggers": [],
+  "existingDashboards": [
+    { "title": "Coder Status", "url": "/d/coder-status" }
+  ],
+  "runbook": null,
+
+  "slis": [
+    {
+      "id": "scrape-health",
+      "category": "errors",
+      "title": "Scrape targets up",
+      "bad": "count(up == 0) or vector(0)",
+      "total": "count(up)",
+      "note": "Every target Prometheus tries to scrape, in every job. A target that is down shows its dashboards as no data, which is easy to mistake for 'nothing happening'."
+    },
+    {
+      "id": "certs-ready",
+      "category": "errors",
+      "title": "Certificates ready",
+      "bad": "count(certmanager_certificate_ready_status{condition=\"False\"} == 1) or vector(0)",
+      "total": "count(certmanager_certificate_ready_status{condition=\"True\"} == 1) + (count(certmanager_certificate_ready_status{condition=\"False\"} == 1) or vector(0))",
+      "note": "cert-manager's own verdict: a certificate that is not Ready is expired, failed to renew or is waiting on its issuer. Empty when cert-manager is not installed."
+    },
+    {
+      "id": "cert-days-left",
+      "category": "extra",
+      "title": "Days until the soonest certificate expires",
+      "unit": "d",
+      "query": "(min(certmanager_certificate_expiration_timestamp_seconds) - time()) / 86400",
+      "threshold": 14,
+      "note": "cert-manager renews at two thirds of the lifetime, so this normally stays well above two weeks. Below the line, renewal is not happening."
+    },
+    {
+      "id": "cert-expiry",
+      "category": "extra",
+      "title": "Days left per certificate (soonest 10)",
+      "legend": "{{namespace}}/{{name}}",
+      "unit": "d",
+      "query": "bottomk(10, (certmanager_certificate_expiration_timestamp_seconds - time()) / 86400)"
+    },
+    {
+      "id": "targets-down",
+      "category": "extra",
+      "title": "Scrape targets down, by job",
+      "legend": "{{job}}",
+      "query": "count by (job) (up == 0) or vector(0)",
+      "note": "Which jobs have targets that Prometheus cannot reach. Pods that restarted recently can appear here briefly."
+    },
+    {
+      "id": "series-per-job",
+      "category": "extra",
+      "title": "Targets per job (a drop means pods disappeared from discovery)",
+      "legend": "{{job}}",
+      "query": "count by (job) (up)"
+    }
+  ],
+
+  "help": {
+    "what": "Are certificates valid and renewing, and is our own monitoring able to see everything it should?",
+    "failures": [
+      "A certificate not Ready or close to expiry: check the Certificate and its Issuer in cert-manager; an expired ingress certificate takes the UI and API down.",
+      "Targets down for one job: that workload crashed, or its scrape annotation or port changed.",
+      "Targets down across all jobs: Prometheus or the collector itself is broken; trust no other dashboard until fixed."
+    ],
+    "next": ["Coder Status for the health of Prometheus, Loki and Alloy themselves."]
+  }
+}

@@ -71,6 +71,45 @@
       "title": "Proxy (MITM) requests per second",
       "query": "sum(rate(coder_ai_gateway_proxy_mitm_requests_total[$__rate_interval])) or vector(0)",
       "note": "Zero when nothing is using the proxy; the counter has no series until the first request."
+    },
+    {
+      "id": "cost-blocked-users",
+      "category": "extra",
+      "title": "Users currently blocked by cost control",
+      "query": "sum(coder_ai_gateway_cost_control_blocked_users)",
+      "note": "Users over their spend limit. Their requests are refused until the window resets."
+    },
+    {
+      "id": "cost-blocked-requests",
+      "category": "extra",
+      "title": "Requests blocked by cost control per second",
+      "legend": "{{reason}}",
+      "query": "sum by (reason) (rate(coder_ai_gateway_cost_control_blocked_requests_total[$__rate_interval])) or vector(0)",
+      "note": "The counter has no series until the first block."
+    },
+    {
+      "id": "cost-unpriced",
+      "category": "extra",
+      "title": "Usage records with no price per 5m",
+      "query": "sum(increase(coder_ai_gateway_cost_control_unpriced_token_usage_records_total[5m])) or vector(0)",
+      "threshold": 1,
+      "note": "A model with no price entry is not counted against anyone's limit, so spend there is invisible."
+    },
+    {
+      "id": "tokens",
+      "category": "extra",
+      "title": "Tokens per second by type",
+      "legend": "{{type}}",
+      "query": "sum by (type) (rate(coder_ai_gateway_tokens_total[$__rate_interval]))",
+      "note": "Cache reads are cheap and dominate; input and output drive most of the cost."
+    },
+    {
+      "id": "key-state",
+      "category": "extra",
+      "title": "Provider keys by state",
+      "legend": "{{state}}",
+      "query": "count by (state) (coder_ai_gateway_key_pool_state == 1)",
+      "note": "Anything other than valid is a key the pool is avoiding (rate limited, disabled or failing)."
     }
   ],
 

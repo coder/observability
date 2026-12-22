@@ -96,6 +96,15 @@
       "legend": "{{node}}"
     },
     {
+      "id": "node-network",
+      "category": "extra",
+      "title": "Node network throughput (bytes per second, both directions)",
+      "legend": "{{node}}",
+      "unit": "Bps",
+      "query": "max by (node) (rate(node_network_transmit_bytes_total{device=~\"(ens|enp|eth)[a-z0-9]*\"}[$__rate_interval]) + rate(node_network_receive_bytes_total{device=~\"(ens|enp|eth)[a-z0-9]*\"}[$__rate_interval]))",
+      "note": "Workspace proxies, DERP and terminal traffic are network-heavy. Only the node's primary interfaces are counted, so pod and CNI interfaces do not double count. Cloud NICs report no link speed, so this cannot be a ratio: compare with the instance type's documented bandwidth (and its lower baseline) by hand."
+    },
+    {
       "id": "quota",
       "category": "saturation",
       "title": "Namespace quota used",

@@ -497,7 +497,7 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "Warn at 70%, critical at 85%.",
+      "description": "The AWS-side view of the same number the Postgres dashboard's saturation panel shows.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -512,32 +512,25 @@
               "mode": "off"
             }
           },
-          "max": 1,
-          "min": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "text",
                 "value": null
               },
               {
-                "color": "orange",
-                "value": 0.7
-              },
-              {
-                "color": "red",
+                "color": "yellow",
                 "value": 0.85
               }
             ]
-          },
-          "unit": "percentunit"
+          }
         },
         "overrides": [
           {
             "matcher": {
               "id": "byName",
-              "options": "warn"
+              "options": "threshold"
             },
             "properties": [
               {
@@ -562,40 +555,11 @@
                 "value": 1
               }
             ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "critical"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "fixedColor": "red",
-                  "mode": "fixed"
-                }
-              },
-              {
-                "id": "custom.lineStyle",
-                "value": {
-                  "dash": [
-                    10,
-                    10
-                  ],
-                  "fill": "dash"
-                }
-              },
-              {
-                "id": "custom.lineWidth",
-                "value": 1
-              }
-            ]
           }
         ]
       },
       "gridPos": {
-        "h": 10,
+        "h": 8,
         "w": 8,
         "x": 0,
         "y": 21
@@ -621,7 +585,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "(max(aws_rds_database_connections_average)) / (max(pg_settings_max_connections))",
+          "expr": "max(aws_rds_database_connections_average) / max(pg_settings_max_connections)",
           "legendFormat": "actual",
           "range": true,
           "refId": "A"
@@ -631,23 +595,13 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "vector(0.7)",
-          "legendFormat": "warn",
+          "expr": "vector(0.85)",
+          "legendFormat": "threshold",
           "range": true,
           "refId": "B"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "vector(0.85)",
-          "legendFormat": "critical",
-          "range": true,
-          "refId": "C"
         }
       ],
-      "title": "Connections / max",
+      "title": "Connections / max (the Postgres dashboard owns this SLI)",
       "type": "timeseries"
     },
     {
@@ -683,7 +637,7 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 10,
+        "h": 8,
         "w": 8,
         "x": 8,
         "y": 21
@@ -754,7 +708,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 31
+        "y": 29
       },
       "id": 9,
       "options": {
@@ -822,7 +776,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 31
+        "y": 29
       },
       "id": 10,
       "options": {
@@ -890,7 +844,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 39
+        "y": 37
       },
       "id": 11,
       "options": {
@@ -958,7 +912,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 39
+        "y": 37
       },
       "id": 12,
       "options": {
@@ -1011,7 +965,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 47
+        "y": 45
       },
       "id": 14,
       "panels": [],
@@ -1027,7 +981,7 @@
         "h": 10,
         "w": 24,
         "x": 0,
-        "y": 48
+        "y": 46
       },
       "id": 15,
       "options": {

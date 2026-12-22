@@ -51,10 +51,11 @@
     },
     {
       "id": "connections",
-      "category": "saturation",
-      "title": "Connections / max",
-      "used": "max(aws_rds_database_connections_average)",
-      "limit": "max(pg_settings_max_connections)"
+      "category": "extra",
+      "title": "Connections / max (the Postgres dashboard owns this SLI)",
+      "query": "max(aws_rds_database_connections_average) / max(pg_settings_max_connections)",
+      "threshold": 0.85,
+      "note": "The AWS-side view of the same number the Postgres dashboard's saturation panel shows."
     },
     {
       "id": "storage",

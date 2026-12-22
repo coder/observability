@@ -1,0 +1,128 @@
+{
+  "name": "agentrelay",
+  "title": "Agent relay",
+  "shortName": "Agent relay",
+  "uid": "slo-agentrelay",
+  // The agent relay connects external coding-agent providers (Claude Code, Cursor) to Coder
+  // workspaces. Per pool and provider it takes work orders, has a workspace built for each
+  // (dispatcher), and sweeps the workspaces it owns, judging each keep/stuck and cancelling the
+  // stuck ones (reaper). It runs as its own deployment with its own metrics endpoint.
+  // Many series only appear after the first event (dispatches, claims, work orders), so panels
+  // for those read zero or empty on an idle pool.
+  "tier": "dependency",
+  "description": "Hands work orders from external agent providers to Coder workspaces and cleans up the workspaces that get stuck.",
+
+  "dependsOn": ["coderd", "provisioning"],
+  "usedBy": [],
+
+  "notApplicable": {
+    "saturation": "A pool has no fixed capacity we can read; sessions waiting to start are shown as an extra."
+  },
+
+  "loggers": ["agent-relay", "relay"],
+  "existingDashboards": [],
+  "runbook": null,
+
+  "slis": [
+    {
+      "id": "pools-healthy",
+      "category": "errors",
+      "title": "Pools reporting healthy",
+      "bad": "count(agent_relay_pool_healthy{@agentrelay@} == 0) or vector(0)",
+      "total": "count(agent_relay_pool_healthy{@agentrelay@})",
+      "note": "One series per pool and provider. 0 means the relay cannot serve that pool (credentials, provider API, or coderd)."
+    },
+    {
+      "id": "polls",
+      "category": "errors",
+      "title": "Claude Code polls that succeeded",
+      "bad": "sum(rate(agent_relay_claude_code_polls_total{@agentrelay@, outcome!=\"ok\"}[$__rate_interval]))",
+      "total": "sum(rate(agent_relay_claude_code_polls_total{@agentrelay@}[$__rate_interval]))",
+      "note": "The relay polls the provider for work orders. A poll that is not ok means the provider was unreachable or rejected our credentials."
+    },
+    {
+      "id": "claim-apdex",
+      "category": "apdex",
+      "title": "Claim to agent ready apdex",
+      "histogram": "agent_relay_reaper_claim_to_agent_ready_seconds",
+      "selector": "@agentrelay@",
+      "t": 60,
+      "tolerating": 240,
+      "note": "How long after a work order is claimed the workspace's agent is ready. The histogram has no series until the first claim, so this reads no data on an idle relay. Bucket bounds at 60 and 240 are a guess to verify against /metrics once there is traffic."
+    },
+    {
+      "id": "pending-sessions",
+      "category": "extra",
+      "title": "Sessions waiting to start, by pool",
+      "legend": "{{pool}}",
+      "query": "sum by (pool) (agent_relay_claude_code_pool_sessions{@agentrelay@, state=\"pending\"})",
+      "note": "Work that has been taken but has no running session. Growing while active stays flat means the pool cannot start sessions."
+    },
+    {
+      "id": "poll-staleness",
+      "category": "extra",
+      "title": "Seconds since the last successful poll, by pool",
+      "legend": "{{pool}}",
+      "unit": "s",
+      "query": "time() - max by (pool) (agent_relay_claude_code_last_poll_timestamp_seconds{@agentrelay@})",
+      "threshold": 120,
+      "note": "A relay that is up but not polling looks healthy everywhere else."
+    },
+    {
+      "id": "dispatches",
+      "category": "extra",
+      "title": "Dispatches per second",
+      "legend": "{{provider}}",
+      "query": "sum by (provider) (rate(agent_relay_dispatcher_dispatches_total{@agentrelay@}[$__rate_interval])) or vector(0)",
+      "note": "Workspaces the relay asked coderd to build. No series until the first dispatch."
+    },
+    {
+      "id": "reaper-verdicts",
+      "category": "extra",
+      "title": "Reaper verdicts per second",
+      "legend": "{{provider}} {{verdict}}",
+      "query": "sum by (provider, verdict) (rate(agent_relay_reaper_verdicts_total{@agentrelay@}[$__rate_interval]))",
+      "note": "Every sweep judges each workspace keep or stuck. A high stuck share means workspaces are not coming up or not being picked up by the provider."
+    },
+    {
+      "id": "reaper-workspaces",
+      "category": "extra",
+      "title": "Workspaces the reaper tracks, by status",
+      "legend": "{{provider}} {{status}}",
+      "query": "sum by (provider, status) (agent_relay_reaper_workspaces{@agentrelay@})"
+    },
+    {
+      "id": "cursor-pending",
+      "category": "extra",
+      "title": "Cursor requests waiting, by pool",
+      "legend": "{{pool}}",
+      "query": "sum by (pool) (agent_relay_cursor_pending_requests{@agentrelay@})"
+    },
+    {
+      "id": "cursor-reconnects",
+      "category": "extra",
+      "title": "Cursor stream reconnects per 5m",
+      "legend": "{{pool}}",
+      "query": "sum by (pool) (increase(agent_relay_cursor_stream_reconnects_total{@agentrelay@}[5m]))",
+      "note": "Occasional reconnects are normal; a steady stream means an unstable connection to the provider."
+    },
+    {
+      "id": "sweep-duration",
+      "category": "extra",
+      "title": "Reaper sweep duration p95 (seconds)",
+      "unit": "s",
+      "query": "histogram_quantile(0.95, sum by (le) (rate(agent_relay_reaper_sweep_seconds_bucket{@agentrelay@}[$__rate_interval])))"
+    }
+  ],
+
+  "help": {
+    "what": "Is the relay getting work from the providers, turning it into running workspaces quickly, and cleaning up what gets stuck?",
+    "failures": [
+      "A pool unhealthy: provider credentials or API access, or coderd rejecting the relay's token.",
+      "Polls not ok or stale: the provider is unreachable or the relay is wedged.",
+      "Sessions pending while nothing is dispatched: the dispatcher cannot build workspaces; look at provisioning.",
+      "Mostly stuck verdicts: workspaces start but the provider's runner never attaches."
+    ],
+    "next": ["Provisioning when workspaces do not come up.", "coderd for the relay's API errors."]
+  }
+}
